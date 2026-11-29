@@ -358,7 +358,7 @@ export const animatedStatusIcons = {
             { box: [2.07, 2.07, 3.36, 3.36], opacity: 0.05, blur: 0.5, animations: ["uui-status-lens-focus-1"] },
             { box: [6.579, 2.079, 3.343, 3.343], opacity: 0.065, blur: 0.4854, animations: ["uui-status-lens-focus-2"] },
             { box: [6.607, 6.607, 3.285, 3.285], opacity: 0.125, blur: 0.4314, animations: ["uui-status-lens-focus-3"] },
-            { box: [2.24, 6.74, 3.02, 3.02], opacity: 0.92, animations: ["uui-status-lens-focus-4"] },
+            { box: [2.24, 6.74, 3.02, 3.02], opacity: 0.92, blur: 0.0342, animations: ["uui-status-lens-focus-4"] },
         ],
     },
     "lens-revolve": {

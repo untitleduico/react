@@ -898,7 +898,7 @@ export const ProfilePhotoSquare = () => (
 );
 
 export const VerifiedGold = () => (
-    <div className="flex items-end gap-8">
+    <div className="flex items-start gap-8">
         <Avatar verified="gold" size="xs" src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80" alt="Olivia Rhye" />
         <Avatar verified="gold" size="sm" src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80" alt="Olivia Rhye" />
         <Avatar verified="gold" size="md" src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80" alt="Olivia Rhye" />

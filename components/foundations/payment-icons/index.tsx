@@ -56,15 +56,3 @@ export { default as WiseIcon } from "./wise-icon";
 export { default as YandexIcon } from "./yandex-icon";
 export { default as ZelleIcon } from "./zelle-icon";
 export { default as ZipPayIcon } from "./zip-pay-icon";
-
-/**
- * Misspelled alias kept for backwards compatibility.
- * @deprecated Use `EthereumIcon` instead.
- */
-export { default as EtheriumIcon } from "./ethereum-icon";
-
-/**
- * Misspelled alias kept for backwards compatibility.
- * @deprecated Use `LitecoinIcon` instead.
- */
-export { default as LightcoinIcon } from "./litecoin-icon";

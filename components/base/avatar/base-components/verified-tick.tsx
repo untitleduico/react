@@ -42,21 +42,22 @@ const GOLD_SHAPE =
     "M8 0L9.97771 1.91324L12.7023 1.52786L13.1777 4.23817L15.6085 5.52786L14.4 8L15.6085 10.4721L13.1777 11.7618L12.7023 14.4721L9.97771 14.0868L8 16L6.02229 14.0868L3.29772 14.4721L2.82229 11.7618L0.391548 10.4721L1.6 8L0.391548 5.52786L2.82229 4.23817L3.29772 1.52786L6.02229 1.91324L8 0Z";
 
 const GoldTick = ({ className }: { className?: string }) => {
-    // Gradient and mask ids must be unique per instance so several ticks on one page don't clash
+    // Gradient and mask ids must be unique per instance so several ticks on one page don't clash.
+    // The stops take the yellow palette colors from Figma (300, 400, 500 and 600) through currentColor.
     const id = useId().replace(/:/g, "");
 
     return (
         <svg className={className} viewBox="0 0 16 16" fill="none">
             <defs>
                 <linearGradient id={`${id}-fill`} x1="2.94838" y1="1.52635" x2="12.1453" y2="15.3539" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FDE047" />
-                    <stop offset="0.406" stopColor="#EAB308" />
-                    <stop offset="0.989" stopColor="#FACC15" />
+                    <stop className="text-yellow-300" stopColor="currentColor" />
+                    <stop offset="0.406" className="text-yellow-500" stopColor="currentColor" />
+                    <stop offset="0.989" className="text-yellow-400" stopColor="currentColor" />
                 </linearGradient>
                 <linearGradient id={`${id}-stroke`} x1="2.1038" y1="0.761702" x2="13.5424" y2="17.4873" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FACC15" />
-                    <stop offset="0.5" stopColor="#CA8A04" />
-                    <stop offset="1" stopColor="#FACC15" />
+                    <stop className="text-yellow-400" stopColor="currentColor" />
+                    <stop offset="0.5" className="text-yellow-600" stopColor="currentColor" />
+                    <stop offset="1" className="text-yellow-400" stopColor="currentColor" />
                 </linearGradient>
                 <mask id={`${id}-mask`} fill="white">
                     <path d={GOLD_SHAPE} />
@@ -68,7 +69,7 @@ const GoldTick = ({ className }: { className?: string }) => {
                 fillRule="evenodd"
                 clipRule="evenodd"
                 d="M4.00263 8.02991L7.01053 11.0369L11.9667 5.62465L12 5.5957L11.9956 6.82202L7.01053 12.2659L4.00263 9.25798L4 8.02553L4.00439 8.02816L4.00263 8.02991Z"
-                fill="#CA8A04"
+                className="fill-yellow-600"
             />
             <path d="M11.9948 5.59306L7.01102 11.0367L4.00415 8.02984L5.13679 6.88872L6.95448 8.70641L10.8141 4.5L11.9948 5.59306Z" fill="white" />
         </svg>
