@@ -6,7 +6,7 @@ import { metals, glassFills, liquidRim } from "./finishes";
 import { LinearGradient, Filter, DropShadow, InnerShadow } from "./svg-effects";
 
 export type CreditCardLogoType = "mastercard" | "visa";
-export type CreditCardLogoColor = "brand" | "white" | "silver" | "gold" | "glass" | "liquid-glass";
+export type CreditCardLogoColor = "brand" | "white" | "silver" | "gold" | "engraved" | "glass" | "liquid-glass";
 
 const VISA =
     "M20.628 0.309L13.515 17.235L8.874 17.235L5.374 3.728C5.161 2.896 4.977 2.591 4.33 2.24C3.276 1.669 1.533 1.134 0 0.802L0.104 0.309L7.574 0.309C8.527 0.309 9.383 0.941 9.599 2.035L11.448 11.829L16.016 0.309L20.628 0.309ZM38.812 11.709C38.831 7.242 32.618 6.996 32.661 5C32.674 4.393 33.254 3.747 34.523 3.582C35.152 3.5 36.886 3.437 38.852 4.34L39.623 0.75C38.566 0.368 37.207 0 35.516 0C31.177 0 28.123 2.301 28.097 5.595C28.069 8.032 30.277 9.391 31.94 10.201C33.651 11.03 34.225 11.563 34.219 12.305C34.207 13.44 32.854 13.942 31.59 13.961C29.383 13.995 28.103 13.366 27.082 12.893L26.287 16.601C27.312 17.07 29.206 17.479 31.169 17.5C35.781 17.5 38.798 15.228 38.812 11.709ZM50.271 17.236L54.331 17.236L50.787 0.309L47.039 0.309C46.197 0.309 45.486 0.799 45.171 1.551L38.583 17.235L43.193 17.235L44.109 14.707L49.741 14.707L50.271 17.235L50.271 17.236ZM45.372 11.238L47.683 4.883L49.013 11.238L45.373 11.238L45.372 11.238ZM26.901 0.309L23.271 17.235L18.881 17.235L22.513 0.309L26.901 0.309Z";
@@ -108,6 +108,15 @@ const MastercardFlat = ({ color, className }: { color: "brand" | "white"; classN
                 <path d={MASTERCARD_WHITE.overlap} transform="translate(15.451 2.676)" fillOpacity="0.41" />
             </g>
         )}
+    </svg>
+);
+
+/** Two rings with a faint face. The metal theme of the card lights them with its engraving filter. */
+const MastercardEngraved = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 56 40" fill="none" className={cx("h-10 w-14", className)}>
+        {[MASTERCARD_LEFT, MASTERCARD_RIGHT].map(([x, y, radius]) => (
+            <circle key={x} cx={x} cy={y} r={radius - 0.5} fill="white" fillOpacity="0.22" stroke="white" strokeWidth="1" />
+        ))}
     </svg>
 );
 
@@ -218,6 +227,8 @@ export const CreditCardLogo = ({
         return isVisa ? <VisaMetal color={color} className={className} /> : <MastercardMetal color={color} className={className} />;
     if (color === "glass" || color === "liquid-glass")
         return isVisa ? <VisaGlass color={color} className={className} /> : <MastercardGlass color={color} className={className} />;
+
+    if (color === "engraved") return isVisa ? <VisaFlat color="white" className={className} /> : <MastercardEngraved className={className} />;
 
     return isVisa ? <VisaFlat color={color} className={className} /> : <MastercardFlat color={color} className={className} />;
 };

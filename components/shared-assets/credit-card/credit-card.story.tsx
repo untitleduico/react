@@ -33,6 +33,9 @@ CreditCardGold.storyName = "Credit card gold";
 export const CreditCardSilver = () => <CreditCardComponents.CreditCardSilver />;
 CreditCardSilver.storyName = "Credit card silver";
 
+export const CreditCardMetal = () => <CreditCardComponents.CreditCardMetal />;
+CreditCardMetal.storyName = "Credit card metal";
+
 export const CreditCardGlass = () => <CreditCardComponents.CreditCardGlass />;
 CreditCardGlass.storyName = "Credit card glass";
 
@@ -56,6 +59,9 @@ BalanceCardGold.storyName = "Balance card gold";
 
 export const BalanceCardSilver = () => <CreditCardComponents.BalanceCardSilver />;
 BalanceCardSilver.storyName = "Balance card silver";
+
+export const BalanceCardMetal = () => <CreditCardComponents.BalanceCardMetal />;
+BalanceCardMetal.storyName = "Balance card metal";
 
 export const BalanceCardGlass = () => <CreditCardComponents.BalanceCardGlass />;
 BalanceCardGlass.storyName = "Balance card glass";

@@ -6,11 +6,12 @@ import type { CreditCardChipType } from "./credit-card-chip";
 import { CreditCardChip } from "./credit-card-chip";
 import type { CreditCardLogoColor, CreditCardLogoType } from "./credit-card-logo";
 import { CreditCardLogo } from "./credit-card-logo";
+import { MetalGlare, MetalSurface, useMetalReflection } from "./credit-card-metal";
 import type { PaypassIconColor } from "./paypass-icon";
 import { PaypassIcon } from "./paypass-icon";
 
 type CreditCardType = "credit-card" | "balance-card";
-type CreditCardTheme = "default" | "gray-light" | "gray-dark" | "brand" | "gold" | "silver" | "glass" | "liquid-glass";
+type CreditCardTheme = "default" | "gray-light" | "gray-dark" | "brand" | "gold" | "silver" | "metal" | "glass" | "liquid-glass";
 
 // The card's hairline: a 0.5px inside stroke with a gradient.
 const hairline = "bg-linear-[122.07deg] from-alpha-black from-[1.16%] to-alpha-black/50 p-[0.5px] opacity-30";
@@ -79,6 +80,18 @@ const styles = sortCx({
         amount: "text-neutral-900 opacity-80",
         paypassIcon: "opacity-80",
     },
+    metal: {
+        // Steel with broad brushed bands. The grooves and the moving light are added by `MetalSurface`.
+        root: "bg-[linear-gradient(96deg,#a4a7ab_0%,#c9cbce_24%,#d6d8da_38%,#aeb1b5_58%,#8e9195_78%,#a9acb0_100%)] shadow-[0_1px_1.5px_rgb(0_0_0/0.35),0_12px_22px_-10px_rgb(0_0_0/0.4)]",
+        surface: "",
+        // The polished chamfer of the edge
+        stroke: "bg-linear-[125deg] from-white from-[8%] via-white/40 to-white/85 p-[1.5px]",
+        text: "text-white [filter:var(--card-engrave)]",
+        details: "text-white [filter:var(--card-engrave-fine)]",
+        heading: "text-white [filter:var(--card-engrave-fine)]",
+        amount: "text-white [filter:var(--card-engrave)]",
+        paypassIcon: "[filter:var(--card-engrave)]",
+    },
     glass: {
         root: "",
         surface: cx(glass, "inset-shadow-[0_1px_1px_rgb(255_255_255/0.25)] backdrop-blur-[6px]"),
@@ -110,6 +123,7 @@ const finishes: Record<CreditCardTheme, { chip: CreditCardChipType; hideChipBord
     brand: { chip: "gold", hideChipBorder: true, logo: "white", paypassIcon: "white" },
     gold: { chip: "gold", logo: "gold", paypassIcon: "gold" },
     silver: { chip: "silver", logo: "silver", paypassIcon: "silver" },
+    metal: { chip: "silver", logo: "engraved", paypassIcon: "white" },
     glass: { chip: "glass", logo: "glass", paypassIcon: "glass" },
     "liquid-glass": { chip: "liquid-glass", logo: "liquid-glass", paypassIcon: "liquid-glass" },
 };
@@ -181,6 +195,11 @@ interface CreditCardProps {
      * @default true
      */
     noise?: boolean;
+    /**
+     * The text engraved into the frame line of the `metal` theme.
+     * @default "Premium member"
+     */
+    engraving?: string;
     /** The class name applied to the outer wrapper of the card. */
     className?: string;
     /** The rendered width of the card in pixels. The card is scaled proportionally from its intrinsic 316×190 size. */
@@ -215,6 +234,7 @@ export const CreditCard = ({
     chip = true,
     paypassIcon = true,
     noise = true,
+    engraving = "Premium member",
     className,
     width,
 }: CreditCardProps) => {
@@ -234,12 +254,18 @@ export const CreditCard = ({
 
     const finish = finishes[theme];
     const noiseId = useId();
+    const metalId = useId();
+    const isMetal = theme === "metal";
+    // The light on the metal theme follows the pointer.
+    const reflection = useMetalReflection(isMetal);
 
     return (
         <div
+            {...reflection}
             style={{
                 width: `${scaledWidth}px`,
                 height: `${scaledHeight}px`,
+                ...(isMetal && { "--card-engrave": `url(#${metalId}-engrave)`, "--card-engrave-fine": `url(#${metalId}-engrave-fine)` }),
             }}
             className={cx("relative flex", className)}
         >
@@ -269,7 +295,9 @@ export const CreditCard = ({
                     </svg>
                 )}
 
-                <CreditCardLogo type={logo} color={finish.logo} className="absolute right-4.5 bottom-2.5" />
+                {isMetal && <MetalSurface id={metalId} engraving={engraving} />}
+
+                <CreditCardLogo type={logo} color={finish.logo} className={cx("absolute right-4.5 bottom-2.5", isMetal && "[filter:var(--card-engrave)]")} />
 
                 {type === "balance-card" ? (
                     <>
@@ -318,6 +346,8 @@ export const CreditCard = ({
                         {paypassIcon && <PaypassIcon color={finish.paypassIcon} className={cx("absolute right-5 bottom-20.5", styles[theme].paypassIcon)} />}
                     </>
                 )}
+
+                {isMetal && <MetalGlare />}
 
                 {/* Stroke */}
                 <div

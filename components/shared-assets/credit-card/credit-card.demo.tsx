@@ -27,6 +27,8 @@ export const CreditCards = () => (
             <CreditCard type="balance-card" theme="gold" />
             <CreditCard theme="silver" />
             <CreditCard type="balance-card" theme="silver" />
+            <CreditCard theme="metal" />
+            <CreditCard type="balance-card" theme="metal" />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 bg-neutral-950 p-4">
             <CreditCard theme="glass" />
@@ -71,6 +73,12 @@ export const CreditCardGold = () => (
 export const CreditCardSilver = () => (
     <div className="flex items-center justify-center">
         <CreditCard theme="silver" />
+    </div>
+);
+
+export const CreditCardMetal = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="metal" />
     </div>
 );
 
@@ -120,6 +128,12 @@ export const BalanceCardGold = () => (
 export const BalanceCardSilver = () => (
     <div className="flex items-center justify-center">
         <CreditCard type="balance-card" theme="silver" />
+    </div>
+);
+
+export const BalanceCardMetal = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard type="balance-card" theme="metal" />
     </div>
 );
 
