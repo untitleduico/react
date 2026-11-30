@@ -38,6 +38,19 @@ export const ProgressBarInnerSquare = () => <ProgressBar type="inner-square" min
 
 export const ProgressBarThickSubtle = () => <ProgressBar type="thick-subtle" min={0} max={100} value={80} />;
 
+export const ProgressBarThickSubtleTicks = () => <ProgressBar type="thick-subtle" ticks={9} min={0} max={100} value={80} />;
+
+export const ProgressBarComposition = () => (
+    <ProgressBar.Root value={8} max={10} valueFormatter={(value) => `${value} GB`}>
+        <div className="flex justify-between gap-3">
+            <ProgressBar.Label>Storage</ProgressBar.Label>
+            <ProgressBar.Value />
+        </div>
+        <ProgressBar.Track type="thick-square" />
+        <p className="text-sm text-tertiary">2 GB left on the Basic plan.</p>
+    </ProgressBar.Root>
+);
+
 export const CircleProgressBar = () => (
     <div className="flex flex-col items-start gap-10 md:flex-row">
         <ProgressBarCircle size="xxs" min={0} max={100} value={40} />

@@ -1,7 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import { useId } from "react";
+import type { CSSProperties, ComponentPropsWithRef, ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState } from "react";
 import { cx, sortCx } from "@/utils/cx";
 
 const types = sortCx({
@@ -65,9 +65,6 @@ const types = sortCx({
 
 export type ProgressBarType = keyof typeof types;
 
-/** Number of tick lines behind the `thick-subtle` track, including the hidden first and last one. */
-const SUBTLE_TRACK_TICKS = 21;
-
 const floatingLabelStyles = "absolute -translate-x-1/2 rounded-lg bg-primary_alt px-2 py-1.5 shadow-lg ring-1 ring-secondary rtl:translate-x-1/2";
 
 export interface ProgressBarProps {
@@ -91,6 +88,11 @@ export interface ProgressBarProps {
      */
     type?: ProgressBarType;
     /**
+     * The number of tick lines on the track of the `thick-subtle` type. They divide the track into `ticks + 1` equal sections.
+     * @default 19
+     */
+    ticks?: number;
+    /**
      * Optional additional CSS class names for the progress bar container.
      */
     className?: string;
@@ -105,36 +107,128 @@ export interface ProgressBarProps {
     valueFormatter?: (value: number, valueInPercentage: number) => string | number;
 }
 
-interface ProgressBarTrackProps extends Omit<ProgressBarProps, "valueFormatter"> {
-    /** Value text shown inside the track. Only the `thick-circle`, `thick-square`, `thick-inset` and `thick-subtle` types have room for it. */
-    insetLabel?: ReactNode;
-    /** Value text shown in a tooltip above the end of the fill. */
-    topFloatingLabel?: ReactNode;
-    /** Value text shown in a tooltip below the end of the fill. */
-    bottomFloatingLabel?: ReactNode;
-    /** Id of the element that labels the progress bar. */
+interface ProgressBarContextValue {
+    /** The value as a percentage of the range from `min` to `max`. */
+    percentage: number;
+    /** The value text: the result of `valueFormatter`, or the rounded percentage. */
+    formattedValue: string | number;
+    /** The id that `ProgressBar.Label` renders with, so the track can point at it. */
+    labelId: string;
+    /** Whether a `ProgressBar.Label` is rendered. */
+    hasLabel: boolean;
+    setHasLabel: (hasLabel: boolean) => void;
+    value: number;
+    min: number;
+    max: number;
+}
+
+const ProgressBarContext = createContext<ProgressBarContextValue | null>(null);
+
+const useProgressBar = (part: string) => {
+    const context = useContext(ProgressBarContext);
+
+    if (!context) {
+        throw new Error(`ProgressBar.${part} must be used within ProgressBar.Root`);
+    }
+
+    return context;
+};
+
+/** The type of the track a part is rendered in. `ProgressBar.FloatingValue` needs it to line up with the end of the fill. */
+const ProgressBarTrackContext = createContext<ProgressBarType>("default");
+
+interface ProgressBarProviderProps extends Pick<ProgressBarProps, "value" | "min" | "max" | "valueFormatter"> {
+    /** Whether a label is rendered from the first render on. Without it, the label is picked up once it has mounted. */
+    isLabelled?: boolean;
+    children: ReactNode;
+}
+
+const ProgressBarProvider = ({ value, min = 0, max = 100, valueFormatter, isLabelled = false, children }: ProgressBarProviderProps) => {
+    const labelId = useId();
+    const [hasLabel, setHasLabel] = useState(isLabelled);
+
+    const percentage = ((value - min) * 100) / (max - min);
+    const formattedValue = valueFormatter ? valueFormatter(value, percentage) : `${percentage.toFixed(0)}%`; // Default to rounded percentage
+
+    return (
+        <ProgressBarContext.Provider value={{ value, min, max, percentage, formattedValue, labelId, hasLabel, setHasLabel }}>
+            {children}
+        </ProgressBarContext.Provider>
+    );
+};
+
+export interface ProgressBarRootProps extends ComponentPropsWithRef<"div">, Pick<ProgressBarProps, "value" | "min" | "max" | "valueFormatter"> {}
+
+/**
+ * Holds the value of a progress bar and shares it with the parts inside it. Renders a column that stacks its children.
+ */
+const ProgressBarRoot = ({ value, min, max, valueFormatter, className, children, ...props }: ProgressBarRootProps) => {
+    return (
+        <ProgressBarProvider {...{ value, min, max, valueFormatter }}>
+            <div {...props} className={cx("flex flex-col gap-2", className)}>
+                {children}
+            </div>
+        </ProgressBarProvider>
+    );
+};
+
+/**
+ * The title of a progress bar. It also names the track for assistive technology.
+ */
+const ProgressBarLabel = ({ className, ...props }: ComponentPropsWithRef<"span">) => {
+    const { labelId, setHasLabel } = useProgressBar("Label");
+
+    useEffect(() => {
+        setHasLabel(true);
+
+        return () => setHasLabel(false);
+    }, [setHasLabel]);
+
+    return <span {...props} id={labelId} className={cx("text-sm font-semibold text-secondary", className)} />;
+};
+
+/**
+ * The value text of a progress bar: the result of `valueFormatter`, or the rounded percentage.
+ */
+const ProgressBarValue = ({ className, ...props }: Omit<ComponentPropsWithRef<"span">, "children">) => {
+    const { formattedValue } = useProgressBar("Value");
+
+    return (
+        <span {...props} className={cx("text-sm font-medium text-tertiary tabular-nums", className)}>
+            {formattedValue}
+        </span>
+    );
+};
+
+export interface ProgressBarTrackProps extends Pick<ProgressBarProps, "type" | "ticks" | "className" | "progressClassName"> {
+    /**
+     * Whether to show the value text inside the track. Only the `thick-circle`, `thick-square`, `thick-inset` and `thick-subtle` types have room for it.
+     * @default false
+     */
+    showValue?: boolean;
+    /** Parts that are positioned against the track, such as `ProgressBar.FloatingValue`. */
+    children?: ReactNode;
+    /** Accessible name of the progress bar, for when there is no `ProgressBar.Label`. */
+    "aria-label"?: string;
+    /** Id of the element that names the progress bar, for when there is no `ProgressBar.Label`. */
     "aria-labelledby"?: string;
 }
 
+/**
+ * The track of a progress bar and its fill. This is the element with the `progressbar` role.
+ */
 const ProgressBarTrack = ({
-    value,
-    min = 0,
-    max = 100,
     type = "default",
+    ticks = 19,
     className,
     progressClassName,
-    insetLabel,
-    topFloatingLabel,
-    bottomFloatingLabel,
+    showValue = false,
+    children,
+    "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
 }: ProgressBarTrackProps) => {
-    const percentage = ((value - min) * 100) / (max - min);
+    const { value, min, max, percentage, formattedValue, labelId, hasLabel } = useProgressBar("Track");
     const styles = types[type];
-
-    // The tooltip is centered on the last `handleWidth` pixels of the fill.
-    const floatingLabelStyle: CSSProperties = {
-        insetInlineStart: `calc(${styles.inset}px + (100% - ${styles.inset * 2}px) * ${percentage / 100} - ${styles.handleWidth / 2}px)`,
-    };
 
     return (
         <div
@@ -142,19 +236,21 @@ const ProgressBarTrack = ({
             aria-valuenow={value}
             aria-valuemin={min}
             aria-valuemax={max}
-            aria-labelledby={ariaLabelledBy}
+            aria-label={ariaLabel}
+            aria-labelledby={hasLabel ? labelId : ariaLabelledBy}
             className={cx("group/progress relative w-full", styles.track, className)}
         >
             {type === "thick-subtle" && (
                 <div className="flex size-full items-center justify-between px-[10.5px]">
-                    {Array.from({ length: SUBTLE_TRACK_TICKS }, (_, index) => (
+                    {/* A hidden line at each end keeps the visible ones evenly spaced between the two ends. */}
+                    {Array.from({ length: Math.max(0, ticks) + 2 }, (_, index) => (
                         <span key={index} className="h-3.25 w-px rounded-full bg-border-primary first:invisible last:invisible" />
                     ))}
                 </div>
             )}
 
-            {type === "thick-inset" && insetLabel !== undefined && (
-                <span className="absolute inset-y-0 end-1.5 flex items-center text-xs font-semibold text-quaternary tabular-nums">{insetLabel}</span>
+            {type === "thick-inset" && showValue && (
+                <span className="absolute inset-y-0 end-1.5 flex items-center text-xs font-semibold text-quaternary tabular-nums">{formattedValue}</span>
             )}
 
             <div className={cx("absolute", styles.inner)}>
@@ -162,11 +258,13 @@ const ProgressBarTrack = ({
                     style={{ width: `${percentage}%` }}
                     className={cx("relative h-full overflow-hidden transition-[width] duration-75 ease-linear", styles.fill, progressClassName)}
                 >
-                    {(type === "thick-circle" || type === "thick-square") && insetLabel !== undefined && (
-                        <span className="absolute inset-y-0 end-1.5 flex items-center text-xs font-semibold text-white tabular-nums">{insetLabel}</span>
+                    {(type === "thick-circle" || type === "thick-square") && showValue && (
+                        <span className="absolute inset-y-0 end-1.5 flex items-center text-xs font-semibold text-white tabular-nums">{formattedValue}</span>
                     )}
-                    {type === "thick-subtle" && insetLabel !== undefined && (
-                        <span className="absolute inset-y-0 end-4.75 flex items-center text-xs font-semibold text-quaternary tabular-nums">{insetLabel}</span>
+                    {type === "thick-subtle" && showValue && (
+                        <span className="absolute inset-y-0 end-4.75 flex items-center text-xs font-semibold text-quaternary tabular-nums">
+                            {formattedValue}
+                        </span>
                     )}
 
                     {type === "thick-inset" && (
@@ -178,25 +276,49 @@ const ProgressBarTrack = ({
                 </div>
             </div>
 
-            {topFloatingLabel !== undefined && (
-                <div style={floatingLabelStyle} className={cx(floatingLabelStyles, "-top-2 -translate-y-full")}>
-                    <div className="text-xs font-semibold text-secondary tabular-nums">{topFloatingLabel}</div>
-                </div>
-            )}
-            {bottomFloatingLabel !== undefined && (
-                <div style={floatingLabelStyle} className={cx(floatingLabelStyles, "-bottom-2 translate-y-full")}>
-                    <div className="text-xs font-semibold text-secondary tabular-nums">{bottomFloatingLabel}</div>
-                </div>
-            )}
+            <ProgressBarTrackContext.Provider value={type}>{children}</ProgressBarTrackContext.Provider>
+        </div>
+    );
+};
+
+export interface ProgressBarFloatingValueProps {
+    /**
+     * Whether the tooltip sits above or below the track.
+     * @default "top"
+     */
+    placement?: "top" | "bottom";
+    /** The class name applied to the tooltip. */
+    className?: string;
+}
+
+/**
+ * The value text in a tooltip that follows the end of the fill. Must be rendered inside `ProgressBar.Track`.
+ */
+const ProgressBarFloatingValue = ({ placement = "top", className }: ProgressBarFloatingValueProps) => {
+    const { percentage, formattedValue } = useProgressBar("FloatingValue");
+    const styles = types[useContext(ProgressBarTrackContext)];
+
+    // The tooltip is centered on the last `handleWidth` pixels of the fill.
+    const style: CSSProperties = {
+        insetInlineStart: `calc(${styles.inset}px + (100% - ${styles.inset * 2}px) * ${percentage / 100} - ${styles.handleWidth / 2}px)`,
+    };
+
+    return (
+        <div style={style} className={cx(floatingLabelStyles, placement === "top" ? "-top-2 -translate-y-full" : "-bottom-2 translate-y-full", className)}>
+            <div className="text-xs font-semibold text-secondary tabular-nums">{formattedValue}</div>
         </div>
     );
 };
 
 /**
- * A basic progress bar component.
+ * A basic progress bar component: the track and its fill, without any text.
  */
-export const ProgressBarBase = ({ value, min = 0, max = 100, type = "default", className, progressClassName }: ProgressBarProps) => {
-    return <ProgressBarTrack {...{ value, min, max, type, className, progressClassName }} />;
+export const ProgressBarBase = ({ value, min, max, type, ticks, className, progressClassName }: ProgressBarProps) => {
+    return (
+        <ProgressBarProvider {...{ value, min, max }}>
+            <ProgressBarTrack {...{ type, ticks, className, progressClassName }} />
+        </ProgressBarProvider>
+    );
 };
 
 type ProgressBarLabelPosition = "top" | "right" | "bottom" | "inset" | "top-floating" | "bottom-floating";
@@ -218,33 +340,29 @@ export interface ProgressIndicatorWithTextProps extends ProgressBarProps {
 
 /**
  * A progress bar component that displays the value text in various configurable layouts.
+ * For a layout it doesn't cover, compose `ProgressBar.Root`, `ProgressBar.Label`, `ProgressBar.Value`,
+ * `ProgressBar.Track` and `ProgressBar.FloatingValue` yourself.
  */
-export const ProgressBar = ({
+const ProgressBarComponent = ({
     value,
-    min = 0,
-    max = 100,
-    type = "default",
+    min,
+    max,
+    type,
+    ticks,
     valueFormatter,
     label,
     labelPosition,
     className,
     progressClassName,
 }: ProgressIndicatorWithTextProps) => {
-    const labelId = useId();
-    const percentage = ((value - min) * 100) / (max - min);
-    const formattedValue = valueFormatter ? valueFormatter(value, percentage) : `${percentage.toFixed(0)}%`; // Default to rounded percentage
-
     const positions = Array.isArray(labelPosition) ? labelPosition : labelPosition ? [labelPosition] : [];
     const hasPosition = (position: ProgressBarLabelPosition) => positions.includes(position);
 
     let content = (
-        <ProgressBarTrack
-            {...{ value, min, max, type, className, progressClassName }}
-            aria-labelledby={label !== undefined ? labelId : undefined}
-            insetLabel={hasPosition("inset") ? formattedValue : undefined}
-            topFloatingLabel={hasPosition("top-floating") ? formattedValue : undefined}
-            bottomFloatingLabel={hasPosition("bottom-floating") ? formattedValue : undefined}
-        />
+        <ProgressBarTrack {...{ type, ticks, className, progressClassName }} showValue={hasPosition("inset")}>
+            {hasPosition("top-floating") && <ProgressBarFloatingValue placement="top" />}
+            {hasPosition("bottom-floating") && <ProgressBarFloatingValue placement="bottom" />}
+        </ProgressBarTrack>
     );
 
     if (hasPosition("right")) {
@@ -252,7 +370,7 @@ export const ProgressBar = ({
             <div className="flex items-center gap-3">
                 {content}
                 {/* The negative margin keeps the row as tall as the track, so the text doesn't add height to the thin types. */}
-                <span className="-my-2.5 shrink-0 text-sm font-medium text-tertiary tabular-nums">{formattedValue}</span>
+                <ProgressBarValue className="-my-2.5 shrink-0" />
             </div>
         );
     }
@@ -261,24 +379,41 @@ export const ProgressBar = ({
         content = (
             <div className="flex flex-col items-end gap-2">
                 {content}
-                <span className="text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                <ProgressBarValue className="text-secondary" />
             </div>
         );
     }
 
-    if (label === undefined && !hasPosition("top")) {
-        return content;
+    if (label !== undefined || hasPosition("top")) {
+        content = (
+            <div className="flex flex-col gap-2">
+                <div className="flex gap-3">
+                    {label !== undefined ? <ProgressBarLabel className="flex-1">{label}</ProgressBarLabel> : <span className="flex-1" />}
+                    {hasPosition("top") && <ProgressBarValue className="shrink-0" />}
+                </div>
+                {content}
+            </div>
+        );
     }
 
     return (
-        <div className="flex flex-col gap-2">
-            <div className="flex gap-3">
-                <span id={labelId} className="flex-1 text-sm font-semibold text-secondary">
-                    {label}
-                </span>
-                {hasPosition("top") && <span className="shrink-0 text-sm font-medium text-tertiary tabular-nums">{formattedValue}</span>}
-            </div>
+        <ProgressBarProvider {...{ value, min, max, valueFormatter }} isLabelled={label !== undefined}>
             {content}
-        </div>
+        </ProgressBarProvider>
     );
 };
+
+const ProgressBar = ProgressBarComponent as typeof ProgressBarComponent & {
+    Root: typeof ProgressBarRoot;
+    Label: typeof ProgressBarLabel;
+    Value: typeof ProgressBarValue;
+    Track: typeof ProgressBarTrack;
+    FloatingValue: typeof ProgressBarFloatingValue;
+};
+ProgressBar.Root = ProgressBarRoot;
+ProgressBar.Label = ProgressBarLabel;
+ProgressBar.Value = ProgressBarValue;
+ProgressBar.Track = ProgressBarTrack;
+ProgressBar.FloatingValue = ProgressBarFloatingValue;
+
+export { ProgressBar };

@@ -2,20 +2,12 @@ import type { FC } from "react";
 import * as Demos from "./progress-indicators.demo";
 
 export default {
-    title: "Base components/Progress indicators",
+    title: "Base components/Progress bars",
 };
 
 const DefaultDecorator = (Story: FC) => (
     <div className="flex min-h-screen w-screen bg-primary p-16">
         <div className="w-full max-w-xs">
-            <Story />
-        </div>
-    </div>
-);
-
-const WiderDecorator = (Story: FC) => (
-    <div className="flex min-h-screen w-full bg-primary p-16">
-        <div className="w-100">
             <Story />
         </div>
     </div>
@@ -75,18 +67,9 @@ export const ThickSubtle = () => <Demos.ProgressBarThickSubtle />;
 ThickSubtle.decorators = [DefaultDecorator];
 ThickSubtle.storyName = "Thick subtle";
 
-export const CircleProgressBar = () => <Demos.CircleProgressBar />;
-CircleProgressBar.decorators = [WiderDecorator];
-CircleProgressBar.storyName = "Circle progress bar";
+export const ThickSubtleTicks = () => <Demos.ProgressBarThickSubtleTicks />;
+ThickSubtleTicks.decorators = [DefaultDecorator];
+ThickSubtleTicks.storyName = "Thick subtle ticks";
 
-export const CircleProgressBarLabel = () => <Demos.CircleProgressBarLabel />;
-CircleProgressBarLabel.decorators = [WiderDecorator];
-CircleProgressBarLabel.storyName = "Circle progress bar label";
-
-export const HalfCircleProgressBar = () => <Demos.HalfCircleProgressBar />;
-HalfCircleProgressBar.decorators = [WiderDecorator];
-HalfCircleProgressBar.storyName = "Half circle progress bar";
-
-export const HalfCircleProgressBarLabel = () => <Demos.HalfCircleProgressBarLabel />;
-HalfCircleProgressBarLabel.decorators = [WiderDecorator];
-HalfCircleProgressBarLabel.storyName = "Half circle progress bar label";
+export const Composition = () => <Demos.ProgressBarComposition />;
+Composition.decorators = [DefaultDecorator];
