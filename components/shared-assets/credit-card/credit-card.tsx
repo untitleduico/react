@@ -2,8 +2,12 @@
 
 import { useId, useMemo } from "react";
 import { cx, sortCx } from "@/utils/cx";
-import type { CreditCardChipType, CreditCardLogoColor, CreditCardLogoType, PaypassIconColor } from "./icons";
-import { CreditCardChip, CreditCardLogo, PaypassIcon } from "./icons";
+import type { CreditCardChipType } from "./credit-card-chip";
+import { CreditCardChip } from "./credit-card-chip";
+import type { CreditCardLogoColor, CreditCardLogoType } from "./credit-card-logo";
+import { CreditCardLogo } from "./credit-card-logo";
+import type { PaypassIconColor } from "./paypass-icon";
+import { PaypassIcon } from "./paypass-icon";
 
 type CreditCardType = "credit-card" | "balance-card";
 type CreditCardTheme = "default" | "gray-light" | "gray-dark" | "brand" | "gold" | "silver" | "glass" | "liquid-glass";
