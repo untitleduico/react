@@ -12,19 +12,10 @@ export default {
     ],
 };
 
-export const Tooltip = () => <Tooltips.TooltipDemo />;
+export const Tooltip = () => <Tooltips.TooltipThemes />;
 
 export const TooltipWithArrow = () => <Tooltips.TooltipWithArrow />;
 TooltipWithArrow.storyName = "Tooltip with arrow";
 
-export const TooltipWithArrowSupportingText = () => <Tooltips.TooltipWithArrowSupportingText />;
-TooltipWithArrowSupportingText.storyName = "Tooltip with arrow supporting text";
-
-export const TooltipLight = () => <Tooltips.TooltipLight />;
-TooltipLight.storyName = "Tooltip light";
-
-export const TooltipLightSupportingText = () => <Tooltips.TooltipLightSupportingText />;
-TooltipLightSupportingText.storyName = "Tooltip light supporting text";
-
 export const TooltipWithActions = () => <Tooltips.TooltipWithActions />;
-TooltipWithActions.storyName = "Tooltip with actions";
+TooltipWithActions.storyName = "Tooltip with supporting text and actions";

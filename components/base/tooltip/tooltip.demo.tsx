@@ -128,77 +128,6 @@ export const TooltipDemo = () => (
     </div>
 );
 
-export const TooltipWithArrow = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip arrow placement={side.value} title="This is a tooltip">
-                    <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
-                        <HelpCircle className="size-4 stroke-[2.25px]" />
-                    </TooltipTrigger>
-                </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
-            </div>
-        ))}
-    </div>
-);
-
-export const TooltipWithArrowSupportingText = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip
-                    arrow
-                    placement={side.value}
-                    title="This is a tooltip"
-                    description="Tooltips are used to describe or identify an element. In most scenarios, tooltip help the user understand meaning, function or alt-text."
-                >
-                    <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
-                        <HelpCircle className="size-4 stroke-[2.25px]" />
-                    </TooltipTrigger>
-                </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
-            </div>
-        ))}
-    </div>
-);
-
-export const TooltipLight = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip theme="light" arrow placement={side.value} title="This is a tooltip">
-                    <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
-                        <HelpCircle className="size-4 stroke-[2.25px]" />
-                    </TooltipTrigger>
-                </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
-            </div>
-        ))}
-    </div>
-);
-
-export const TooltipLightSupportingText = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip
-                    theme="light"
-                    arrow
-                    placement={side.value}
-                    title="This is a tooltip"
-                    description="Tooltips describe or identify an element and help users understand what it does and how it works."
-                >
-                    <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
-                        <HelpCircle className="size-4 stroke-[2.25px]" />
-                    </TooltipTrigger>
-                </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
-            </div>
-        ))}
-    </div>
-);
-
 const THEMES: { label: string; value: NonNullable<TooltipProps["theme"]> }[] = [
     {
         label: "Dark",
@@ -210,26 +139,11 @@ const THEMES: { label: string; value: NonNullable<TooltipProps["theme"]> }[] = [
     },
 ];
 
-export const TooltipWithActions = () => (
+const ThemedTooltips = (props: Omit<TooltipProps, "theme" | "children">) => (
     <div className="grid grid-cols-2 gap-12">
         {THEMES.map((theme) => (
             <div key={theme.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip
-                    theme={theme.value}
-                    arrow
-                    title="This is a tooltip"
-                    description="Tooltips describe or identify an element and help users understand what it does and how it works."
-                    actions={
-                        <>
-                            <Button size="xs" color="link-gray" className="text-xs">
-                                Dismiss
-                            </Button>
-                            <Button size="xs" color="link-color" className="text-xs">
-                                Learn more
-                            </Button>
-                        </>
-                    }
-                >
+                <Tooltip {...props} theme={theme.value}>
                     <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
                         <HelpCircle className="size-4 stroke-[2.25px]" />
                     </TooltipTrigger>
@@ -238,4 +152,26 @@ export const TooltipWithActions = () => (
             </div>
         ))}
     </div>
+);
+
+export const TooltipThemes = () => <ThemedTooltips title="This is a tooltip" />;
+
+export const TooltipWithArrow = () => <ThemedTooltips arrow title="This is a tooltip" />;
+
+export const TooltipWithActions = () => (
+    <ThemedTooltips
+        arrow
+        title="This is a tooltip"
+        description="Tooltips describe or identify an element and help users understand what it does and how it works."
+        actions={
+            <>
+                <Button size="xs" color="link-gray" className="text-xs">
+                    Dismiss
+                </Button>
+                <Button size="xs" color="link-color" className="text-xs">
+                    Learn more
+                </Button>
+            </>
+        }
+    />
 );
