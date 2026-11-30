@@ -73,47 +73,42 @@ const megaStates = {
     invalidFocused: "text-error-primary ring-error_subtle",
 };
 
+// The text size sits on the group so the slots, the caret and the separator all inherit it.
 const styles = {
     xxxs: {
-        group: "gap-1.5 h-9",
-        slot: "size-9 px-3 py-2 text-sm rounded-lg font-medium text-placeholder/50",
-        caret: "text-sm font-medium",
-        separator: "h-9 text-sm text-fg-quaternary",
+        group: "gap-1.5 h-9 text-sm",
+        slot: "size-9 px-3 py-2 rounded-lg text-placeholder/50",
+        separator: "h-9 text-fg-quaternary",
         states: inputStates,
     },
     xxs: {
-        group: "gap-2 h-10",
-        slot: "size-10 px-3 py-2 text-md rounded-lg font-medium text-placeholder/50",
-        caret: "text-md font-medium",
-        separator: "h-10 text-md text-placeholder/50",
+        group: "gap-2 h-10 text-md",
+        slot: "size-10 px-3 py-2 rounded-lg text-placeholder/50",
+        separator: "h-10 text-placeholder/50",
         states: inputStates,
     },
     xs: {
-        group: "gap-2 h-11",
-        slot: "size-11 px-3.5 py-2.5 text-md rounded-lg font-medium text-placeholder/50",
-        caret: "text-md font-medium",
-        separator: "h-11 text-md text-placeholder/50",
+        group: "gap-2 h-11 text-md",
+        slot: "size-11 px-3.5 py-2.5 rounded-lg text-placeholder/50",
+        separator: "h-11 text-placeholder/50",
         states: inputStates,
     },
     sm: {
-        group: "gap-2 h-16",
-        slot: "size-16 px-2 py-0.5 text-display-lg rounded-[10px] font-medium",
-        caret: "text-display-lg font-medium",
-        separator: "h-16 text-display-lg text-placeholder/50",
+        group: "gap-2 h-16 text-display-lg",
+        slot: "size-16 px-2 py-0.5 rounded-[10px]",
+        separator: "h-16 text-placeholder/50",
         states: megaStates,
     },
     md: {
-        group: "gap-3 h-20",
-        slot: "size-20 px-2 py-2.5 text-display-lg font-medium",
-        caret: "text-display-lg font-medium",
-        separator: "h-20 text-display-lg text-placeholder/50",
+        group: "gap-3 h-20 text-display-lg",
+        slot: "size-20 px-2 py-2.5",
+        separator: "h-20 text-placeholder/50",
         states: megaStates,
     },
     lg: {
-        group: "gap-3 h-24",
-        slot: "size-24 px-2 py-3 text-display-xl font-medium",
-        caret: "text-display-xl font-medium",
-        separator: "h-24 text-display-xl text-placeholder/50",
+        group: "gap-3 h-24 text-display-xl",
+        slot: "size-24 px-2 py-3",
+        separator: "h-24 text-placeholder/50",
         states: megaStates,
     },
 };
@@ -138,7 +133,7 @@ const Group = ({ inputClassName, containerClassName, width, maxLength = 4, ...pr
             aria-label="Enter your pin"
             aria-labelledby={"pin-input-label-" + id}
             aria-describedby={"pin-input-description-" + id}
-            containerClassName={cx("flex flex-row", styles[size].group, containerClassName)}
+            containerClassName={cx("flex flex-row font-medium", styles[size].group, containerClassName)}
             className={cx("disabled:cursor-not-allowed", inputClassName)}
         />
     );
@@ -175,14 +170,15 @@ const Slot = ({
                 className,
             )}
         >
-            {slot?.char ? slot.char : slot?.hasFakeCaret ? <FakeCaret size={size} /> : 0}
+            {slot?.char ? slot.char : slot?.hasFakeCaret ? <FakeCaret /> : 0}
         </div>
     );
 };
 Slot.displayName = "Slot";
 
-const FakeCaret = ({ size = "md" }: { size?: PinInputSize }) => {
-    return <div className={cx("pointer-events-none h-[1em] w-0.5 animate-caret-blink bg-fg-brand-primary", styles[size].caret)} />;
+const FakeCaret = () => {
+    // 1em tall: the caret follows the text size of the group.
+    return <div className="pointer-events-none h-[1em] w-0.5 animate-caret-blink bg-fg-brand-primary" />;
 };
 
 const Separator = (props: ComponentPropsWithRef<"div">) => {
@@ -190,11 +186,7 @@ const Separator = (props: ComponentPropsWithRef<"div">) => {
 
     return (
         // The dash uses the text size of the slots and is centered on them.
-        <div
-            role="separator"
-            {...props}
-            className={cx("flex items-center justify-center font-medium", styles[size].separator, disabled && "opacity-50", props.className)}
-        >
+        <div role="separator" {...props} className={cx("flex items-center justify-center", styles[size].separator, disabled && "opacity-50", props.className)}>
             -
         </div>
     );
