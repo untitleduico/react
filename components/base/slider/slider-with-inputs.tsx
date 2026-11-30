@@ -1,11 +1,11 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { Minus, Plus } from "@untitledui/icons";
 import type { SliderProps as AriaSliderProps } from "react-aria-components";
-import { Label as AriaLabel, Slider as AriaSlider, SliderStateContext as AriaSliderStateContext } from "react-aria-components";
+import { Label as AriaLabel, NumberField as AriaNumberField, Slider as AriaSlider, SliderStateContext as AriaSliderStateContext } from "react-aria-components";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
-import { Input } from "@/components/base/input/input";
+import { InputBase } from "@/components/base/input/input";
 import type { SliderTrackProps } from "@/components/base/slider/slider";
 import { SliderScale, SliderTrack } from "@/components/base/slider/slider";
 import { cx } from "@/utils/cx";
@@ -18,39 +18,30 @@ interface SliderInputProps {
 }
 
 /**
- * A text input bound to one thumb of the slider. The typed value is applied on blur or Enter.
+ * A number field bound to one thumb of the slider. A typed value is applied on blur or Enter,
+ * and the Up and Down arrow keys change the value by one step.
  */
 const SliderInput = ({ index, label }: SliderInputProps) => {
     const state = useContext(AriaSliderStateContext)!;
-    const [draft, setDraft] = useState<string | null>(null);
-
-    const commit = () => {
-        if (draft === null) return;
-
-        const value = Number(draft);
-
-        if (draft.trim() !== "" && !Number.isNaN(value)) {
-            state.setThumbValue(index, value);
-        }
-
-        setDraft(null);
-    };
 
     return (
-        <Input
-            size="sm"
+        <AriaNumberField
             aria-label={label}
-            inputMode="decimal"
+            value={state.values[index]}
+            // The limits of this thumb. In a range, that keeps a thumb from passing the other one.
+            minValue={state.getThumbMinValue(index)}
+            maxValue={state.getThumbMaxValue(index)}
+            step={state.step}
             isDisabled={state.isDisabled}
-            value={draft ?? String(state.values[index])}
-            onChange={setDraft}
-            onBlur={commit}
-            onKeyDown={(event) => {
-                if (event.key === "Enter") commit();
+            formatOptions={{ useGrouping: false }}
+            onChange={(value) => {
+                // An emptied field reports NaN and goes back to the thumb's value
+                if (!Number.isNaN(value)) state.setThumbValue(index, value);
             }}
             className="w-11.5"
-            inputClassName="px-2 text-center"
-        />
+        >
+            <InputBase size="sm" isDisabled={state.isDisabled} inputClassName="px-2 text-center" />
+        </AriaNumberField>
     );
 };
 
@@ -82,7 +73,7 @@ const SliderStepButton = ({ direction, label }: SliderStepButtonProps) => {
 
 export interface SliderWithInputsProps extends AriaSliderProps, Pick<SliderTrackProps, "labelPosition" | "labelFormatter"> {
     /**
-     * Whether to show a text input for each thumb value next to the track.
+     * Whether to show a number field for each thumb value next to the track.
      * @default true
      */
     showInputs?: boolean;
@@ -99,7 +90,7 @@ export interface SliderWithInputsProps extends AriaSliderProps, Pick<SliderTrack
 }
 
 /**
- * A slider with a text input for each value and buttons to step the value down and up.
+ * A slider with a number field for each value and buttons to step the value down and up.
  */
 export const SliderWithInputs = ({
     labelPosition = "default",
