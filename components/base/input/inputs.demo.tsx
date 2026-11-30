@@ -210,7 +210,7 @@ export const TagInputDemo = () => {
             label="Tags"
             hint="This is a hint text to help user."
             tooltip="This is a tooltip."
-            placeholder="Type and press Enter"
+            placeholder="Add tags"
             defaultValue={["Design", "Engineering"]}
         />
     );
@@ -223,7 +223,7 @@ export const TagInputOuterDemo = () => {
             label="Tags"
             hint="This is a hint text to help user."
             tooltip="This is a tooltip."
-            placeholder="Add tag"
+            placeholder="Add tags"
             defaultValue={["Design", "Marketing"]}
         />
     );
@@ -1509,7 +1509,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="sm"
                 />
@@ -1519,7 +1519,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="sm"
                 />
@@ -1529,7 +1529,7 @@ export const TagInputs = () => {
                     label="Tags"
                     tooltip="This is a tooltip."
                     hint="This is an error message."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="sm"
                 />
@@ -1540,7 +1540,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="md"
                 />
@@ -1550,7 +1550,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="md"
                 />
@@ -1560,7 +1560,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is an error message."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="md"
                 />
@@ -1571,7 +1571,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="lg"
                 />
@@ -1581,7 +1581,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="lg"
                 />
@@ -1591,7 +1591,7 @@ export const TagInputs = () => {
                     label="Tags"
                     hint="This is an error message."
                     tooltip="This is a tooltip."
-                    placeholder="Type and press Enter"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Engineering"]}
                     size="lg"
                 />
@@ -1643,7 +1643,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="sm"
                 />
@@ -1653,7 +1653,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="sm"
                 />
@@ -1662,7 +1662,7 @@ export const TagInputsOuter = () => {
                     isInvalid
                     label="Tags"
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="sm"
                 />
@@ -1673,7 +1673,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="md"
                 />
@@ -1683,7 +1683,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="md"
                 />
@@ -1692,7 +1692,7 @@ export const TagInputsOuter = () => {
                     isInvalid
                     label="Tags"
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="md"
                 />
@@ -1703,7 +1703,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="lg"
                 />
@@ -1713,7 +1713,7 @@ export const TagInputsOuter = () => {
                     label="Tags"
                     hint="This is a hint text to help user."
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="lg"
                 />
@@ -1722,7 +1722,7 @@ export const TagInputsOuter = () => {
                     isInvalid
                     label="Tags"
                     tooltip="This is a tooltip."
-                    placeholder="Add tag"
+                    placeholder="Add tags"
                     defaultValue={["Design", "Marketing"]}
                     size="lg"
                 />

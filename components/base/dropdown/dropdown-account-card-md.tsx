@@ -36,9 +36,9 @@ export const DropdownAccountCardMD = () => {
             </AriaButton>
 
             <Dropdown.Popover className="w-60">
-                <div className="flex flex-col border-b border-secondary px-4 py-3">
+                <div className="flex flex-col border-b border-secondary px-4 pt-3 pb-2.75">
                     <p className="text-sm font-semibold text-primary">PRO account</p>
-                    <p className="text-sm text-tertiary">Renews 10 August 2028</p>
+                    <p className="text-sm text-tertiary">Renews August 10, 2028</p>
                 </div>
                 <Dropdown.Menu>
                     <Dropdown.Item icon={User01} addon="⌘K->P">
@@ -89,7 +89,7 @@ export const DropdownAccountCardMD = () => {
                         </Dropdown.Popover>
                     </SubmenuTrigger>
                 </Dropdown.Menu>
-                <div className="flex justify-between border-t border-secondary px-4 py-3">
+                <div className="flex justify-between border-t border-secondary px-4 pt-2.75 pb-3">
                     <span className="truncate text-sm text-quaternary">&copy; Untitled UI</span>
                     <span className="text-sm text-quaternary">v12.6.8</span>
                 </div>

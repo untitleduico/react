@@ -20,6 +20,9 @@ export interface CheckboxBaseProps {
 }
 
 export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminate, size = "sm", isFocusVisible = false }: CheckboxBaseProps) => {
+    // In units of the 14px viewBox: 2px on the 14px md icon, 1.667px on the 12px sm icon
+    const strokeWidth = size === "md" ? 2 : 1.9444;
+
     return (
         <div
             className={cx(
@@ -37,12 +40,12 @@ export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminat
                 viewBox="0 0 14 14"
                 fill="none"
                 className={cx(
-                    "pointer-events-none absolute h-3 w-2.5 text-fg-white opacity-0 transition-inherit-all",
+                    "pointer-events-none absolute size-3 text-fg-white opacity-0 transition-inherit-all",
                     size === "md" && "size-3.5",
                     isIndeterminate && "opacity-100",
                 )}
             >
-                <path d="M2.91675 7H11.0834" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2.91675 7H11.0834" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
 
             <svg
@@ -55,7 +58,7 @@ export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminat
                     isSelected && !isIndeterminate && "opacity-100",
                 )}
             >
-                <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
         </div>
     );
