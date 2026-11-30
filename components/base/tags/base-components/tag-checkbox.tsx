@@ -19,6 +19,7 @@ export const TagCheckbox = ({ className, isFocused, isSelected, isDisabled, size
                 size === "md" && "size-4",
                 size === "lg" && "size-4.5",
                 isSelected && "bg-brand-solid ring-brand-solid",
+                isSelected && !isDisabled && "hover:bg-brand-solid_hover hover:ring-brand-solid_hover",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isDisabled && !isSelected && "bg-tertiary",
                 isFocused && "outline-2 outline-offset-2 outline-focus-ring",
@@ -37,7 +38,13 @@ export const TagCheckbox = ({ className, isFocused, isSelected, isDisabled, size
                     isSelected && "opacity-100",
                 )}
             >
-                <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                    d="M11.6666 3.5L5.24992 9.91667L2.33325 7"
+                    stroke="currentColor"
+                    strokeWidth={size === "sm" ? 2.333 : 2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                />
             </svg>
         </div>
     );

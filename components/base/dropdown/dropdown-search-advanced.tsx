@@ -25,8 +25,8 @@ export const DropdownSearchAdvanced = () => {
 
             <Dropdown.Popover className="w-60">
                 <Autocomplete filter={contains}>
-                    <SearchField className="flex gap-3 border-b border-secondary p-3">
-                        <InputBase size="md" placeholder="Search" icon={SearchLg} />
+                    <SearchField className="flex gap-3 border-b border-secondary px-3 pt-3 pb-2.75">
+                        <InputBase size="sm" placeholder="Search" icon={SearchLg} />
                     </SearchField>
                     <Dropdown.Menu selectionMode="multiple" selectedKeys={selectedUsers} onSelectionChange={setSelectedUsers}>
                         <SubmenuTrigger>
@@ -83,7 +83,7 @@ export const DropdownSearchAdvanced = () => {
                             Elasticware
                         </Dropdown.Item>
                     </Dropdown.Menu>
-                    <div className="flex flex-col gap-3 border-t border-secondary p-3">
+                    <div className="flex flex-col gap-3 border-t border-secondary px-3 pt-2.75 pb-3">
                         <Button size="xs" color="secondary" iconLeading={Plus}>
                             Create team
                         </Button>

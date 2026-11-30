@@ -341,15 +341,15 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                         key={value.id}
                         className={cx(
                             "flex min-w-0 items-center rounded-md bg-primary ring-1 ring-primary ring-inset",
-                            size === "sm" ? "px-1 py-0.75" : "py-0.5 pr-1 pl-1.25",
+                            size === "sm" ? "px-1 py-0.5" : "py-0.5 pr-1 pl-1.5",
                         )}
                     >
-                        <Avatar size="xs" alt={value?.label} src={value?.avatarUrl} className="size-4" />
+                        <Avatar size="xs" alt={value?.label} src={value?.avatarUrl} className={size === "sm" ? "size-3.5" : "size-4"} />
 
                         <p
                             className={cx(
                                 "truncate font-medium whitespace-nowrap text-secondary select-none",
-                                size === "sm" ? "ml-1 text-xs" : "ml-1.25 text-sm",
+                                size === "sm" ? "ml-1 text-xs" : "ml-1.5 text-sm",
                             )}
                         >
                             {tagSelectContext.valueFormatter ? tagSelectContext.valueFormatter(value) : value?.label}
@@ -364,7 +364,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                             excludeFromTabOrder
                             size={size === "sm" ? "sm" : "md"}
                             isDisabled={isDisabled}
-                            className="ml-0.75"
+                            className="ml-0.5"
                             // For workaround, onKeyDown is added to the button
                             onKeyDown={(event) => handleTagKeyDown(event, value.id)}
                             onPress={(event) => handleTagRemovePress(event, value.id)}
@@ -440,7 +440,7 @@ export const TagSelectTagsValue = ({
 
                     // Overwrite vertical padding for small size when there are selected items
                     // to prevent height jump because the tags are taller than the input text.
-                    size === "sm" && selectedItemsCount > 0 && "py-1.5",
+                    size === "sm" && selectedItemsCount > 0 && "py-1.75",
                 )
             }
         >

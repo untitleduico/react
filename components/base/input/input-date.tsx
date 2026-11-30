@@ -6,9 +6,11 @@ import type { DateInputProps as AriaDateInputProps } from "react-aria-components
 import {
     DateField as AriaDateField,
     type DateFieldProps as AriaDateFieldProps,
+    DateFieldStateContext as AriaDateFieldStateContext,
     DateInput as AriaDateInput,
     DateSegment as AriaDateSegment,
     Group as AriaGroup,
+    TimeFieldStateContext as AriaTimeFieldStateContext,
     type DateValue,
 } from "react-aria-components";
 import { cx, sortCx } from "@/utils/cx";
@@ -23,6 +25,68 @@ const DateFieldContext = createContext<{
     tooltipClassName?: string;
     inputClassName?: string;
 }>({});
+
+type DateSegmentData = Parameters<AriaDateInputProps["children"]>[0];
+
+const dateSegmentTypes = new Set<string>(["era", "year", "month", "day"]);
+const timeSegmentTypes = new Set<string>(["hour", "minute", "second", "dayPeriod"]);
+
+// Directional marks that the formatter puts around the time. They have no glyph.
+const directionalMarks = /^[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]+$/;
+const isDirectionalMark = (segment: DateSegmentData) => segment.type === "literal" && directionalMarks.test(segment.text);
+
+/**
+ * Tells which literal segments need their own treatment, so a date and time reads "04/16/2028 – 10:30am":
+ * an en dash between the date and the time, a tight colon, and "am" or "pm" right after the time with no space.
+ */
+const getLiteralRole = (segments: DateSegmentData[], index: number) => {
+    const segment = segments[index];
+    if (!segment || segment.type !== "literal") return undefined;
+    if (isDirectionalMark(segment)) return "directional-mark";
+
+    const previous = segments
+        .slice(0, index)
+        .reverse()
+        .find((item) => !isDirectionalMark(item));
+    const next = segments.slice(index + 1).find((item) => !isDirectionalMark(item));
+    if (!previous || !next) return undefined;
+
+    if (dateSegmentTypes.has(previous.type) && timeSegmentTypes.has(next.type)) return "date-time-separator";
+    if (timeSegmentTypes.has(previous.type) && next.type === "dayPeriod" && !segment.text.trim()) return "day-period-space";
+    if (timeSegmentTypes.has(previous.type) && timeSegmentTypes.has(next.type)) return "time-separator";
+
+    return undefined;
+};
+
+const InputDateSegment = ({ segment }: { segment: DateSegmentData }) => {
+    const dateFieldState = useContext(AriaDateFieldStateContext);
+    const timeFieldState = useContext(AriaTimeFieldStateContext);
+    const segments = (dateFieldState ?? timeFieldState)?.segments ?? [];
+    const role = getLiteralRole(segments, segments.indexOf(segment));
+
+    return (
+        <AriaDateSegment
+            segment={segment}
+            className={cx(
+                // 1px on each side puts 2px between two segments. The first segment starts at the padding edge.
+                "rounded px-px text-primary tabular-nums caret-transparent first:-ml-px focus:bg-brand-solid focus:font-medium focus:text-white focus:outline-hidden",
+                // The placeholder segment.
+                segment.isPlaceholder && "text-placeholder uppercase",
+                // The separator "/" segment.
+                segment.type === "literal" && "text-fg-quaternary",
+                // The day period reads "am" or "pm".
+                segment.type === "dayPeriod" && "lowercase",
+                role === "day-period-space" && "hidden",
+                // 1px on each side of the colon.
+                (role === "directional-mark" || role === "time-separator") && "px-0",
+                // 8px on each side of the dash, together with the 1px of the segment next to it.
+                role === "date-time-separator" && "px-1.75",
+            )}
+        >
+            {role === "date-time-separator" ? "–" : undefined}
+        </AriaDateSegment>
+    );
+};
 
 export interface InputDateBaseProps extends Omit<AriaDateInputProps, "children"> {
     /** Tooltip message on hover. */
@@ -78,7 +142,7 @@ export const InputDateBase = ({
 
     const sizes = sortCx({
         sm: {
-            root: cx("px-3 py-2 text-sm", hasTrailingIcon && "pr-9", hasLeadingIcon && "pl-8.5"),
+            root: cx("px-3 py-2 text-sm", hasTrailingIcon && "pr-9", hasLeadingIcon && "pl-9"),
             iconLeading: "left-3 size-4 stroke-[2.25px]",
             iconTrailing: "right-3",
             shortcut: "pr-2.5",
@@ -131,18 +195,7 @@ export const InputDateBase = ({
 
             {/* Input field */}
             <AriaDateInput {...inputProps} className={cx("flex w-full", sizes[size].root, typeof inputProps.className === "string" && inputProps.className)}>
-                {(segment) => (
-                    <AriaDateSegment
-                        segment={segment}
-                        className={cx(
-                            "rounded px-0.5 text-primary tabular-nums caret-transparent focus:bg-brand-solid focus:font-medium focus:text-white focus:outline-hidden",
-                            // The placeholder segment.
-                            segment.isPlaceholder && "text-placeholder uppercase",
-                            // The separator "/" segment.
-                            segment.type === "literal" && "text-fg-quaternary",
-                        )}
-                    />
-                )}
+                {(segment) => <InputDateSegment segment={segment} />}
             </AriaDateInput>
 
             {/* Tooltip and help icon */}

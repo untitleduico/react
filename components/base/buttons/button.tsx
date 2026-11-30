@@ -13,6 +13,12 @@ export const styles = sortCx({
             "group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-brand transition duration-100 ease-linear before:absolute focus-visible:outline-2 focus-visible:outline-offset-2",
             // When button is used within `InputGroup`
             "in-data-input-wrapper:shadow-xs in-data-input-wrapper:focus:!z-50 in-data-input-wrapper:in-data-leading:-mr-px in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-leading:before:rounded-r-none in-data-input-wrapper:in-data-trailing:-ml-px in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-trailing:before:rounded-l-none",
+            // Within an `InputGroup` the button takes the padding, gap and text size of the group's size, whatever its own size is
+            "in-data-[input-size=sm]:not-data-icon-only:gap-1 in-data-[input-size=sm]:not-data-icon-only:px-3 in-data-[input-size=sm]:not-data-icon-only:py-2 in-data-[input-size=sm]:not-data-icon-only:text-sm",
+            "in-data-[input-size=md]:not-data-icon-only:gap-1 in-data-[input-size=md]:not-data-icon-only:px-3.5 in-data-[input-size=md]:not-data-icon-only:py-2.5 in-data-[input-size=md]:not-data-icon-only:text-sm",
+            "in-data-[input-size=lg]:not-data-icon-only:gap-1.5 in-data-[input-size=lg]:not-data-icon-only:px-4 in-data-[input-size=lg]:not-data-icon-only:py-2.5 in-data-[input-size=lg]:not-data-icon-only:text-md",
+            // The first 1px of a trailing button sits under the input (`-ml-px`), so its left padding is 1px larger
+            "in-data-trailing:in-data-[input-size=sm]:not-data-icon-only:pl-3.25 in-data-trailing:in-data-[input-size=md]:not-data-icon-only:pl-3.75 in-data-trailing:in-data-[input-size=lg]:not-data-icon-only:pl-4.25",
             // Disabled styles
             "disabled:cursor-not-allowed disabled:opacity-50 in-data-input-wrapper:disabled:opacity-100",
             // Same as `icon` but for SSR icons that cannot be passed to the client as functions.
@@ -24,7 +30,7 @@ export const styles = sortCx({
         xs: {
             root: [
                 "gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2",
-                "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
+                "in-data-input-wrapper:data-icon-only:p-2.5",
                 "*:data-icon:size-4 *:data-icon:stroke-[2.25px]",
             ].join(" "),
             linkRoot: "gap-1",
@@ -32,7 +38,7 @@ export const styles = sortCx({
         sm: {
             root: [
                 "gap-1 rounded-lg px-3 py-2 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2.5",
-                "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
+                "in-data-input-wrapper:data-icon-only:p-2.5",
                 "*:data-icon:size-4 *:data-icon:stroke-[2.25px]",
             ].join(" "),
             linkRoot: "gap-1",
@@ -40,7 +46,7 @@ export const styles = sortCx({
         md: {
             root: [
                 "gap-1 rounded-lg px-3.5 py-2.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2.5",
-                "in-data-input-wrapper:gap-1.5 in-data-input-wrapper:px-4 in-data-input-wrapper:text-md in-data-input-wrapper:data-icon-only:p-3",
+                "in-data-input-wrapper:data-icon-only:p-3",
             ].join(" "),
             linkRoot: "gap-1",
         },

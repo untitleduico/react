@@ -33,11 +33,12 @@ export const DropdownButtonLink = () => {
                 <Dropdown.Menu>
                     <Dropdown.Section
                         selectionMode="single"
+                        disallowEmptySelection
                         selectedKeys={[selectedPermission]}
                         onSelectionChange={(keys) => setSelectedPermission(typeof keys === "string" ? keys : (Array.from(keys)[0] as string))}
                     >
                         {permissions.map((permission) => (
-                            <Dropdown.Item key={permission.id} id={permission.id}>
+                            <Dropdown.Item key={permission.id} id={permission.id} selectionIndicator="radio">
                                 {permission.label}
                             </Dropdown.Item>
                         ))}

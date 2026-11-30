@@ -25,8 +25,8 @@ export const DropdownSearchSimple = () => {
 
             <Dropdown.Popover className="w-60">
                 <Autocomplete filter={contains}>
-                    <SearchField className="flex gap-3 border-b border-secondary p-3">
-                        <InputBase size="md" placeholder="Search" icon={SearchLg} />
+                    <SearchField className="flex gap-3 border-b border-secondary px-3 pt-3 pb-2.75">
+                        <InputBase size="sm" placeholder="Search" icon={SearchLg} />
                     </SearchField>
                     <Dropdown.Menu selectionMode="multiple" selectedKeys={selectedUsers} onSelectionChange={setSelectedUsers}>
                         <Dropdown.Item id="olivia" textValue="Olivia Rhye" selectionIndicator="checkbox">

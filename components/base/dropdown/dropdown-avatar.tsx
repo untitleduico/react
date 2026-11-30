@@ -27,7 +27,7 @@ export const DropdownAvatar = () => {
             </AriaButton>
 
             <Dropdown.Popover className="w-60">
-                <div className="flex gap-3 border-b border-secondary p-3">
+                <div className="flex gap-3 border-b border-secondary px-3 pt-3 pb-2.75">
                     <AvatarLabelGroup
                         size="md"
                         src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80"
@@ -69,7 +69,7 @@ export const DropdownAvatar = () => {
 
                     <Dropdown.Item icon={Container}>API</Dropdown.Item>
                 </Dropdown.Menu>
-                <div className="flex flex-col gap-3 border-t border-secondary p-3">
+                <div className="flex flex-col gap-3 border-t border-secondary px-3 pt-2.75 pb-3">
                     <Button size="xs" color="secondary" iconLeading={LogOut01} className="text-center">
                         Sign out
                     </Button>
