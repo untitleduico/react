@@ -36,8 +36,8 @@ const directionalMarks = /^[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]+$/;
 const isDirectionalMark = (segment: DateSegmentData) => segment.type === "literal" && directionalMarks.test(segment.text);
 
 /**
- * Tells which literal segments need their own treatment, so a date and time reads "04/16/2028 – 10:30am":
- * an en dash between the date and the time, a tight colon, and "am" or "pm" right after the time with no space.
+ * Tells which literal segments need their own treatment, so a date and time reads "04/16/2028 – 10:30AM":
+ * an en dash between the date and the time, a tight colon, and "AM" or "PM" right after the time with no space.
  */
 const getLiteralRole = (segments: DateSegmentData[], index: number) => {
     const segment = segments[index];
@@ -58,6 +58,16 @@ const getLiteralRole = (segments: DateSegmentData[], index: number) => {
     return undefined;
 };
 
+// An empty hour, minute or second shows zeros in place of the formatter's dashes.
+const zeroPlaceholderTypes = new Set<string>(["hour", "minute", "second"]);
+
+const getSegmentText = (segment: DateSegmentData, role: ReturnType<typeof getLiteralRole>) => {
+    if (role === "date-time-separator") return "–";
+    if (segment.isPlaceholder && zeroPlaceholderTypes.has(segment.type)) return "00";
+
+    return undefined;
+};
+
 const InputDateSegment = ({ segment }: { segment: DateSegmentData }) => {
     const dateFieldState = useContext(AriaDateFieldStateContext);
     const timeFieldState = useContext(AriaTimeFieldStateContext);
@@ -74,8 +84,6 @@ const InputDateSegment = ({ segment }: { segment: DateSegmentData }) => {
                 segment.isPlaceholder && "text-placeholder uppercase",
                 // The separator "/" segment.
                 segment.type === "literal" && "text-fg-quaternary",
-                // The day period reads "am" or "pm".
-                segment.type === "dayPeriod" && "lowercase",
                 role === "day-period-space" && "hidden",
                 // 1px on each side of the colon.
                 (role === "directional-mark" || role === "time-separator") && "px-0",
@@ -83,7 +91,7 @@ const InputDateSegment = ({ segment }: { segment: DateSegmentData }) => {
                 role === "date-time-separator" && "px-1.75",
             )}
         >
-            {role === "date-time-separator" ? "–" : undefined}
+            {getSegmentText(segment, role)}
         </AriaDateSegment>
     );
 };
