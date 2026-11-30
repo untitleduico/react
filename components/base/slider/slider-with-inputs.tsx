@@ -7,7 +7,7 @@ import { Label as AriaLabel, NumberField as AriaNumberField, Slider as AriaSlide
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputBase } from "@/components/base/input/input";
 import type { SliderTrackProps } from "@/components/base/slider/slider";
-import { SliderScale, SliderTrack } from "@/components/base/slider/slider";
+import { Slider } from "@/components/base/slider/slider";
 import { cx } from "@/utils/cx";
 
 interface SliderInputProps {
@@ -83,10 +83,10 @@ export interface SliderWithInputsProps extends AriaSliderProps, Pick<SliderTrack
      */
     showButtons?: boolean;
     /**
-     * Shows a scale with marks and their values below the track. `true` shows eleven evenly spaced marks from `minValue` to `maxValue`. Pass an array to mark specific values.
+     * Shows a scale with marks and their values below the track. `true` shows eleven evenly spaced marks from `minValue` to `maxValue`. Pass a number to set how many marks there are, or an array to mark specific values.
      * @default false
      */
-    scale?: boolean | number[];
+    scale?: boolean | number | number[];
 }
 
 /**
@@ -132,8 +132,8 @@ export const SliderWithInputs = ({
                         )}
 
                         <div className="flex min-w-0 flex-1 flex-col gap-2 pt-2">
-                            <SliderTrack type="circle" labelPosition={labelPosition} labelFormatter={labelFormatter} />
-                            {scale !== false && <SliderScale marks={scale} minValue={minValue} maxValue={maxValue} />}
+                            <Slider.Track type="circle" labelPosition={labelPosition} labelFormatter={labelFormatter} />
+                            {scale !== false && <Slider.Scale marks={scale === true ? undefined : scale} />}
                         </div>
 
                         {(showButtons || showInputs) && (

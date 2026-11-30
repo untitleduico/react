@@ -1,24 +1,25 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "@untitledui/icons";
-import type { SliderProps as AriaSliderProps } from "react-aria-components";
+import type { LabelProps as AriaLabelProps, SliderOutputProps as AriaSliderOutputProps, SliderProps as AriaSliderProps } from "react-aria-components";
 import {
     Label as AriaLabel,
     Slider as AriaSlider,
     SliderOutput as AriaSliderOutput,
+    SliderStateContext as AriaSliderStateContext,
     SliderThumb as AriaSliderThumb,
     SliderTrack as AriaSliderTrack,
 } from "react-aria-components";
 import { cx, sortCx } from "@/utils/cx";
 
 /**
- * How far the track extends past the first and last thumb position on each side.
- * A thumb sits fully inside the track at the minimum and maximum, and the marks
- * of the scale line up with the thumb centers.
+ * `inset` is how far the rail extends past the first and last thumb position on each side, with `margin` and
+ * `railInset` as its classes. It is half the width of the thumb, so at the lowest and the highest value the
+ * thumb and the fill are flush with the ends of the rail. The scale uses the same inset, which lines its marks
+ * up with the thumb centers.
  */
-const TRACK_INSET = 10;
-
 const types = sortCx({
     circle: {
         root: "gap-2",
@@ -28,6 +29,9 @@ const types = sortCx({
         thumb: "size-5 rounded-full",
         handle: "inset-0 rounded-full bg-fg-white shadow-sm ring-2 ring-fg-brand-primary ring-inset",
         thumbWidth: 20,
+        inset: 10,
+        margin: "mx-2.5",
+        railInset: "-inset-x-2.5",
     },
     square: {
         root: "gap-3",
@@ -37,6 +41,9 @@ const types = sortCx({
         thumb: "size-5 rounded-md",
         handle: "inset-0 rounded-md bg-fg-white shadow-sm ring-2 ring-fg-brand-primary ring-inset",
         thumbWidth: 20,
+        inset: 10,
+        margin: "mx-2.5",
+        railInset: "-inset-x-2.5",
     },
     pill: {
         root: "gap-2",
@@ -46,6 +53,9 @@ const types = sortCx({
         thumb: "h-4 w-8 rounded-full",
         handle: "inset-0 rounded-full bg-fg-white shadow-sm ring-1 ring-secondary",
         thumbWidth: 32,
+        inset: 16,
+        margin: "mx-4",
+        railInset: "-inset-x-4",
     },
     "pill-handle": {
         root: "gap-2",
@@ -55,6 +65,9 @@ const types = sortCx({
         thumb: "h-5 w-9 rounded-full",
         handle: "inset-0 flex items-center justify-between rounded-full bg-fg-white p-1 shadow-sm ring-1 ring-secondary",
         thumbWidth: 36,
+        inset: 18,
+        margin: "mx-4.5",
+        railInset: "-inset-x-4.5",
     },
     "thick-circle": {
         root: "gap-2",
@@ -64,6 +77,9 @@ const types = sortCx({
         thumb: "size-6 rounded-full",
         handle: "inset-0.5 rounded-full bg-fg-white",
         thumbWidth: 24,
+        inset: 12,
+        margin: "mx-3",
+        railInset: "-inset-x-3",
     },
     "thick-square": {
         root: "gap-2",
@@ -73,6 +89,9 @@ const types = sortCx({
         thumb: "h-6 w-5 rounded-md",
         handle: "inset-0.5 rounded-sm bg-fg-white",
         thumbWidth: 20,
+        inset: 10,
+        margin: "mx-2.5",
+        railInset: "-inset-x-2.5",
     },
     "thick-inset": {
         root: "gap-2",
@@ -82,6 +101,9 @@ const types = sortCx({
         thumb: "h-6 w-3 rounded-lg",
         handle: "inset-1.25 rounded-lg bg-fg-white opacity-50",
         thumbWidth: 12,
+        inset: 6,
+        margin: "mx-1.5",
+        railInset: "-inset-x-1.5",
     },
     "thick-subtle": {
         root: "gap-2",
@@ -91,6 +113,9 @@ const types = sortCx({
         thumb: "h-10 w-3.75 rounded-lg",
         handle: "inset-x-1.5 inset-y-3 rounded-lg bg-fg-quaternary opacity-50",
         thumbWidth: 15,
+        inset: 7.5,
+        margin: "mx-[7.5px]",
+        railInset: "-inset-x-[7.5px]",
     },
 });
 
@@ -105,15 +130,79 @@ export type SliderType = keyof typeof types;
 
 export type SliderLabelPosition = keyof typeof labelStyles;
 
-/** Number of marks the scale shows when `scale` is `true`. */
-const DEFAULT_SCALE_MARKS = 11;
+/** The type set on `Slider.Root`, for the parts inside it. */
+const SliderTypeContext = createContext<SliderType>("circle");
 
-/** Number of tick lines behind the `thick-subtle` track, including the hidden first and last one. */
-const SUBTLE_TRACK_TICKS = 21;
+// Format thumb value as percentage by default.
+const defaultFormatOptions: Intl.NumberFormatOptions = {
+    style: "percent",
+    maximumFractionDigits: 0,
+};
+
+export interface SliderRootProps extends AriaSliderProps {
+    /**
+     * The visual style of the track and its thumbs.
+     * @default "circle"
+     */
+    type?: SliderType;
+}
+
+/**
+ * Holds the value of a slider and shares it with the parts inside it. Renders a column that stacks its children.
+ */
+const SliderRoot = ({ type = "circle", minValue = 0, maxValue = 100, formatOptions, className, ...props }: SliderRootProps) => {
+    return (
+        <SliderTypeContext.Provider value={type}>
+            <AriaSlider
+                {...props}
+                {...{ minValue, maxValue }}
+                formatOptions={formatOptions ?? defaultFormatOptions}
+                className={(state) => cx("flex flex-col", types[type].root, typeof className === "function" ? className(state) : className)}
+            />
+        </SliderTypeContext.Provider>
+    );
+};
+
+/**
+ * The title of a slider. It also names the slider for assistive technology.
+ */
+const SliderLabel = ({ className, ...props }: AriaLabelProps) => {
+    return <AriaLabel {...props} className={cx("text-sm font-medium text-secondary", className)} />;
+};
+
+/**
+ * The current value of a slider as text. A range shows both values.
+ */
+const SliderOutput = ({ className, children, ...props }: AriaSliderOutputProps) => {
+    return (
+        <AriaSliderOutput
+            {...props}
+            className={(state) => cx("text-sm font-medium text-tertiary tabular-nums", typeof className === "function" ? className(state) : className)}
+        >
+            {children ?? (({ state }) => state.values.map((value) => state.getFormattedValue(value / 100)).join(" – "))}
+        </AriaSliderOutput>
+    );
+};
+
+/**
+ * Keeps the grabbing cursor on the whole page while it is mounted. Without it the cursor flickers
+ * during a drag, whenever the pointer runs ahead of the thumb.
+ */
+const GrabbingCursor = () => {
+    useEffect(() => {
+        const style = document.createElement("style");
+        style.textContent = "* { cursor: grabbing !important; }";
+        document.head.appendChild(style);
+
+        return () => style.remove();
+    }, []);
+
+    return null;
+};
 
 export interface SliderTrackProps {
     /**
-     * The visual style of the track and its thumbs.
+     * The visual style of the track and its thumbs. Defaults to the type of the `Slider.Root` it is rendered in.
      * @default "circle"
      */
     type?: SliderType;
@@ -124,33 +213,44 @@ export interface SliderTrackProps {
     labelPosition?: SliderLabelPosition;
     /** Formats the value shown in the label. Called with the raw thumb value. Without it the value is formatted as a percentage. */
     labelFormatter?: (value: number) => string;
+    /**
+     * The number of tick lines on the track of the `thick-subtle` type. They divide the track into `ticks + 1` equal sections.
+     * @default 19
+     */
+    ticks?: number;
 }
 
 /**
- * The track, fill and thumbs of a slider. Must be rendered inside a React Aria `Slider`.
+ * The track, fill and thumbs of a slider.
  */
-export const SliderTrack = ({ type = "circle", labelPosition = "default", labelFormatter }: SliderTrackProps) => {
+const SliderTrack = ({ type: typeProp, labelPosition = "default", labelFormatter, ticks = 19 }: SliderTrackProps) => {
+    const contextType = useContext(SliderTypeContext);
+    const type = typeProp ?? contextType;
     const styles = types[type];
 
     return (
-        <AriaSliderTrack className={cx("relative mx-2.5", styles.track)}>
-            {({ state: { values, getThumbValue, getThumbPercent, getFormattedValue } }) => {
+        <AriaSliderTrack className={cx("relative", styles.margin, styles.track)}>
+            {({ state: { values, getThumbValue, getThumbPercent, getFormattedValue, isThumbDragging } }) => {
                 const isRange = values.length > 1;
                 const start = isRange ? getThumbPercent(0) : 0;
                 const end = getThumbPercent(values.length - 1);
 
-                // The fill runs to the outer edge of each thumb. With one thumb it starts at the beginning of the track.
-                const fillStart = isRange ? `calc(${start * 100}% - ${styles.thumbWidth / 2}px)` : `-${TRACK_INSET}px`;
+                // The fill runs to the outer edge of each thumb. With one thumb it starts at the beginning of the rail.
+                const fillStart = isRange ? `calc(${start * 100}% - ${styles.thumbWidth / 2}px)` : `-${styles.inset}px`;
                 const fillWidth = isRange
                     ? `calc(${(end - start) * 100}% + ${styles.thumbWidth}px)`
-                    : `calc(${end * 100}% + ${TRACK_INSET + styles.thumbWidth / 2}px)`;
+                    : `calc(${end * 100}% + ${styles.inset + styles.thumbWidth / 2}px)`;
 
                 return (
                     <>
-                        <span className={cx("absolute -inset-x-2.5 top-1/2 -translate-y-1/2", styles.rail)}>
+                        {values.some((_, index) => isThumbDragging(index)) && <GrabbingCursor />}
+
+                        <span className={cx("absolute top-1/2 -translate-y-1/2", styles.railInset, styles.rail)}>
                             {type === "thick-subtle" && (
-                                <span className="flex size-full items-center justify-between px-[10.5px]">
-                                    {Array.from({ length: SUBTLE_TRACK_TICKS }, (_, index) => (
+                                // The lines stand 1px after the thumb center for their value
+                                <span className="flex size-full items-center justify-between px-2">
+                                    {/* A hidden line at each end keeps the visible ones evenly spaced between the two ends. */}
+                                    {Array.from({ length: Math.max(0, ticks) + 2 }, (_, index) => (
                                         <span key={index} className="h-3.25 w-px rounded-full bg-border-primary first:invisible last:invisible" />
                                     ))}
                                 </span>
@@ -209,25 +309,28 @@ export const SliderTrack = ({ type = "circle", labelPosition = "default", labelF
 };
 
 export interface SliderScaleProps {
-    /** The values to mark, or `true` for eleven evenly spaced marks from `minValue` to `maxValue`. */
-    marks: true | number[];
-    /** The lowest value of the slider. */
-    minValue: number;
-    /** The highest value of the slider. */
-    maxValue: number;
+    /**
+     * The marks of the scale: a number of evenly spaced marks from the lowest to the highest value, or the values to mark.
+     * @default 11
+     */
+    marks?: number | number[];
 }
 
 /**
  * A row of marks with their values, shown below the track of a slider.
  */
-export const SliderScale = ({ marks, minValue, maxValue }: SliderScaleProps) => {
-    const values =
-        marks === true
-            ? Array.from({ length: DEFAULT_SCALE_MARKS }, (_, index) => minValue + ((maxValue - minValue) * index) / (DEFAULT_SCALE_MARKS - 1))
-            : marks;
+const SliderScale = ({ marks = 11 }: SliderScaleProps) => {
+    const state = useContext(AriaSliderStateContext)!;
+    const type = useContext(SliderTypeContext);
+
+    const minValue = state.getThumbMinValue(0);
+    const maxValue = state.getThumbMaxValue(state.values.length - 1);
+    const values = Array.isArray(marks)
+        ? marks
+        : Array.from({ length: Math.max(2, marks) }, (_, index) => minValue + ((maxValue - minValue) * index) / (Math.max(2, marks) - 1));
 
     return (
-        <div aria-hidden="true" className="relative mx-2.5 h-6.5">
+        <div aria-hidden="true" className={cx("relative h-6.5", types[type].margin)}>
             {values.map((value) => (
                 <div
                     key={value}
@@ -242,46 +345,27 @@ export const SliderScale = ({ marks, minValue, maxValue }: SliderScaleProps) => 
     );
 };
 
-export interface SliderProps extends AriaSliderProps, SliderTrackProps {
+export interface SliderProps extends SliderRootProps, Omit<SliderTrackProps, "type"> {
     /** Text shown above the start of the track. */
     labelStart?: ReactNode;
     /** Text shown above the end of the track. */
     labelEnd?: ReactNode;
     /**
-     * Shows a scale with marks and their values below the track. `true` shows eleven evenly spaced marks from `minValue` to `maxValue`. Pass an array to mark specific values.
+     * Shows a scale with marks and their values below the track. `true` shows eleven evenly spaced marks from `minValue` to `maxValue`. Pass a number to set how many marks there are, or an array to mark specific values.
      * @default false
      */
-    scale?: boolean | number[];
+    scale?: boolean | number | number[];
 }
 
-export const Slider = ({
-    type = "circle",
-    labelPosition = "default",
-    minValue = 0,
-    maxValue = 100,
-    labelFormatter,
-    formatOptions,
-    labelStart,
-    labelEnd,
-    scale = false,
-    className,
-    ...rest
-}: SliderProps) => {
-    // Format thumb value as percentage by default.
-    const defaultFormatOptions: Intl.NumberFormatOptions = {
-        style: "percent",
-        maximumFractionDigits: 0,
-    };
-
+/**
+ * A slider with one or more thumbs. For a layout it doesn't cover, compose `Slider.Root`, `Slider.Label`,
+ * `Slider.Output`, `Slider.Track` and `Slider.Scale` yourself.
+ */
+const SliderComponent = ({ labelPosition, labelFormatter, ticks, labelStart, labelEnd, scale = false, ...rest }: SliderProps) => {
     const hasLabels = labelStart !== undefined || labelEnd !== undefined;
 
     return (
-        <AriaSlider
-            {...rest}
-            {...{ minValue, maxValue }}
-            formatOptions={formatOptions ?? defaultFormatOptions}
-            className={(state) => cx("flex flex-col", types[type].root, typeof className === "function" ? className(state) : className)}
-        >
+        <SliderRoot {...rest}>
             <AriaLabel className="hidden" />
             {hasLabels && (
                 <div className="flex gap-3 text-sm font-medium text-tertiary">
@@ -289,8 +373,23 @@ export const Slider = ({
                     <span className="flex-1 text-end">{labelEnd}</span>
                 </div>
             )}
-            <SliderTrack type={type} labelPosition={labelPosition} labelFormatter={labelFormatter} />
-            {scale !== false && <SliderScale marks={scale} minValue={minValue} maxValue={maxValue} />}
-        </AriaSlider>
+            <SliderTrack labelPosition={labelPosition} labelFormatter={labelFormatter} ticks={ticks} />
+            {scale !== false && <SliderScale marks={scale === true ? undefined : scale} />}
+        </SliderRoot>
     );
 };
+
+const Slider = SliderComponent as typeof SliderComponent & {
+    Root: typeof SliderRoot;
+    Label: typeof SliderLabel;
+    Output: typeof SliderOutput;
+    Track: typeof SliderTrack;
+    Scale: typeof SliderScale;
+};
+Slider.Root = SliderRoot;
+Slider.Label = SliderLabel;
+Slider.Output = SliderOutput;
+Slider.Track = SliderTrack;
+Slider.Scale = SliderScale;
+
+export { Slider };

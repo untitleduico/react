@@ -50,6 +50,9 @@ ThickInset.storyName = "Thick inset";
 export const ThickSubtle = () => <Sliders.ThickSubtle />;
 ThickSubtle.storyName = "Thick subtle";
 
+export const ThickSubtleTicks = () => <Sliders.ThickSubtleTicks />;
+ThickSubtleTicks.storyName = "Thick subtle ticks";
+
 export const WithLabels = () => <Sliders.WithLabels />;
 WithLabels.storyName = "With labels";
 
@@ -64,3 +67,6 @@ WithInputs.storyName = "With inputs";
 export const WithInputsAndScale = () => <Sliders.WithInputsAndScale />;
 WithInputsAndScale.decorators = [WiderDecorator];
 WithInputsAndScale.storyName = "With inputs and scale";
+
+export const CustomLayout = () => <Sliders.CustomLayout />;
+CustomLayout.storyName = "Custom layout";

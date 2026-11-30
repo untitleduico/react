@@ -48,6 +48,10 @@ export const ThickSubtle = () => {
     return <Slider type="thick-subtle" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
+export const ThickSubtleTicks = () => {
+    return <Slider type="thick-subtle" ticks={9} defaultValue={[20, 80]} labelPosition="top-floating" />;
+};
+
 export const WithLabels = () => {
     const [value, setValue] = useState([20, 80]);
 
@@ -72,4 +76,17 @@ export const WithInputs = () => {
 
 export const WithInputsAndScale = () => {
     return <SliderWithInputs defaultValue={[20, 80]} labelPosition="top-floating" scale />;
+};
+
+export const CustomLayout = () => {
+    return (
+        <Slider.Root type="thick-square" defaultValue={[20, 80]}>
+            <div className="flex justify-between gap-3">
+                <Slider.Label>Discount range</Slider.Label>
+                <Slider.Output />
+            </div>
+            <Slider.Track />
+            <Slider.Scale marks={5} />
+        </Slider.Root>
+    );
 };
