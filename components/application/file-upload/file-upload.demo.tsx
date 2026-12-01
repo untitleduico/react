@@ -156,19 +156,59 @@ export const DisabledDemo = () => {
     );
 };
 
+export const SimpleIconDemo = (props: { isDisabled?: boolean }) => {
+    return (
+        <FileUpload.Root>
+            <FileUpload.DropZone iconType="simple" isDisabled={props.isDisabled} />
+        </FileUpload.Root>
+    );
+};
+
+export const ClickToUploadDemo = () => {
+    return (
+        <FileUpload.Root>
+            <FileUpload.DropZone iconType="simple" hideDragAndDropText />
+        </FileUpload.Root>
+    );
+};
+
 const placeholderFiles = [
     {
         id: "file-01",
-        name: "Example dashboard screenshot.jpg",
-        type: "jpg",
-        size: 720 * 1024,
-        progress: 50,
+        name: "Tech design requirements.pdf",
+        type: "pdf",
+        size: 200 * 1024,
+        progress: 100,
     },
     {
         id: "file-02",
-        name: "Tech design requirements_2.pdf",
+        name: "Dashboard recording.mp4",
+        type: "mp4",
+        size: 16 * 1024 * 1024,
+        progress: 40,
+    },
+    {
+        id: "file-03",
+        name: "Dashboard prototype FINAL.fig",
+        type: "fig",
+        size: 4.2 * 1024 * 1024,
+        progress: 80,
+    },
+];
+
+const placeholderFileStates = [
+    {
+        id: "file-01",
+        name: "Tech design requirements.pdf",
         type: "pdf",
-        size: 720 * 1024,
+        size: 200 * 1024,
+        progress: 80,
+    },
+    {
+        id: "file-02",
+        name: "Tech design requirements.pdf",
+        type: "pdf",
+        size: 200 * 1024,
         progress: 100,
     },
     {
@@ -176,7 +216,7 @@ const placeholderFiles = [
         name: "Tech design requirements.pdf",
         type: "pdf",
         failed: true,
-        size: 1024 * 1024 * 1,
+        size: 200 * 1024,
         progress: 0,
     },
 ];
@@ -281,6 +321,42 @@ export const FileUploadProgressFill = (props: { isDisabled?: boolean }) => {
                     <FileUpload.ListItemProgressFill
                         key={file.id}
                         {...file}
+                        size={file.size}
+                        onDelete={() => handleDeleteFile(file.id)}
+                        onRetry={() => handleRetryFile(file.id)}
+                    />
+                ))}
+            </FileUpload.List>
+        </FileUpload.Root>
+    );
+};
+
+export const SimpleFileIconDemo = (props: { type?: "progress-bar" | "progress-fill" }) => {
+    const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(placeholderFileStates);
+
+    const handleDeleteFile = (id: string) => {
+        setUploadedFiles((prev) => prev.filter((file) => file.id !== id));
+    };
+
+    const handleRetryFile = (id: string) => {
+        const file = uploadedFiles.find((file) => file.id === id);
+        if (!file) return;
+
+        uploadFile(new File([], file.name, { type: file.type }), (progress) => {
+            setUploadedFiles((prev) => prev.map((uploadedFile) => (uploadedFile.id === id ? { ...uploadedFile, progress, failed: false } : uploadedFile)));
+        });
+    };
+
+    const ListItem = props.type === "progress-fill" ? FileUpload.ListItemProgressFill : FileUpload.ListItemProgressBar;
+
+    return (
+        <FileUpload.Root>
+            <FileUpload.List>
+                {uploadedFiles.map((file) => (
+                    <ListItem
+                        key={file.id}
+                        {...file}
+                        iconType="simple"
                         size={file.size}
                         onDelete={() => handleDeleteFile(file.id)}
                         onRetry={() => handleRetryFile(file.id)}
