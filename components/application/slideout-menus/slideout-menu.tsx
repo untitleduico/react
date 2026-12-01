@@ -25,7 +25,8 @@ export const ModalOverlay = (props: ModalOverlayProps) => {
                 : {})}
             className={(state) =>
                 cx(
-                    "fixed inset-0 flex min-h-dvh w-full items-center justify-end bg-primary-solid/70 pl-6 outline-hidden ease-linear md:pl-10",
+                    // Figma's overlay has a background blur of 16, which is blur(8px) in CSS
+                    "fixed inset-0 flex min-h-dvh w-full items-center justify-end bg-primary-solid/70 pl-6 outline-hidden backdrop-blur-sm ease-linear md:pl-10",
                     state.isEntering && "duration-300 animate-in fade-in",
                     state.isExiting && "duration-500 animate-out fade-out",
                     typeof props.className === "function" ? props.className(state) : props.className,
@@ -65,7 +66,7 @@ export const Dialog = (props: DialogProps) => (
         role="dialog"
         aria-label="Slideout menu"
         {...props}
-        className={cx("relative flex size-full flex-col items-start gap-6 overflow-y-auto bg-primary ring-1 ring-secondary outline-hidden", props.className)}
+        className={cx("relative flex size-full flex-col items-start overflow-y-auto bg-primary ring-1 ring-secondary outline-hidden", props.className)}
     />
 );
 Dialog.displayName = "Dialog";
@@ -95,27 +96,35 @@ const Menu = ({ children, dialogClassName, ...props }: SlideoutMenuProps) => {
 Menu.displayName = "SlideoutMenu";
 
 const Content = ({ role = "main", ...props }: ComponentPropsWithRef<"div">) => {
-    return <div role={role} {...props} className={cx("flex size-full flex-col gap-6 overflow-y-auto overscroll-auto px-4 md:px-6", props.className)} />;
+    return <div role={role} {...props} className={cx("flex size-full flex-col gap-6 overflow-y-auto overscroll-auto px-4 pb-6 md:px-6", props.className)} />;
 };
 Content.displayName = "SlideoutContent";
 
 interface SlideoutHeaderProps extends ComponentPropsWithRef<"header"> {
     /** Handler called when the close button in the top right corner is pressed. */
     onClose?: () => void;
+    /**
+     * The size of the close button in the top right corner.
+     * @default "sm"
+     */
+    closeButtonSize?: "sm" | "md";
 }
 
-const Header = ({ className, children, onClose, ...props }: SlideoutHeaderProps) => {
+const Header = ({ className, children, onClose, closeButtonSize = "sm", ...props }: SlideoutHeaderProps) => {
     return (
-        <header {...props} className={cx("relative z-1 w-full px-4 pt-6 md:px-6", className)}>
+        <header {...props} className={cx("relative z-1 w-full px-4 pt-5 pb-6 md:px-6 md:pt-6", className)}>
             {children}
-            <CloseButton size="sm" className="absolute top-3 right-3 shrink-0" onClick={onClose} />
+            <CloseButton size={closeButtonSize} className="absolute top-3 right-3 shrink-0" onClick={onClose} />
         </header>
     );
 };
 Header.displayName = "SlideoutHeader";
 
 const Footer = (props: ComponentPropsWithRef<"footer">) => {
-    return <footer {...props} className={cx("w-full p-4 shadow-[inset_0px_1px_0px_0px] shadow-border-secondary md:px-6", props.className)} />;
+    // The top border sits outside the footer, so it is drawn over the content that scrolls under it.
+    return (
+        <footer {...props} className={cx("relative z-1 w-full bg-primary p-4 shadow-[0px_-1px_0px_0px] shadow-border-secondary md:px-6", props.className)} />
+    );
 };
 Footer.displayName = "SlideoutFooter";
 
