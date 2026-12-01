@@ -11,6 +11,9 @@ const tabs = [
     { id: "profile", label: "Profile" },
     { id: "password", label: "Password" },
     { id: "team", label: "Team" },
+    { id: "plan", label: "Plan" },
+    { id: "billing", label: "Billing" },
+    { id: "email", label: "Email" },
     { id: "notifications", label: "Notifications", badge: 2 },
     { id: "integrations", label: "Integrations" },
     { id: "api", label: "API" },
@@ -30,11 +33,12 @@ export const ButtonBrandHorizontalDemo = () => {
     return (
         <>
             <NativeSelect
+                size="sm"
                 aria-label="Tabs"
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-brand" items={tabs}>
@@ -56,7 +60,7 @@ export const ButtonBrandVerticalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs orientation="vertical" selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-brand" items={tabs}>
@@ -78,7 +82,7 @@ export const ButtonGrayHorizontalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-gray" items={tabs}>
@@ -100,7 +104,7 @@ export const ButtonGrayVerticalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs orientation="vertical" selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-gray" items={tabs}>
@@ -122,7 +126,7 @@ export const UnderlineDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="underline" items={tabs}>
@@ -144,7 +148,7 @@ export const LineDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs orientation="vertical" selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="line" items={tabs}>
@@ -166,7 +170,7 @@ export const ButtonBorderHorizontalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-border" items={tabs}>
@@ -188,7 +192,7 @@ export const ButtonBorderVerticalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs orientation="vertical" selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-border" items={tabs}>
@@ -210,7 +214,7 @@ export const ButtonMinimalHorizontalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-minimal" items={tabs}>
@@ -232,7 +236,7 @@ export const ButtonMinimalVerticalDemo = () => {
                 value={selectedTabIndex as string}
                 onChange={(event) => setSelectedTabIndex(event.target.value)}
                 options={tabs.map((tab) => ({ label: tab.label, value: tab.id }))}
-                className="w-80 md:hidden"
+                className="w-full md:hidden"
             />
             <Tabs orientation="vertical" selectedKey={selectedTabIndex} onSelectionChange={setSelectedTabIndex} className="w-max max-md:hidden">
                 <Tabs.List type="button-minimal" items={tabs}>
@@ -260,9 +264,9 @@ const GenericTabs = ({
 
     return (
         <>
-            <div className="md:hidden">
+            <div className="w-full md:hidden">
                 <NativeSelect
-                    size="sm"
+                    size={size}
                     aria-label="Tabs"
                     value={selectedTabIndex as string}
                     onChange={(event) => setSelectedTabIndex(event.target.value)}
@@ -279,7 +283,7 @@ const GenericTabs = ({
 };
 
 export const ButtonBrandHorizontal = () => (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 max-md:w-full">
         <GenericTabs type="button-brand" size="sm" />
         <GenericTabs type="button-brand" size="md" />
     </div>
@@ -293,14 +297,14 @@ export const ButtonBrandHorizontalFullWidth = () => (
 );
 
 export const ButtonBrandVertical = () => (
-    <div className="flex gap-16">
+    <div className="flex gap-16 max-md:w-full max-md:flex-col">
         <GenericTabs type="button-brand" orientation="vertical" />
         <GenericTabs type="button-brand" orientation="vertical" size="md" />
     </div>
 );
 
 export const ButtonGrayHorizontal = () => (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 max-md:w-full">
         <GenericTabs type="button-gray" />
         <GenericTabs type="button-gray" size="md" />
     </div>
@@ -313,14 +317,14 @@ export const ButtonGrayHorizontalFullWidth = () => (
 );
 
 export const ButtonGrayVertical = () => (
-    <div className="flex gap-16">
+    <div className="flex gap-16 max-md:w-full max-md:flex-col">
         <GenericTabs type="button-gray" orientation="vertical" />
         <GenericTabs type="button-gray" orientation="vertical" size="md" />
     </div>
 );
 
 export const UnderlineHorizontal = () => (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 max-md:w-full">
         <GenericTabs type="underline" />
         <GenericTabs type="underline" size="md" />
     </div>
@@ -334,14 +338,14 @@ export const UnderlineHorizontalFullWidth = () => (
 );
 
 export const UnderlineVertical = () => (
-    <div className="flex gap-16">
+    <div className="flex gap-16 max-md:w-full max-md:flex-col">
         <GenericTabs type="line" orientation="vertical" />
         <GenericTabs type="line" orientation="vertical" size="md" />
     </div>
 );
 
 export const ButtonBorderHorizontal = () => (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 max-md:w-full">
         <GenericTabs type="button-border" />
         <GenericTabs type="button-border" size="md" />
     </div>
@@ -355,14 +359,14 @@ export const ButtonBorderHorizontalFullWidth = () => (
 );
 
 export const ButtonBorderVertical = () => (
-    <div className="flex gap-16">
+    <div className="flex gap-16 max-md:w-full max-md:flex-col">
         <GenericTabs type="button-border" orientation="vertical" />
         <GenericTabs type="button-border" orientation="vertical" size="md" />
     </div>
 );
 
 export const ButtonMinimalHorizontal = () => (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 max-md:w-full">
         <GenericTabs type="button-minimal" />
         <GenericTabs type="button-minimal" size="md" />
     </div>
@@ -376,7 +380,7 @@ export const ButtonMinimalHorizontalFullWidth = () => (
 );
 
 export const ButtonMinimalVertical = () => (
-    <div className="flex gap-16">
+    <div className="flex gap-16 max-md:w-full max-md:flex-col">
         <GenericTabs type="button-minimal" orientation="vertical" />
         <GenericTabs type="button-minimal" orientation="vertical" size="md" />
     </div>

@@ -1,27 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CalendarDate } from "@internationalized/date";
 import { FileIcon } from "@untitledui/file-icons";
 import {
     AlertCircle,
     Check,
     ChevronDown,
+    ChevronSelectorVertical,
     DownloadCloud02,
     Edit01,
     FilterLines,
     Link03,
     Plus,
-    RefreshCw05,
+    RefreshCw02,
     ReverseLeft,
     SearchLg,
     Trash01,
     UploadCloud02,
     UsersPlus,
+    WifiOff,
     X,
 } from "@untitledui/icons";
-import type { Key, SortDescriptor } from "react-aria-components";
+import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { EmptyState } from "@/components/application/empty-state/empty-state";
-import { PaginationCardMinimal, PaginationPageMinimalCenter } from "@/components/application/pagination/pagination";
+import { PaginationCardAdvanced, PaginationCardDefault, PaginationCardMinimal } from "@/components/application/pagination/pagination";
 import customers from "@/components/application/table/customers.json";
 import invoices from "@/components/application/table/invoices.json";
 import { Table, TableCard } from "@/components/application/table/table";
@@ -32,16 +35,77 @@ import type { BadgeTypes } from "@/components/base/badges/badge-types";
 import { Badge, type BadgeColor, BadgeWithDot, BadgeWithIcon } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
+import { CloseButton } from "@/components/base/buttons/close-button";
 import { DropdownIconSimple } from "@/components/base/dropdown/dropdown-icon-simple";
 import { Input } from "@/components/base/input/input";
 import { ProgressBar } from "@/components/base/progress-indicators/progress-indicators";
+import { MultiSelect } from "@/components/base/select/multi-select";
+import { Select } from "@/components/base/select/select";
 import { DateRangePicker } from "../date-picker/date-range-picker";
 import { TabList, Tabs } from "../tabs/tabs";
+
+/** Initials shown when a team member has no avatar image. */
+const getInitials = (name: string) =>
+    name
+        .split(" ")
+        .map((part) => part[0])
+        .join("");
+
+const sortItems = [
+    { id: "descending", label: "Descending" },
+    { id: "ascending", label: "Ascending" },
+];
+
+const statusItems = [
+    { id: "active", label: "Active" },
+    { id: "inactive", label: "Inactive" },
+    { id: "invited", label: "Invited" },
+    { id: "suspended", label: "Suspended" },
+];
+
+const teams = [
+    { id: "engineering", label: "Engineering", users: 12 },
+    { id: "design", label: "Design", users: 10 },
+    { id: "product", label: "Product", users: 6 },
+    { id: "marketing", label: "Marketing", users: 8 },
+    { id: "sales", label: "Sales", users: 12 },
+    { id: "customer-success", label: "Customer Success", users: 4 },
+    { id: "operations", label: "Operations", users: 2 },
+    { id: "finance", label: "Finance", users: 2 },
+];
+
+const teamItems = teams.map(({ id, label, users }) => ({ id, label, supportingText: `${users} users` }));
+
+const periodItems = [
+    { id: "7-days", label: "Last 7 days" },
+    { id: "14-days", label: "Last 14 days" },
+    { id: "30-days", label: "Last 30 days" },
+    { id: "90-days", label: "Last 90 days" },
+];
+
+const filterFieldItems = [
+    { id: "status", label: "Status" },
+    { id: "email", label: "Email" },
+    { id: "team", label: "Team" },
+    { id: "name", label: "Name" },
+];
+
+const operatorItems = [
+    { id: "equals", label: "Equals" },
+    { id: "contains", label: "Contains" },
+    { id: "does-not-contain", label: "Does not contain" },
+    { id: "starts-with", label: "Starts with" },
+];
+
+const filterDateRange = {
+    start: new CalendarDate(2027, 1, 8),
+    end: new CalendarDate(2027, 1, 14),
+};
 
 export const Table01DividerLine = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
         column: "status",
-        direction: "ascending",
+        direction: "descending",
     });
 
     const sortedItems = useMemo(() => {
@@ -73,18 +137,31 @@ export const Table01DividerLine = () => {
                 title="Team members"
                 badge="100 users"
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
             />
+
+            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 md:px-6">
+                <div className="flex min-w-0 flex-1 flex-wrap gap-3">
+                    <Input shortcut className="min-w-0 flex-1 sm:max-w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                    <DateRangePicker aria-label="Select dates" size="sm" className="max-md:hidden" />
+                    <Button color="secondary" size="sm" iconLeading={FilterLines} iconTrailing={<ChevronDown data-icon className="max-md:hidden" />}>
+                        Filters
+                    </Button>
+                </div>
+            </div>
+
             <Table aria-label="Team members" selectionMode="multiple" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header>
-                    <Table.Head id="name" label="Name" isRowHeader allowsSorting className="w-full max-w-1/4" />
-                    <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="role" label="Role" allowsSorting tooltip="This is a tooltip" />
-                    <Table.Head id="email" label="Email address" allowsSorting className="md:hidden xl:table-cell" />
-                    <Table.Head id="teams" label="Teams" />
+                    <Table.Head id="name" label="Name" isRowHeader className="w-full max-w-1/4" />
+                    <Table.Head id="status" label="Status" allowsSorting className="min-w-27.25" />
+                    <Table.Head id="role" label="Role" tooltip="This is a tooltip" className="min-w-44.75" />
+                    <Table.Head id="email" label="Email address" className="md:hidden xl:table-cell xl:min-w-52" />
+                    <Table.Head id="teams" label="Teams" className="min-w-71" />
                     <Table.Head id="actions" />
                 </Table.Header>
 
@@ -93,7 +170,7 @@ export const Table01DividerLine = () => {
                         <Table.Row id={item.username}>
                             <Table.Cell>
                                 <div className="flex items-center gap-3">
-                                    <Avatar src={item.avatarUrl} alt={item.name} size="md" />
+                                    <Avatar src={item.avatarUrl} alt={item.name} initials={getInitials(item.name)} size="md" />
                                     <div className="whitespace-nowrap">
                                         <p className="text-sm font-medium text-primary">{item.name}</p>
                                         <p className="text-sm text-tertiary">{item.username}</p>
@@ -133,7 +210,7 @@ export const Table01DividerLine = () => {
                 </Table.Body>
             </Table>
 
-            <PaginationPageMinimalCenter page={1} total={10} className="px-4 py-3 md:px-6 md:pt-3 md:pb-4" />
+            <PaginationCardAdvanced page={1} total={10} />
         </TableCard.Root>
     );
 };
@@ -141,7 +218,7 @@ export const Table01DividerLine = () => {
 export const Table01AlternatingFills = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
         column: "status",
-        direction: "ascending",
+        direction: "descending",
     });
 
     const sortedItems = useMemo(() => {
@@ -173,18 +250,67 @@ export const Table01AlternatingFills = () => {
                 title="Team members"
                 badge="100 users"
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
             />
+
+            <div className="flex flex-wrap items-end gap-3 border-b border-secondary px-4 pt-3 pb-2.75 md:px-6">
+                <div className="hidden min-w-0 flex-1 items-end gap-3 lg:flex">
+                    <Select
+                        className="w-full max-w-40"
+                        size="sm"
+                        label="Sort by"
+                        placeholder="Select"
+                        icon={ChevronSelectorVertical}
+                        items={sortItems}
+                        defaultValue="descending"
+                    >
+                        {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                    </Select>
+                    <MultiSelect
+                        className="w-full max-w-40"
+                        size="sm"
+                        label="Status"
+                        placeholder="Select"
+                        items={statusItems}
+                        defaultSelectedKeys={new Set(["active", "invited"])}
+                    >
+                        {(item) => (
+                            <MultiSelect.Item id={item.id} selectionIndicator="checkbox" selectionIndicatorAlign="left">
+                                {item.label}
+                            </MultiSelect.Item>
+                        )}
+                    </MultiSelect>
+                    <MultiSelect className="w-full max-w-40" size="sm" label="Teams" placeholder="Select teams" items={teamItems}>
+                        {(item) => (
+                            <MultiSelect.Item id={item.id} supportingText={item.supportingText} selectionIndicator="checkbox" selectionIndicatorAlign="left">
+                                {item.label}
+                            </MultiSelect.Item>
+                        )}
+                    </MultiSelect>
+                    <Button color="secondary" size="sm">
+                        Clear all
+                    </Button>
+                </div>
+                <div className="flex shrink-0 items-center gap-3 max-lg:w-full">
+                    <DateRangePicker size="sm" aria-label="Date range" defaultValue={filterDateRange} className="max-lg:mr-auto" />
+                    <Button aria-label="More filters" color="secondary" size="sm" iconLeading={FilterLines} className="md:hidden" />
+                    <Button color="secondary" size="sm" iconLeading={FilterLines} className="max-md:hidden">
+                        More filters
+                    </Button>
+                    <Button aria-label="Search" color="secondary" size="sm" iconLeading={SearchLg} />
+                </div>
+            </div>
+
             <Table aria-label="Team members" selectionMode="multiple" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header className="bg-primary">
-                    <Table.Head id="name" label="Name" isRowHeader allowsSorting className="w-full max-w-1/4" />
-                    <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="role" label="Role" allowsSorting tooltip="This is a tooltip" />
-                    <Table.Head id="email" label="Email address" allowsSorting className="md:hidden xl:table-cell" />
-                    <Table.Head id="teams" label="Teams" />
+                    <Table.Head id="name" label="Name" isRowHeader className="w-full max-w-1/4" />
+                    <Table.Head id="status" label="Status" allowsSorting className="min-w-27.25" />
+                    <Table.Head id="role" label="Role" tooltip="This is a tooltip" className="min-w-44.75" />
+                    <Table.Head id="email" label="Email address" className="md:hidden xl:table-cell xl:min-w-52" />
+                    <Table.Head id="teams" label="Teams" className="min-w-71" />
                     <Table.Head id="actions" />
                 </Table.Header>
                 <Table.Body items={sortedItems}>
@@ -192,7 +318,7 @@ export const Table01AlternatingFills = () => {
                         <Table.Row id={item.username} className="odd:bg-secondary">
                             <Table.Cell>
                                 <div className="flex items-center gap-3">
-                                    <Avatar src={item.avatarUrl} alt={item.name} size="md" />
+                                    <Avatar src={item.avatarUrl} alt={item.name} initials={getInitials(item.name)} size="md" />
                                     <div className="whitespace-nowrap">
                                         <p className="text-sm font-medium text-primary">{item.name}</p>
                                         <p className="text-sm text-tertiary">{item.username}</p>
@@ -232,7 +358,7 @@ export const Table01AlternatingFills = () => {
                 </Table.Body>
             </Table>
 
-            <PaginationPageMinimalCenter page={1} total={10} className="px-4 py-3 md:px-6 md:pt-3 md:pb-4" />
+            <PaginationCardDefault page={1} total={10} />
         </TableCard.Root>
     );
 };
@@ -240,7 +366,7 @@ export const Table01AlternatingFills = () => {
 export const Table01DividerLineSm = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
         column: "status",
-        direction: "ascending",
+        direction: "descending",
     });
 
     const sortedItems = useMemo(() => {
@@ -272,17 +398,17 @@ export const Table01DividerLineSm = () => {
                 title="Team members"
                 badge="100 users"
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
             />
             <Table aria-label="Team members" selectionMode="multiple" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header>
-                    <Table.Head id="name" label="Name" isRowHeader allowsSorting className="w-full max-w-1/4" />
+                    <Table.Head id="name" label="Name" isRowHeader className="w-full max-w-1/4" />
                     <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="role" label="Role" allowsSorting tooltip="This is a tooltip" />
-                    <Table.Head id="email" label="Email address" allowsSorting className="md:hidden xl:table-cell" />
+                    <Table.Head id="role" label="Role" tooltip="This is a tooltip" />
+                    <Table.Head id="email" label="Email address" className="md:hidden xl:table-cell" />
                     <Table.Head id="teams" label="Teams" />
                     <Table.Head id="actions" />
                 </Table.Header>
@@ -292,7 +418,7 @@ export const Table01DividerLineSm = () => {
                         <Table.Row id={item.username}>
                             <Table.Cell>
                                 <div className="flex items-center gap-2">
-                                    <Avatar src={item.avatarUrl} alt={item.name} size="sm" />
+                                    <Avatar src={item.avatarUrl} alt={item.name} initials={getInitials(item.name)} size="sm" />
                                     <p className="text-sm font-medium whitespace-nowrap text-primary">{item.name}</p>
                                 </div>
                             </Table.Cell>
@@ -329,19 +455,18 @@ export const Table01DividerLineSm = () => {
                 </Table.Body>
             </Table>
 
-            <PaginationCardMinimal align="right" page={1} total={10} className="px-4 py-3 md:px-5 md:pt-3 md:pb-4" />
+            <PaginationCardMinimal align="right" page={1} total={10} />
         </TableCard.Root>
     );
 };
 
 export const Table02DividerLine = () => {
-    const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
-        column: "status",
-        direction: "ascending",
-    });
+    const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>();
 
     const sortedItems = useMemo(() => {
-        return customers.items.sort((a, b) => {
+        if (!sortDescriptor) return customers.items;
+
+        return [...customers.items].sort((a, b) => {
             const first = a[sortDescriptor.column as keyof typeof a];
             const second = b[sortDescriptor.column as keyof typeof b];
 
@@ -369,19 +494,38 @@ export const Table02DividerLine = () => {
                 title="Customers"
                 description="These companies have purchased in the last 12 months."
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
             />
 
+            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 max-md:flex-col md:px-6">
+                <div className="flex min-w-0 flex-1 flex-wrap gap-3">
+                    <Button color="secondary" size="sm" className="max-lg:hidden">
+                        Today
+                    </Button>
+                    <Select className="w-32 max-lg:hidden" size="sm" aria-label="Period" placeholder="Select period" items={periodItems} defaultValue="7-days">
+                        {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                    </Select>
+                    <DateRangePicker size="sm" aria-label="Date range" defaultValue={filterDateRange} />
+                </div>
+                <div className="flex shrink-0 items-center gap-3 max-md:w-full">
+                    <Input shortcut className="min-w-0 max-md:flex-1 md:w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                    <Button aria-label="Filters" color="secondary" size="sm" iconLeading={FilterLines} className="md:hidden" />
+                    <Button color="secondary" size="sm" iconLeading={FilterLines} iconTrailing={ChevronDown} className="max-md:hidden">
+                        Filters
+                    </Button>
+                </div>
+            </div>
+
             <Table aria-label="Team members" selectionMode="none" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header>
-                    <Table.Head id="name" label="Company" isRowHeader allowsSorting />
-                    <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="aboutTitle" label="About" allowsSorting />
-                    <Table.Head id="users" label="Users" className="md:hidden xl:table-cell" />
-                    <Table.Head id="licenseUse" label="License use" allowsSorting className="min-w-55" />
+                    <Table.Head id="name" label="Company" isRowHeader allowsSorting className="w-full" />
+                    <Table.Head id="status" label="Status" allowsSorting className="min-w-32.75 md:min-w-38" />
+                    <Table.Head id="aboutTitle" label="About" allowsSorting className="min-w-80" />
+                    <Table.Head id="users" label="Users" allowsSorting className="min-w-40 md:hidden xl:table-cell" />
+                    <Table.Head id="licenseUse" label="License use" allowsSorting className="w-55 min-w-55" />
                     <Table.Head id="actions" />
                 </Table.Header>
                 <Table.Body items={sortedItems}>
@@ -461,13 +605,12 @@ export const Table02DividerLine = () => {
 };
 
 export const Table02AlternatingFills = () => {
-    const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
-        column: "status",
-        direction: "ascending",
-    });
+    const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>();
 
     const sortedItems = useMemo(() => {
-        return customers.items.sort((a, b) => {
+        if (!sortDescriptor) return customers.items;
+
+        return [...customers.items].sort((a, b) => {
             const first = a[sortDescriptor.column as keyof typeof a];
             const second = b[sortDescriptor.column as keyof typeof b];
 
@@ -489,24 +632,92 @@ export const Table02AlternatingFills = () => {
         });
     }, [sortDescriptor]);
 
+    const [selectedTeams, setSelectedTeams] = useState<Selection>(new Set(["design", "product"]));
+    const selectedTeamUsers = teams.filter((team) => selectedTeams === "all" || selectedTeams.has(team.id)).reduce((sum, team) => sum + team.users, 0);
+
     return (
         <TableCard.Root>
             <TableCard.Header
                 title="Customers"
                 description="These companies have purchased in the last 12 months."
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
             />
+
+            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 md:px-6">
+                <div className="hidden min-w-0 flex-1 flex-wrap gap-3 md:flex">
+                    <Button aria-label="Filters" color="secondary" size="sm" iconLeading={FilterLines} />
+
+                    <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-3">
+                            <Select className="w-28" size="sm" aria-label="Filter field" placeholder="Filter" items={filterFieldItems} defaultValue="team">
+                                {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                            </Select>
+                            <Select
+                                className="w-40"
+                                size="sm"
+                                aria-label="Operator"
+                                placeholder="Operator"
+                                items={operatorItems}
+                                defaultValue="does-not-contain"
+                            >
+                                {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                            </Select>
+                            <MultiSelect
+                                className="w-52"
+                                size="sm"
+                                aria-label="Value"
+                                placeholder="Select teams"
+                                items={teamItems}
+                                selectedKeys={selectedTeams}
+                                onSelectionChange={setSelectedTeams}
+                                supportingText={selectedTeamUsers > 0 ? `${selectedTeamUsers} users` : undefined}
+                            >
+                                {(item) => (
+                                    <MultiSelect.Item
+                                        id={item.id}
+                                        supportingText={item.supportingText}
+                                        selectionIndicator="checkbox"
+                                        selectionIndicatorAlign="left"
+                                    >
+                                        {item.label}
+                                    </MultiSelect.Item>
+                                )}
+                            </MultiSelect>
+                        </div>
+                        <CloseButton label="Remove filter" size="sm" />
+                    </div>
+                </div>
+                <div className="flex shrink-0 items-start gap-3 max-md:w-full">
+                    <Button color="secondary" size="sm" className="max-md:hidden">
+                        Clear all
+                    </Button>
+                    <Button
+                        color="secondary"
+                        size="sm"
+                        iconLeading={FilterLines}
+                        className="w-full bg-[linear-gradient(var(--color-bg-primary_hover),var(--color-bg-primary_hover))] md:hidden"
+                    >
+                        <span className="flex items-center gap-1.5">
+                            Edit filters
+                            <Badge size="sm" type="modern" color="gray" className="-my-px">
+                                1
+                            </Badge>
+                        </span>
+                    </Button>
+                </div>
+            </div>
+
             <Table aria-label="Team members" selectionMode="none" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header className="bg-primary">
-                    <Table.Head id="name" label="Company" isRowHeader allowsSorting />
+                    <Table.Head id="name" label="Company" isRowHeader allowsSorting className="w-full" />
                     <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="aboutTitle" label="About" allowsSorting />
-                    <Table.Head id="users" label="Users" className="md:hidden xl:table-cell" />
-                    <Table.Head id="licenseUse" label="License use" allowsSorting className="min-w-55" />
+                    <Table.Head id="aboutTitle" label="About" allowsSorting className="md:min-w-80" />
+                    <Table.Head id="users" label="Users" allowsSorting className="min-w-40 md:hidden xl:table-cell" />
+                    <Table.Head id="licenseUse" label="License use" allowsSorting className="w-55 min-w-55" />
                     <Table.Head id="actions" />
                 </Table.Header>
                 <Table.Body items={sortedItems}>
@@ -587,8 +798,8 @@ export const Table02AlternatingFills = () => {
 
 export const Table03DividerLine = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
-        column: "invoice",
-        direction: "ascending",
+        column: "id",
+        direction: "descending",
     });
 
     const sortedItems = useMemo(() => {
@@ -625,19 +836,19 @@ export const Table03DividerLine = () => {
         <TableCard.Root>
             <Table aria-label="Team members" selectionMode="multiple" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header>
-                    <Table.Head id="id" label="Invoice" isRowHeader allowsSorting />
-                    <Table.Head id="date" label="Date" allowsSorting />
-                    <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="customer" label="Customer" />
-                    <Table.Head id="purchase" label="Purchase" className="md:hidden xl:table-cell" />
-                    <Table.Head id="actions" />
+                    <Table.Head id="id" label="Invoice" isRowHeader allowsSorting className="md:min-w-33" />
+                    <Table.Head id="date" label="Date" className="md:min-w-44" />
+                    <Table.Head id="status" label="Status" className="md:min-w-44" />
+                    <Table.Head id="customer" label="Customer" className="w-full" />
+                    <Table.Head id="purchase" label="Purchase" className="md:hidden xl:table-cell xl:min-w-55" />
+                    <Table.Head id="actions" className="min-w-32.75" />
                 </Table.Header>
                 <Table.Body items={sortedItems}>
                     {(item) => (
                         <Table.Row id={item.id}>
                             <Table.Cell className="font-medium text-primary">#{item.id}</Table.Cell>
                             <Table.Cell className="whitespace-nowrap">
-                                {new Date(item.date).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric" })}
+                                {new Date(item.date).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                             </Table.Cell>
                             <Table.Cell>
                                 {item.status === "paid" ? (
@@ -665,7 +876,7 @@ export const Table03DividerLine = () => {
                             </Table.Cell>
                             <Table.Cell className="whitespace-nowrap md:hidden xl:table-cell">{item.purchase}</Table.Cell>
                             <Table.Cell>
-                                <div className="flex items-center justify-end gap-3">
+                                <div className="flex items-center gap-3">
                                     <Button size="sm" color="link-gray">
                                         Delete
                                     </Button>
@@ -678,15 +889,15 @@ export const Table03DividerLine = () => {
                     )}
                 </Table.Body>
             </Table>
-            <PaginationPageMinimalCenter page={1} total={10} className="px-4 py-3 md:px-6 md:pt-3 md:pb-4" />
+            <PaginationCardDefault page={1} total={10} />
         </TableCard.Root>
     );
 };
 
 export const Table03AlternatingFills = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
-        column: "invoice",
-        direction: "ascending",
+        column: "id",
+        direction: "descending",
     });
 
     const sortedItems = useMemo(() => {
@@ -723,18 +934,20 @@ export const Table03AlternatingFills = () => {
         <TableCard.Root>
             <Table aria-label="Team members" selectionMode="multiple" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                 <Table.Header className="bg-primary">
-                    <Table.Head id="id" label="Invoice" isRowHeader allowsSorting />
-                    <Table.Head id="date" label="Date" allowsSorting />
-                    <Table.Head id="status" label="Status" allowsSorting />
-                    <Table.Head id="customer" label="Customer" />
-                    <Table.Head id="purchase" label="Purchase" className="md:hidden xl:table-cell" />
-                    <Table.Head id="actions" />
+                    <Table.Head id="id" label="Invoice" isRowHeader allowsSorting className="md:min-w-33" />
+                    <Table.Head id="date" label="Date" className="md:min-w-44" />
+                    <Table.Head id="status" label="Status" className="md:min-w-44" />
+                    <Table.Head id="customer" label="Customer" className="w-full" />
+                    <Table.Head id="purchase" label="Purchase" className="md:hidden xl:table-cell xl:min-w-55" />
+                    <Table.Head id="actions" className="min-w-32.75" />
                 </Table.Header>
                 <Table.Body items={sortedItems}>
                     {(item) => (
                         <Table.Row id={item.id} className="odd:bg-secondary">
                             <Table.Cell className="font-medium text-primary">#{item.id}</Table.Cell>
-                            <Table.Cell className="whitespace-nowrap">{item.date}</Table.Cell>
+                            <Table.Cell className="whitespace-nowrap">
+                                {new Date(item.date).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                            </Table.Cell>
                             <Table.Cell>
                                 {item.status === "paid" ? (
                                     <BadgeWithIcon size="sm" color="success" iconLeading={Check} className="capitalize">
@@ -761,7 +974,7 @@ export const Table03AlternatingFills = () => {
                             </Table.Cell>
                             <Table.Cell className="whitespace-nowrap md:hidden xl:table-cell">{item.purchase}</Table.Cell>
                             <Table.Cell>
-                                <div className="flex items-center justify-end gap-3">
+                                <div className="flex items-center gap-3">
                                     <Button size="sm" color="link-gray">
                                         Delete
                                     </Button>
@@ -774,7 +987,7 @@ export const Table03AlternatingFills = () => {
                     )}
                 </Table.Body>
             </Table>
-            <PaginationPageMinimalCenter page={1} total={10} className="px-4 py-3 md:px-6 md:pt-3 md:pb-4" />
+            <PaginationCardDefault page={1} total={10} />
         </TableCard.Root>
     );
 };
@@ -784,7 +997,6 @@ export const Table04DividerLine = () => {
         <TableCard.Root>
             <TableCard.Header
                 title="Files uploaded"
-                className="pb-5"
                 contentTrailing={
                     <div className="flex items-center gap-3">
                         <Button size="sm" color="secondary">
@@ -798,11 +1010,11 @@ export const Table04DividerLine = () => {
             />
             <Table aria-label="Team members" selectionMode="multiple">
                 <Table.Header>
-                    <Table.Head id="name" label="File name" isRowHeader />
-                    <Table.Head id="size" label="File size" />
-                    <Table.Head id="uploadedAt" label="Date uploaded" />
-                    <Table.Head id="updatedAt" label="Last updated" className="md:hidden xl:table-cell" />
-                    <Table.Head id="uploadedBy" label="Uploaded by" />
+                    <Table.Head id="name" label="File name" isRowHeader className="w-full" />
+                    <Table.Head id="size" label="File size" className="min-w-44" />
+                    <Table.Head id="uploadedAt" label="Date uploaded" className="md:min-w-44" />
+                    <Table.Head id="updatedAt" label="Last updated" className="md:hidden xl:table-cell xl:min-w-44" />
+                    <Table.Head id="uploadedBy" label="Uploaded by" className="md:min-w-44" />
                     <Table.Head id="actions" />
                 </Table.Header>
                 <Table.Body items={uploadedFiles.items}>
@@ -854,11 +1066,11 @@ export const Table04AlternatingFills = () => {
             />
             <Table aria-label="Team members" selectionMode="multiple">
                 <Table.Header className="bg-primary">
-                    <Table.Head id="name" label="File name" isRowHeader />
-                    <Table.Head id="size" label="File size" />
-                    <Table.Head id="uploadedAt" label="Date uploaded" />
-                    <Table.Head id="updatedAt" label="Last updated" className="md:hidden xl:table-cell" />
-                    <Table.Head id="uploadedBy" label="Uploaded by" />
+                    <Table.Head id="name" label="File name" isRowHeader className="w-full" />
+                    <Table.Head id="size" label="File size" className="md:min-w-44" />
+                    <Table.Head id="uploadedAt" label="Date uploaded" className="md:min-w-44" />
+                    <Table.Head id="updatedAt" label="Last updated" className="md:hidden xl:table-cell xl:min-w-44" />
+                    <Table.Head id="uploadedBy" label="Uploaded by" className="md:min-w-44" />
                     <Table.Head id="actions" />
                 </Table.Header>
                 <Table.Body items={uploadedFiles.items}>
@@ -909,7 +1121,7 @@ export const TableNoVendorsFound = () => {
                 description="Keep track of vendor and their security ratings."
                 contentTrailing={
                     <>
-                        <div className="flex gap-3 md:pr-9">
+                        <div className="flex gap-3 md:pr-8">
                             <Button color="secondary" size="sm" iconLeading={UploadCloud02}>
                                 Import
                             </Button>
@@ -917,21 +1129,29 @@ export const TableNoVendorsFound = () => {
                                 Add vendor
                             </Button>
                         </div>
-                        <div className="absolute top-5 right-4 md:right-6">
+                        <div className="absolute top-4 right-4 md:right-5">
                             <DropdownIconSimple />
                         </div>
                     </>
                 }
             />
 
-            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 py-3 max-md:flex-col md:px-6">
+            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 max-md:flex-col md:px-6">
                 <div className="flex min-w-0 flex-1 flex-wrap gap-3">
                     <Tabs selectedKey={selectedTab} onSelectionChange={setSelectedTab} className="w-auto">
                         <TabList size="sm" type="button-minimal" items={viewTabs} />
                     </Tabs>
                 </div>
                 <div className="flex shrink-0 items-center gap-3 max-md:w-full">
-                    <Input shortcut className="min-w-0 max-md:flex-1 md:w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                    <Input
+                        shortcut
+                        className="min-w-0 max-md:flex-1 md:w-70"
+                        size="sm"
+                        aria-label="Search"
+                        placeholder="Search"
+                        defaultValue="Stripe"
+                        icon={SearchLg}
+                    />
                     <Button color="secondary" size="sm" iconLeading={FilterLines} className="max-md:hidden">
                         Filters
                     </Button>
@@ -975,7 +1195,7 @@ export const TableSomethingWentWrong = () => {
                 title="Team members"
                 badge="100 users"
                 contentTrailing={
-                    <div className="absolute top-5 right-4 md:right-6">
+                    <div className="absolute top-4 right-4 md:right-5">
                         <DropdownIconSimple />
                     </div>
                 }
@@ -993,7 +1213,7 @@ export const TableSomethingWentWrong = () => {
                             We had some trouble loading this page. Please refresh the page or{" "}
                             <a
                                 href="#"
-                                className="rounded-xs underline underline-offset-2 outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"
+                                className="rounded-xs underline decoration-utility-neutral-300 underline-offset-3 outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"
                             >
                                 get in touch
                             </a>{" "}
@@ -1027,11 +1247,15 @@ export const TableNoUsersFound = () => {
         <TableCard.Root>
             <TableCard.Header
                 title="Users"
-                badge="128 online"
+                badge={
+                    <BadgeWithDot color="success" size="sm" type="modern">
+                        128 online
+                    </BadgeWithDot>
+                }
                 description="Keep track of vendor and their security ratings."
                 contentTrailing={
                     <>
-                        <div className="flex gap-3 md:pr-9">
+                        <div className="flex gap-3 md:pr-8">
                             <Button color="secondary" size="sm" iconLeading={UploadCloud02}>
                                 Import
                             </Button>
@@ -1039,16 +1263,24 @@ export const TableNoUsersFound = () => {
                                 Add vendor
                             </Button>
                         </div>
-                        <div className="absolute top-5 right-4 md:right-6">
+                        <div className="absolute top-4 right-4 md:right-5">
                             <DropdownIconSimple />
                         </div>
                     </>
                 }
             />
 
-            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 py-3 md:px-6">
+            <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 md:px-6">
                 <div className="flex min-w-0 flex-1 flex-wrap gap-3">
-                    <Input shortcut className="min-w-0 flex-1 sm:max-w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                    <Input
+                        shortcut
+                        className="min-w-0 flex-1 sm:max-w-70"
+                        size="sm"
+                        aria-label="Search"
+                        placeholder="Search"
+                        defaultValue="Ava Green"
+                        icon={SearchLg}
+                    />
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                     <DateRangePicker aria-label="Select dates" size="sm" className="max-md:hidden" />
@@ -1183,7 +1415,7 @@ export const TableInviteFirstUser = () => {
                 <EmptyState size="sm">
                     <EmptyState.Header pattern="none" className="mb-6">
                         <EmptyState.AvatarRow avatars={avatarRowData}>
-                            <EmptyState.FeaturedIcon icon={UsersPlus} color="gray" theme="modern-neue" size="lg" className="text-fg-quaternary" />
+                            <EmptyState.FeaturedIcon icon={UsersPlus} color="gray" theme="modern" className="text-fg-quaternary" />
                         </EmptyState.AvatarRow>
                     </EmptyState.Header>
 
@@ -1209,28 +1441,42 @@ export const TableInviteFirstUser = () => {
 export const TableOffline = () => {
     return (
         <TableCard.Root>
-            <TableCard.Header title="My orders" />
+            <TableCard.Header
+                title="My orders"
+                contentTrailing={
+                    <div className="absolute top-4 right-4 md:right-5">
+                        <DropdownIconSimple />
+                    </div>
+                }
+            />
 
             <div className="flex items-center justify-center overflow-hidden px-8 py-20">
                 <EmptyState size="sm">
                     <EmptyState.Header pattern="none">
-                        <EmptyState.Illustration type="cloud">
-                            <UploadCloud02 />
-                        </EmptyState.Illustration>
+                        <EmptyState.FeaturedIcon icon={WifiOff} color="gray" theme="modern" />
                     </EmptyState.Header>
 
                     <EmptyState.Content>
-                        <EmptyState.Title>You're offline</EmptyState.Title>
+                        <EmptyState.Title>You’re offline</EmptyState.Title>
                         <EmptyState.Description>
-                            Please check your internet connection and try again. If the issue continues, contact support.
+                            Please check your internet connection and try again. If the issue continues,{" "}
+                            <a
+                                href="#"
+                                className="rounded-xs underline decoration-utility-neutral-300 underline-offset-3 outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"
+                            >
+                                contact support
+                            </a>
+                            .
                         </EmptyState.Description>
                     </EmptyState.Content>
 
                     <EmptyState.Footer>
-                        <Button size="sm" color="secondary" iconLeading={RefreshCw05}>
-                            Refresh page
+                        <Button size="sm" iconLeading={RefreshCw02}>
+                            Try again
                         </Button>
                     </EmptyState.Footer>
+
+                    <p className="mt-5 text-xs text-quaternary">ERR_INTERNET_DISCONNECTED · Last synced 2 minutes ago</p>
                 </EmptyState>
             </div>
         </TableCard.Root>
