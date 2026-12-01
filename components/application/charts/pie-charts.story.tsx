@@ -28,3 +28,9 @@ PieChartMd.storyName = "Pie chart md";
 
 export const PieChartLg = () => <Charts.PieChartLg />;
 PieChartLg.storyName = "Pie chart lg";
+
+export const PieChartGap = () => <Charts.PieChartGap />;
+PieChartGap.storyName = "Pie chart gap";
+
+export const PieChartGapSolid = () => <Charts.PieChartGapSolid />;
+PieChartGapSolid.storyName = "Pie chart gap solid";
