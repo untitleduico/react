@@ -290,6 +290,9 @@ const PaginationItem = ({ value, isCurrent, children, style, className, ariaLabe
     const isSelected = isCurrent;
 
     const handleClick = () => {
+        // `onPageChange` reports a page change, and clicking the current page is not one
+        if (isCurrent) return;
+
         onPageChange?.(value);
     };
 
