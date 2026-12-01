@@ -63,7 +63,8 @@ const MobilePagination = ({ page = 1, total = 10, className, onPageChange }: Mob
                 iconLeading={ArrowLeft}
                 color="secondary"
                 size="sm"
-                onClick={() => onPageChange?.(Math.max(0, page - 1))}
+                isDisabled={page <= 1}
+                onClick={() => onPageChange?.(page - 1)}
             />
 
             <span className="text-sm text-fg-secondary">
@@ -75,7 +76,8 @@ const MobilePagination = ({ page = 1, total = 10, className, onPageChange }: Mob
                 iconLeading={ArrowRight}
                 color="secondary"
                 size="sm"
-                onClick={() => onPageChange?.(Math.min(total, page + 1))}
+                isDisabled={page >= total}
+                onClick={() => onPageChange?.(page + 1)}
             />
         </nav>
     );
