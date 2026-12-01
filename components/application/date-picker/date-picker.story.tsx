@@ -19,6 +19,9 @@ export default {
 export const CalendarDemo = () => <Demos.CalendarDemo />;
 CalendarDemo.storyName = "Calendar";
 
+export const CalendarTouchDemo = () => <Demos.CalendarTouchDemo />;
+CalendarTouchDemo.storyName = "Calendar for touch screens";
+
 export const CalendarCardDemo = () => <Demos.CalendarCardDemo />;
 CalendarCardDemo.storyName = "Calendar card";
 

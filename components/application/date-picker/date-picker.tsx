@@ -57,12 +57,12 @@ export const DatePicker = ({ value: valueProp, defaultValue, onChange, onApply, 
                 <AriaDialog aria-label="Date picker" className="rounded-2xl bg-primary shadow-xl ring ring-secondary">
                     {({ close }) => (
                         <>
-                            <div className="flex px-6 py-5">
+                            <div className="flex px-5 pt-4 pb-5">
                                 <Calendar highlightedDates={highlightedDates} />
                             </div>
-                            <div className="grid grid-cols-2 gap-3 border-t border-secondary p-4">
+                            <div className="grid grid-cols-2 gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
                                 <Button
-                                    size="md"
+                                    size="sm"
                                     color="secondary"
                                     onClick={() => {
                                         onCancel?.();
@@ -72,7 +72,7 @@ export const DatePicker = ({ value: valueProp, defaultValue, onChange, onApply, 
                                     Cancel
                                 </Button>
                                 <Button
-                                    size="md"
+                                    size="sm"
                                     color="primary"
                                     onClick={() => {
                                         onApply?.();

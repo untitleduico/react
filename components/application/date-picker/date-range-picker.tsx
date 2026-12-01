@@ -103,7 +103,7 @@ export const DateRangePicker = ({ value: valueProp, defaultValue, onChange, onAp
                 <AriaDialog aria-label="Date range picker" className="flex rounded-2xl bg-primary shadow-xl ring ring-secondary focus:outline-hidden">
                     {({ close }) => (
                         <>
-                            <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-secondary p-3 lg:flex">
+                            <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-secondary py-3 pr-2.75 pl-3 lg:flex">
                                 {Object.values(presets).map((preset) => (
                                     <RangePresetButton
                                         key={preset.label}
@@ -128,11 +128,11 @@ export const DateRangePicker = ({ value: valueProp, defaultValue, onChange, onAp
                                         lastYear: presets.lastYear,
                                     }}
                                 />
-                                <div className="flex justify-between gap-3 border-t border-secondary p-4">
-                                    <div className="hidden items-center gap-2 md:flex">
-                                        <InputDateBase slot="start" size="sm" />
-                                        <div className="text-md text-quaternary">–</div>
-                                        <InputDateBase slot="end" size="sm" />
+                                <div className="flex justify-between gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
+                                    <div className="hidden flex-1 items-center gap-2 md:flex">
+                                        <InputDateBase slot="start" size="sm" wrapperClassName="max-w-50" />
+                                        <div className="text-md text-fg-quaternary">–</div>
+                                        <InputDateBase slot="end" size="sm" wrapperClassName="max-w-50" />
                                     </div>
                                     <div className="grid w-full grid-cols-2 gap-3 md:flex md:w-auto">
                                         <Button

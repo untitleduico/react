@@ -16,6 +16,7 @@ import {
     useSlottedContext,
 } from "react-aria-components";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputDateBase } from "@/components/base/input/input-date";
 import { cx } from "@/utils/cx";
 import { CalendarCell } from "./cell";
@@ -38,13 +39,19 @@ interface CalendarProps extends AriaCalendarProps<DateValue> {
     /** The dates to highlight. */
     highlightedDates?: DateValue[];
     /**
+     * How far apart the dates are. `sm` sets them side by side with 2px between the weeks.
+     * `md` puts 8px between the dates in both directions and centers the grid, for touch screens.
+     * @default "sm"
+     */
+    size?: "sm" | "md";
+    /**
      * The content to render between the header and the calendar grid.
      * If not provided, a default layout will be rendered with a date input and a today button.
      */
     children?: ReactNode;
 }
 
-export const Calendar = ({ highlightedDates, className, children, ...props }: CalendarProps) => {
+export const Calendar = ({ highlightedDates, size = "sm", className, children, ...props }: CalendarProps) => {
     const context = useSlottedContext(AriaCalendarContext);
 
     const ContextWrapper = context ? Fragment : CalendarContextProvider;
@@ -55,9 +62,9 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                 {({ state }) => (
                     <>
                         <header className="flex items-center justify-between">
-                            <Button slot="previous" iconLeading={ChevronLeft} size="sm" color="tertiary" className="size-8" />
-                            <AriaHeading className="text-sm font-semibold text-fg-secondary" />
-                            <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />
+                            <ButtonUtility slot="previous" icon={ChevronLeft} size="sm" color="tertiary" />
+                            <AriaHeading className="text-sm font-semibold text-secondary" />
+                            <ButtonUtility slot="next" icon={ChevronRight} size="sm" color="tertiary" />
                         </header>
 
                         {children || (
@@ -77,15 +84,20 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                             </div>
                         )}
 
-                        <AriaCalendarGrid weekdayStyle="short" className="w-max">
-                            <AriaCalendarGridHeader className="border-b-4 border-transparent">
+                        {/* In `md` each cell has 4px around it, which makes the 8px between the dates. The same 4px is taken back around the grid. */}
+                        <AriaCalendarGrid weekdayStyle="short" className={cx("w-max", size === "md" && "-m-1 self-center")}>
+                            <AriaCalendarGridHeader className={cx(size === "sm" && "border-b-2 border-transparent")}>
                                 {(day) => (
-                                    <AriaCalendarHeaderCell className="p-0">
+                                    <AriaCalendarHeaderCell className={size === "md" ? "p-1" : "p-0"}>
                                         <div className="flex size-10 items-center justify-center text-sm font-medium text-secondary">{day.slice(0, 2)}</div>
                                     </AriaCalendarHeaderCell>
                                 )}
                             </AriaCalendarGridHeader>
-                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-4 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
+                            <AriaCalendarGridBody
+                                className={
+                                    size === "md" ? "[&_td]:p-1" : "[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none"
+                                }
+                            >
                                 {(date) => (
                                     <CalendarCell
                                         date={date}

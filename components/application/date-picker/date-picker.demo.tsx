@@ -38,13 +38,15 @@ const TIME_SLOTS = Array.from({ length: 27 }, (_, i) => {
 
 export const CalendarDemo = () => <Calendar aria-label="Calendar" />;
 
+export const CalendarTouchDemo = () => <Calendar aria-label="Calendar" size="md" />;
+
 export const CalendarCardDemo = () => (
     <AriaDatePicker aria-label="Calendar card" defaultValue={now}>
         <AriaDialog className="rounded-2xl bg-primary shadow-xl ring ring-secondary">
-            <div className="flex px-6 py-5">
+            <div className="flex px-5 pt-4 pb-5">
                 <Calendar />
             </div>
-            <div className="grid grid-cols-2 gap-3 border-t border-secondary p-4">
+            <div className="grid grid-cols-2 gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
                 <Button size="sm" color="secondary">
                     Cancel
                 </Button>
@@ -119,10 +121,10 @@ export const DateTimePickerDemo = () => {
                     {({ close }) => (
                         <>
                             <div className="flex">
-                                <div className="flex px-6 py-5">
-                                    <Calendar focusedValue={focusedValue} onFocusChange={setFocusedValue}>
-                                        <div className="flex flex-wrap gap-3 md:hidden">
-                                            <div className="flex flex-1 gap-3">
+                                <div className="flex px-5 pt-4 pb-5">
+                                    <Calendar focusedValue={focusedValue} onFocusChange={setFocusedValue} className="md:gap-2">
+                                        <div className="flex flex-col gap-3 md:hidden">
+                                            <div className="flex gap-3">
                                                 <DateField aria-label="Date" granularity="day" className="flex-1">
                                                     <InputDateBase size="sm" className="flex-1" />
                                                 </DateField>
@@ -138,7 +140,6 @@ export const DateTimePickerDemo = () => {
                                                 items={TIME_SLOTS}
                                                 value={value && "hour" in value ? `${value.hour}:${String(value.minute).padStart(2, "0")}` : null}
                                                 onChange={handleTimeClick}
-                                                className="flex-1"
                                             >
                                                 {(slot) => (
                                                     <Select.Item id={slot.id} icon={Clock}>
@@ -149,10 +150,10 @@ export const DateTimePickerDemo = () => {
                                         </div>
                                     </Calendar>
                                 </div>
-                                <div className="relative hidden min-h-0 w-50 flex-col gap-4 md:flex">
-                                    <div className="px-5 pt-6.5 text-center text-sm font-semibold text-fg-secondary">Available times</div>
+                                <div className="relative hidden min-h-0 w-44 flex-col gap-4 border-l border-secondary md:flex">
+                                    <div className="pt-5.5 pr-4 pl-3.75 text-center text-sm font-semibold text-fg-secondary">Available times</div>
                                     <div className="relative h-full w-full">
-                                        <ul className="absolute inset-0 flex min-h-0 flex-col gap-1.5 overflow-y-auto mask-b-from-80% mask-b-to-98% px-5 pb-5">
+                                        <ul className="absolute inset-0 flex min-h-0 flex-col gap-1.5 overflow-y-auto mask-b-from-80% mask-b-to-98% pr-4 pb-5 pl-3.75">
                                             {TIME_SLOTS.map((slot) => {
                                                 const isSelected = value && "hour" in value && value.hour === slot.hour && value.minute === slot.minute;
                                                 return (
@@ -172,9 +173,9 @@ export const DateTimePickerDemo = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex gap-3 border-t border-secondary p-4">
-                                <div className="mr-auto hidden gap-3 md:flex">
-                                    <DateField aria-label="Date" granularity="day" className="flex-1">
+                            <div className="flex gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
+                                <div className="mr-auto hidden flex-1 gap-3 md:flex">
+                                    <DateField aria-label="Date" granularity="day" className="max-w-32 flex-1">
                                         <InputDateBase size="sm" />
                                     </DateField>
                                     <Button size="sm" color="secondary" onClick={handleTodayClick}>
@@ -250,7 +251,7 @@ export const RangeCalendarCardDemo = () => {
     return (
         <AriaDateRangePicker aria-label="Range calendar" value={value} onChange={setValue}>
             <AriaDialog className="flex rounded-2xl bg-primary shadow-xl ring ring-secondary focus:outline-hidden">
-                <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-secondary p-3 lg:flex">
+                <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-secondary py-3 pr-2.75 pl-3 lg:flex">
                     {Object.values(presets).map((preset) => (
                         <RangePresetButton
                             key={preset.label}
@@ -274,11 +275,11 @@ export const RangeCalendarCardDemo = () => {
                             lastYear: presets.lastYear,
                         }}
                     />
-                    <div className="flex justify-between gap-3 border-t border-secondary p-4">
-                        <div className="hidden items-center gap-2 md:flex">
-                            <InputDateBase slot="start" size="sm" />
-                            <div className="text-md text-quaternary">–</div>
-                            <InputDateBase slot="end" size="sm" />
+                    <div className="flex justify-between gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
+                        <div className="hidden flex-1 items-center gap-2 md:flex">
+                            <InputDateBase slot="start" size="sm" wrapperClassName="max-w-50" />
+                            <div className="text-md text-fg-quaternary">–</div>
+                            <InputDateBase slot="end" size="sm" wrapperClassName="max-w-50" />
                         </div>
                         <div className="grid w-full grid-cols-2 gap-3 md:flex md:w-auto">
                             <Button size="sm" color="secondary">
@@ -333,10 +334,10 @@ export const DarkModeDemo = () => {
             >
                 <AriaDatePicker aria-label="Calendar card" value={value} onChange={setValue}>
                     <AriaDialog className="rounded-2xl bg-primary shadow-xl ring ring-secondary">
-                        <div className="flex px-6 py-5">
+                        <div className="flex px-5 pt-4 pb-5">
                             <Calendar focusedValue={focusedValue} onFocusChange={setFocusedValue} />
                         </div>
-                        <div className="grid grid-cols-2 gap-3 border-t border-secondary p-4">
+                        <div className="grid grid-cols-2 gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
                             <Button size="sm" color="secondary">
                                 Cancel
                             </Button>
@@ -356,10 +357,10 @@ export const DarkModeDemo = () => {
             >
                 <AriaDatePicker aria-label="Calendar card" value={value} onChange={setValue}>
                     <AriaDialog className="rounded-2xl bg-primary shadow-xl ring ring-secondary">
-                        <div className="flex px-6 py-5">
+                        <div className="flex px-5 pt-4 pb-5">
                             <Calendar focusedValue={focusedValue} onFocusChange={setFocusedValue} />
                         </div>
-                        <div className="grid grid-cols-2 gap-3 border-t border-secondary p-4">
+                        <div className="grid grid-cols-2 gap-3 border-t border-secondary px-4 pt-3.75 pb-4">
                             <Button size="sm" color="secondary">
                                 Cancel
                             </Button>

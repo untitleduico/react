@@ -18,6 +18,7 @@ import {
 } from "react-aria-components";
 import type { ButtonProps } from "@/components/base/buttons/button";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputDateBase } from "@/components/base/input/input-date";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { cx } from "@/utils/cx";
@@ -64,7 +65,9 @@ export const RangePresetButton = ({ value, className, children, ...props }: Rang
             {...props}
             className={cx(
                 "cursor-pointer rounded-md px-3 py-2 text-left text-sm font-medium text-white outline-focus-ring transition duration-100 ease-linear focus-visible:outline-2 focus-visible:outline-offset-2",
-                isSelected ? "bg-secondary text-secondary_hover hover:bg-secondary_hover" : "text-secondary hover:bg-primary_hover hover:text-secondary_hover",
+                isSelected
+                    ? "bg-primary_hover text-secondary_hover hover:bg-secondary_hover"
+                    : "text-secondary hover:bg-primary_hover hover:text-secondary_hover",
                 className,
             )}
         >
@@ -124,21 +127,27 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                     months: visibleDurationMonths,
                 }}
             >
-                <div className="flex flex-col gap-3 px-6 py-5 md:gap-2">
+                <div
+                    className={cx(
+                        "flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-2",
+                        // The divider sits inside the first month's 20px padding.
+                        visibleDurationMonths > 1 && "border-r border-secondary pr-4.75",
+                    )}
+                >
                     <header className={cx("relative flex items-center", visibleDurationMonths > 1 ? "justify-start" : "justify-between")}>
-                        <Button slot="previous" iconLeading={ChevronLeft} size="sm" color="tertiary" className="size-8" />
+                        <ButtonUtility slot="previous" icon={ChevronLeft} size="sm" color="tertiary" />
 
-                        <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-fg-secondary">
+                        <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-secondary">
                             <RangeCalendarTitle part="start" />
                         </h2>
 
-                        {visibleDurationMonths === 1 && <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />}
+                        {visibleDurationMonths === 1 && <ButtonUtility slot="next" icon={ChevronRight} size="sm" color="tertiary" />}
                     </header>
 
                     {!isDesktop && (
                         <div className="flex items-center gap-2 md:hidden">
                             <InputDateBase slot="start" size="sm" className="flex-1" />
-                            <div className="text-md text-quaternary">–</div>
+                            <div className="text-md text-fg-quaternary">–</div>
                             <InputDateBase slot="end" size="sm" className="flex-1" />
                         </div>
                     )}
@@ -156,36 +165,36 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                     <AriaCalendarGrid weekdayStyle="short" className="w-max">
                         <AriaCalendarGridHeader>
                             {(day) => (
-                                <AriaCalendarHeaderCell className="border-b-4 border-transparent p-0">
+                                <AriaCalendarHeaderCell className="border-b-2 border-transparent p-0">
                                     <div className="flex size-10 items-center justify-center text-sm font-medium text-secondary">{day.slice(0, 2)}</div>
                                 </AriaCalendarHeaderCell>
                             )}
                         </AriaCalendarGridHeader>
-                        <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-4 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
+                        <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
                             {(date) => <CalendarCell date={date} showOutOfRangeDates={showOutOfRangeDates} />}
                         </AriaCalendarGridBody>
                     </AriaCalendarGrid>
                 </div>
 
                 {visibleDurationMonths > 1 && (
-                    <div className="flex flex-col gap-3 border-l border-secondary px-6 py-5">
+                    <div className="flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-2">
                         <header className="relative flex items-center justify-end">
-                            <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-fg-secondary">
+                            <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-secondary">
                                 <RangeCalendarTitle part="end" />
                             </h2>
 
-                            <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />
+                            <ButtonUtility slot="next" icon={ChevronRight} size="sm" color="tertiary" />
                         </header>
 
                         <AriaCalendarGrid weekdayStyle="short" offset={{ months: 1 }} className="w-max">
                             <AriaCalendarGridHeader>
                                 {(day) => (
-                                    <AriaCalendarHeaderCell className="border-b-4 border-transparent p-0">
+                                    <AriaCalendarHeaderCell className="border-b-2 border-transparent p-0">
                                         <div className="flex size-10 items-center justify-center text-sm font-medium text-secondary">{day.slice(0, 2)}</div>
                                     </AriaCalendarHeaderCell>
                                 )}
                             </AriaCalendarGridHeader>
-                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-4 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
+                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
                                 {(date) => <CalendarCell date={date} />}
                             </AriaCalendarGridBody>
                         </AriaCalendarGrid>
