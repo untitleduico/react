@@ -1,9 +1,10 @@
 "use client";
 
 import { type FC, type ReactNode } from "react";
-import { Bell01, LifeBuoy01, SearchLg, Settings01 } from "@untitledui/icons";
+import { Bell01, LayoutAlt01, MessageChatCircle, SearchLg, Settings01 } from "@untitledui/icons";
 import { TabList, Tabs } from "@/components/application/tabs/tabs";
 import { BadgeWithDot } from "@/components/base/badges/badges";
+import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { DropdownAccountButton } from "@/components/base/dropdown/dropdown-account-button";
 import { Input } from "@/components/base/input/input";
 import { UntitledLogo } from "@/components/foundations/logo/untitledui-logo";
@@ -46,6 +47,11 @@ interface HeaderNavigationBaseProps {
     subItems?: NavItem[];
     /** Whether to hide the bottom border. */
     hideBorder?: boolean;
+    /**
+     * Groups of items for the mobile menu, each under a subheading. When provided, the mobile menu uses the sections layout
+     * (a search button next to the logo and grouped items) instead of the search field, flat list and footer links.
+     */
+    mobileSections?: { label: string; items: NavItem[] }[];
 
     /**
      * Replaces the entire right-side actions (icon buttons + account dropdown).
@@ -99,6 +105,7 @@ export const HeaderNavigationBase = ({
     items,
     subItems,
     hideBorder = false,
+    mobileSections,
     actions,
     centered = false,
     secondaryType = "buttons",
@@ -121,49 +128,92 @@ export const HeaderNavigationBase = ({
 
     const activeTabKey = activeSubNavItems?.find((item) => isActive(item))?.label;
 
+    // The bottom lines are inset shadows instead of borders, so they do not take 1px from the row height.
+    const borderStyle = "shadow-[inset_0_-1px_0_0_var(--color-border-secondary)]";
+    // A row of buttons below is always separated by a line, while tabs sit directly under the first row.
+    const showPrimaryBorder = showSecondaryNav ? secondaryType !== "tabs" : !hideBorder;
+
     return (
         <>
             <MobileNavigationHeader>
-                <aside className="flex h-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4">
-                    <div className="flex flex-col gap-5 px-4">
-                        <UntitledLogo className="h-6" />
-
-                        <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} />
-                    </div>
-
-                    <NavList items={items} />
-
-                    <div className="mt-auto flex flex-col gap-3 p-4">
-                        <div className="flex flex-col">
-                            <NavItemBase type="link" href="#" icon={LifeBuoy01}>
-                                Support
-                            </NavItemBase>
-                            <NavItemBase
-                                type="link"
-                                href="#"
-                                icon={Settings01}
-                                badge={
-                                    <BadgeWithDot color="success" type="modern" size="sm">
-                                        Online
-                                    </BadgeWithDot>
-                                }
-                            >
-                                Settings
-                            </NavItemBase>
-                            <NavItemBase type="link" href="https://www.untitledui.com/" icon={Settings01}>
-                                Open in browser
-                            </NavItemBase>
+                {mobileSections ? (
+                    <aside className="flex h-full max-w-full flex-col justify-between overflow-auto bg-primary">
+                        <div className="relative flex px-4 pt-4 pb-6">
+                            <UntitledLogo className="h-6" />
+                            <div className="absolute top-4 right-4">
+                                <ButtonUtility size="xs" color="tertiary" tooltip="Search" icon={SearchLg} />
+                            </div>
                         </div>
 
-                        <NavAccountCard />
-                    </div>
-                </aside>
+                        <ul>
+                            {mobileSections.map((group) => (
+                                <li key={group.label}>
+                                    <div className="px-4 pb-1">
+                                        <p className="text-xs font-bold text-quaternary uppercase">{group.label}</p>
+                                    </div>
+                                    <ul className="px-4 pb-3">
+                                        {group.items.map((item) => (
+                                            <li key={item.label} className="py-px">
+                                                <NavItemBase type="link" icon={item.icon} href={item.href} badge={item.badge} current={isActive(item)}>
+                                                    {item.label}
+                                                </NavItemBase>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="mt-auto flex flex-col gap-3 p-4">
+                            <NavAccountCard />
+                        </div>
+                    </aside>
+                ) : (
+                    <aside className="flex h-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4">
+                        <div className="flex flex-col gap-5 px-4">
+                            <UntitledLogo className="h-6" />
+
+                            <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                        </div>
+
+                        <NavList items={items} />
+
+                        <div className="mt-auto flex flex-col gap-3 p-4">
+                            <ul className="flex flex-col">
+                                <li className="py-px">
+                                    <NavItemBase type="link" href="#" icon={Settings01}>
+                                        Settings
+                                    </NavItemBase>
+                                </li>
+                                <li className="py-px">
+                                    <NavItemBase
+                                        type="link"
+                                        href="#"
+                                        icon={MessageChatCircle}
+                                        badge={
+                                            <BadgeWithDot color="success" type="modern" size="sm">
+                                                Online
+                                            </BadgeWithDot>
+                                        }
+                                    >
+                                        Support
+                                    </NavItemBase>
+                                </li>
+                                <li className="py-px">
+                                    <NavItemBase type="link" href="https://www.untitledui.com/" icon={LayoutAlt01}>
+                                        Open in browser
+                                    </NavItemBase>
+                                </li>
+                            </ul>
+
+                            <NavAccountCard />
+                        </div>
+                    </aside>
+                )}
             </MobileNavigationHeader>
 
             <header className="max-lg:hidden">
-                <section
-                    className={cx("flex h-16 w-full items-center justify-center bg-primary", (!hideBorder || showSecondaryNav) && "border-b border-secondary")}
-                >
+                <section className={cx("flex h-16 w-full items-center justify-center bg-primary", showPrimaryBorder && borderStyle)}>
                     <div className={cx("flex w-full max-w-container items-center pr-3 pl-4 md:px-8", centered && "gap-8")}>
                         <div className={cx("flex items-center", centered ? "flex-1" : "mr-4")}>
                             <a
@@ -194,11 +244,11 @@ export const HeaderNavigationBase = ({
                 </section>
 
                 {showSecondaryNav && (
-                    <section className={cx("flex w-full items-center justify-center bg-primary", !hideBorder && "border-b border-secondary")}>
+                    <section className={cx("flex w-full items-center justify-center bg-primary", !hideBorder && borderStyle)}>
                         {secondaryType === "tabs" ? (
                             <div className="w-full max-w-container px-8 pt-3">
                                 <Tabs selectedKey={activeTabKey}>
-                                    <TabList size="sm" type="underline" items={tabItems} className="-mb-px before:hidden" />
+                                    <TabList size="sm" type="underline" items={tabItems} className="before:hidden" />
                                 </Tabs>
                             </div>
                         ) : (

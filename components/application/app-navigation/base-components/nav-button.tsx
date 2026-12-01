@@ -37,8 +37,9 @@ export const NavButton = ({ current, label, href, icon: Icon, className, tooltip
                     aria-label={label}
                     onClick={onClick}
                     className={cx(
-                        "group/item relative flex w-full cursor-pointer items-center justify-center gap-1 rounded-md bg-primary outline-focus-ring transition duration-100 ease-linear select-none hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
-                        current && "bg-secondary hover:bg-secondary_hover",
+                        // No resting fill: the button takes the surface it sits on, and the hover and current tints are laid on top of it.
+                        "group/item relative flex w-full cursor-pointer items-center justify-center gap-1 rounded-md outline-focus-ring transition duration-100 ease-linear select-none hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+                        current && "bg-primary_hover hover:bg-secondary_hover",
                         iconOnly ? "size-9" : "px-2 py-1.5",
                         className,
                     )}
@@ -56,7 +57,7 @@ export const NavButton = ({ current, label, href, icon: Icon, className, tooltip
                     {children && (
                         <span
                             className={cx(
-                                "px-0.5 text-sm font-semibold transition duration-100 ease-linear group-hover/item:text-secondary_hover",
+                                "px-0.5 text-sm font-semibold text-secondary transition-inherit-all group-hover/item:text-secondary_hover",
                                 current && "text-secondary_hover",
                             )}
                         >

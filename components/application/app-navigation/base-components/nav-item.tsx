@@ -8,14 +8,17 @@ import { Badge } from "@/components/base/badges/badges";
 import { cx, sortCx } from "@/utils/cx";
 
 const styles = sortCx({
-    root: "group relative flex max-h-9 w-full cursor-pointer items-center rounded-md bg-primary outline-focus-ring transition duration-100 ease-linear select-none hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
-    rootSelected: "bg-secondary hover:bg-secondary_hover",
+    // No resting fill: the item takes the surface it sits on, and the hover and current tints are laid on top of it.
+    root: "group group/item relative flex max-h-9 w-full cursor-pointer items-center rounded-md outline-focus-ring transition duration-100 ease-linear select-none hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+    rootSelected: "bg-primary_hover hover:bg-secondary_hover",
 });
 
 /**
  * Props shared between the collapsible and link variants
  */
 interface NavItemCommonProps {
+    /** Whether to show a status dot before the icon. Not rendered for the `collapsible-child` type. */
+    dot?: boolean;
     /** Icon component to display. */
     icon?: FC<HTMLAttributes<HTMLOrSVGElement>>;
     /** Badge to display. */
@@ -52,7 +55,13 @@ export interface NavItemLinkProps extends NavItemCommonProps, Omit<AriaLinkProps
 export type NavItemBaseProps = NavItemCollapsibleProps | NavItemLinkProps;
 
 export const NavItemBase = (props: NavItemBaseProps) => {
-    const { icon: Icon, badge, current, truncate = true, onClick, children, ...rest } = props;
+    const { dot, icon: Icon, badge, current, truncate = true, onClick, children, ...rest } = props;
+
+    const dotElement = dot && (
+        <span aria-hidden="true" className="mr-2 flex size-2.5 shrink-0 items-center justify-center">
+            <span className="size-2 rounded-full bg-fg-success-secondary" />
+        </span>
+    );
 
     const iconElement = Icon && (
         <Icon
@@ -88,6 +97,7 @@ export const NavItemBase = (props: NavItemBaseProps) => {
     if (rest.type === "collapsible") {
         return (
             <summary className={cx("p-2", styles.root, current && styles.rootSelected)} onClick={onClick}>
+                {dotElement}
                 {iconElement}
 
                 {labelElement}
@@ -102,7 +112,7 @@ export const NavItemBase = (props: NavItemBaseProps) => {
     const { type, href, isDisabled, ...linkProps } = rest;
 
     const isExternal = href?.startsWith("http");
-    const externalIcon = isExternal && <Share04 className="size-4 stroke-[2.5px] text-fg-quaternary" />;
+    const externalIcon = isExternal && <Share04 aria-hidden="true" className="ml-3 size-4 shrink-0 stroke-[2.5px] text-fg-quaternary" />;
 
     return (
         <AriaLink
@@ -116,12 +126,13 @@ export const NavItemBase = (props: NavItemBaseProps) => {
             isDisabled={isDisabled}
             onClick={onClick}
             className={cx(
-                type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
+                type === "collapsible-child" ? "py-2 pr-2 pl-9" : "p-2",
                 styles.root,
                 current && styles.rootSelected,
                 "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             )}
         >
+            {type === "link" && dotElement}
             {type === "link" && iconElement}
             {labelElement}
             {externalIcon}

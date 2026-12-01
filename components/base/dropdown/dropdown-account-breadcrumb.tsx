@@ -63,14 +63,15 @@ export const DropdownAccountBreadcrumb = () => {
                             textValue={account.name}
                             className={(state) =>
                                 cx(
-                                    "relative w-full cursor-pointer rounded-md px-2 py-2 text-left outline-focus-ring transition duration-100 ease-linear hover:bg-primary_hover focus:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+                                    "relative w-full cursor-pointer rounded-lg px-2 py-2 text-left outline-focus-ring transition duration-100 ease-linear hover:bg-primary_hover focus:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
                                     state.isSelected && "bg-primary_hover",
                                 )
                             }
                         >
                             {({ isSelected }) => (
                                 <>
-                                    <figure className="group flex min-w-0 flex-1 items-center gap-1.5">
+                                    {/* The right padding keeps the text clear of the radio button: its 16px plus the 6px gap. */}
+                                    <figure className="group flex min-w-0 flex-1 items-start gap-1.5 pr-5.5">
                                         <div className="flex rounded-[10px] bg-primary p-0.5 ring-[0.5px] ring-secondary ring-inset">
                                             <Avatar size="sm" src={account.avatar} className="shadow-md" contentClassName="rounded-lg before:hidden" />
                                         </div>

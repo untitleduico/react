@@ -21,7 +21,7 @@ export const NavList = ({ activeUrl, items, className }: NavListProps) => {
             {items.map((item, index) => {
                 if (item.divider) {
                     return (
-                        <li key={index} className="w-full px-0.5 py-2">
+                        <li key={index} className="w-full px-1 pt-2 pb-1.75">
                             <hr className="h-px w-full border-none bg-border-secondary" />
                         </li>
                     );
@@ -29,13 +29,14 @@ export const NavList = ({ activeUrl, items, className }: NavListProps) => {
 
                 if (item.items?.length) {
                     return (
-                        <details key={item.label} open={activeItem?.href === item.href} className="appearance-none py-0.25">
+                        <details key={item.label} open={activeItem?.href === item.href} className="appearance-none py-px">
                             <NavItemBase badge={item.badge} icon={item.icon} type="collapsible">
                                 {item.label}
                             </NavItemBase>
 
-                            <dd>
-                                <ul className="pb-1">
+                            {/* 1px below the parent item, and 3px (4px with the wrapper's own pixel) below the last child. */}
+                            <dd className="pt-px">
+                                <ul className="pb-0.75">
                                     {item.items.map((childItem) => (
                                         <li key={childItem.label} className="py-0.25">
                                             <NavItemBase
