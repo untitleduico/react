@@ -2,26 +2,65 @@
 
 import { cx } from "@/utils/cx";
 
+/**
+ * Spinner geometry in pixels, as drawn in Figma: the layout box, the stroke width and the radius of the stroke's centre line.
+ * The `xl` spinners and the `lg` dot circle are 2px wider than their box, so the SVGs let them overflow.
+ */
 const styles = {
+    xs: {
+        root: "gap-2",
+        label: "text-xs font-medium",
+        spinner: "size-4",
+        dots: "-m-0.5 size-5",
+        box: 16,
+        stroke: 2,
+        dotStroke: 2,
+        radius: 7,
+        bleed: 2,
+    },
     sm: {
-        root: "gap-4",
+        root: "gap-2",
         label: "text-sm font-medium",
         spinner: "size-8",
+        dots: "-m-1 size-10",
+        box: 32,
+        stroke: 4,
+        dotStroke: 4,
+        radius: 14,
+        bleed: 4,
     },
     md: {
-        root: "gap-4",
+        root: "gap-3",
         label: "text-sm font-medium",
         spinner: "size-12",
+        dots: "-m-1 size-14",
+        box: 48,
+        stroke: 6,
+        dotStroke: 6,
+        radius: 21,
+        bleed: 4,
     },
     lg: {
-        root: "gap-4",
+        root: "gap-3",
         label: "text-lg font-medium",
         spinner: "size-14",
+        dots: "-m-1 size-16",
+        box: 56,
+        stroke: 6,
+        dotStroke: 8,
+        radius: 25,
+        bleed: 4,
     },
     xl: {
-        root: "gap-5",
+        root: "gap-4",
         label: "text-lg font-medium",
         spinner: "size-16",
+        dots: "-m-1 size-18",
+        box: 64,
+        stroke: 8,
+        dotStroke: 8,
+        radius: 29,
+        bleed: 4,
     },
 };
 
@@ -35,7 +74,7 @@ interface LoadingIndicatorProps {
      * The size of the loading indicator.
      * @default 'sm'
      */
-    size?: "sm" | "md" | "lg" | "xl";
+    size?: "xs" | "sm" | "md" | "lg" | "xl";
     /**
      * Optional text label displayed below the indicator.
      */
@@ -43,20 +82,24 @@ interface LoadingIndicatorProps {
 }
 
 export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: LoadingIndicatorProps) => {
+    const { box, stroke, dotStroke, radius, bleed, spinner, dots } = styles[size];
+    const center = box / 2;
+
     const renderSpinner = () => {
         if (type === "line-spinner") {
             return (
-                <svg className={cx("animate-spin", styles[size].spinner)} viewBox="0 0 32 32" fill="none">
+                <svg className={cx("animate-spin overflow-visible", spinner)} viewBox={`0 0 ${box} ${box}`} fill="none">
+                    <circle className="stroke-bg-primary" cx={center} cy={center} r={radius} strokeWidth={stroke} />
                     <circle
                         className="stroke-fg-brand-primary"
-                        cx="16"
-                        cy="16"
-                        r="14"
-                        fill="none"
-                        strokeWidth="4"
-                        strokeDashoffset="40"
-                        strokeDasharray="100"
+                        cx={center}
+                        cy={center}
+                        r={radius}
+                        strokeWidth={stroke}
                         strokeLinecap="round"
+                        pathLength="100"
+                        strokeDasharray="60 40"
+                        transform={`rotate(-135 ${center} ${center})`}
                     />
                 </svg>
             );
@@ -64,51 +107,41 @@ export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: L
 
         if (type === "dot-circle") {
             return (
-                <svg className={cx("animate-spin text-fg-brand-primary", styles[size].spinner)} viewBox="0 0 36 36" fill="none">
-                    <path
-                        d="M34 18C34 15.8989 33.5861 13.8183 32.7821 11.8771C31.978 9.93586 30.7994 8.17203 29.3137 6.68629C27.828 5.20055 26.0641 4.022 24.1229 3.21793C22.1817 2.41385 20.1011 2 18 2C15.8988 2 13.8183 2.41385 11.8771 3.21793C9.93585 4.022 8.17203 5.20055 6.68629 6.68629C5.20055 8.17203 4.022 9.93586 3.21793 11.8771C2.41385 13.8183 2 15.8989 2 18"
-                        stroke="url(#paint0)"
-                        strokeWidth="4"
+                // The SVG is larger than the layout box by `bleed` on each side, like the mask in Figma, so the mask covers the dots that overflow the box.
+                <svg
+                    className={cx("shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,black,transparent_331.875deg)]", dots)}
+                    viewBox={`${-bleed} ${-bleed} ${box + bleed * 2} ${box + bleed * 2}`}
+                    fill="none"
+                >
+                    {/* 16 evenly spaced dots: zero-length dashes with round caps. */}
+                    <circle
+                        className="stroke-fg-brand-primary"
+                        cx={center}
+                        cy={center}
+                        r={radius}
+                        strokeWidth={dotStroke}
                         strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeDasharray="0.1 8"
+                        pathLength="16"
+                        strokeDasharray="0 1"
                     />
-                    <path
-                        d="M3.21793 24.1229C4.022 26.0641 5.20055 27.828 6.68629 29.3137C8.17203 30.7994 9.93585 31.978 11.8771 32.7821C13.8183 33.5861 15.8988 34 18 34C20.1011 34 22.1817 33.5861 24.1229 32.7821C26.0641 31.978 27.828 30.7994 29.3137 29.3137C30.7994 27.828 31.978 26.0641 32.7821 24.1229"
-                        stroke="url(#paint1)"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeDasharray="0.1 8"
-                    />
-                    <defs>
-                        <linearGradient id="paint0" x1="34" y1="18" x2="2" y2="18" gradientUnits="userSpaceOnUse">
-                            <stop stopColor="currentColor" />
-                            <stop offset="1" stopColor="currentColor" stopOpacity="0.5" />
-                        </linearGradient>
-                        <linearGradient id="paint1" x1="33" y1="23.5" x2="3" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop stopOpacity="0" stopColor="currentColor" />
-                            <stop offset="1" stopColor="currentColor" stopOpacity="0.48" />
-                        </linearGradient>
-                    </defs>
                 </svg>
             );
         }
 
         // Default case: type === "line-simple"
         return (
-            <svg className={cx("animate-spin", styles[size].spinner)} viewBox="0 0 32 32" fill="none">
-                <circle className="text-bg-tertiary" cx="16" cy="16" r="14" stroke="currentColor" strokeWidth="4" />
+            <svg className={cx("animate-spin overflow-visible", spinner)} viewBox={`0 0 ${box} ${box}`} fill="none">
+                <circle className="stroke-bg-tertiary" cx={center} cy={center} r={radius} strokeWidth={stroke} />
                 <circle
                     className="stroke-fg-brand-primary"
-                    cx="16"
-                    cy="16"
-                    r="14"
-                    fill="none"
-                    strokeWidth="4"
-                    strokeDashoffset="75"
-                    strokeDasharray="100"
+                    cx={center}
+                    cy={center}
+                    r={radius}
+                    strokeWidth={stroke}
                     strokeLinecap="round"
+                    pathLength="100"
+                    strokeDasharray="25 75"
+                    transform={`rotate(-90 ${center} ${center})`}
                 />
             </svg>
         );

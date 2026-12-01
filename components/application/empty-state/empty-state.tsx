@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
-import { Children, createContext, isValidElement, useContext } from "react";
+import { createContext, useContext } from "react";
 import { FileIcon } from "@untitledui/file-icons";
 import { SearchLg } from "@untitledui/icons";
 import { FeaturedIcon as FeaturedIconbase } from "@/components/foundations/featured-icon/featured-icon";
@@ -11,15 +11,18 @@ import { Illustration as Illustrations } from "@/components/shared-assets/illust
 import { cx } from "@/utils/cx";
 
 interface RootContextProps {
-    /** Scales the whole empty state — the header icon or illustration, the heading and description type, the avatar decorations, and the spacing between the sections. Read by every sub-component through context. */
-    size?: "sm" | "md" | "lg";
+    /**
+     * Scales the empty state: the heading type, the illustration, the avatar decorations and the spacing between the sections. Read by the sub-components through context.
+     * @default "md"
+     */
+    size?: "sm" | "md";
 }
 
-const RootContext = createContext<RootContextProps>({ size: "lg" });
+const RootContext = createContext<RootContextProps>({ size: "md" });
 
 interface RootProps extends ComponentPropsWithRef<"div">, RootContextProps {}
 
-const Root = ({ size = "lg", ...props }: RootProps) => {
+const Root = ({ size = "md", ...props }: RootProps) => {
     return (
         <RootContext.Provider value={{ size }}>
             <div {...props} className={cx("mx-auto flex w-full max-w-lg flex-col items-center justify-center", props.className)} />
@@ -27,24 +30,14 @@ const Root = ({ size = "lg", ...props }: RootProps) => {
     );
 };
 
-const FeaturedIcon = ({ color = "gray", theme = "modern", icon = SearchLg, size, ...props }: ComponentPropsWithRef<typeof FeaturedIconbase>) => {
-    const { size: rootSize } = useContext(RootContext);
-
-    return <FeaturedIconbase {...props} {...{ color, theme, icon }} size={!size && rootSize === "lg" ? "xl" : size || "lg"} />;
+const FeaturedIcon = ({ color = "gray", theme = "modern", icon = SearchLg, size = "md", ...props }: ComponentPropsWithRef<typeof FeaturedIconbase>) => {
+    return <FeaturedIconbase {...props} {...{ color, theme, icon, size }} />;
 };
 
-const Illustration = ({ type = "cloud", color = "gray", size = "lg", ...props }: ComponentPropsWithRef<typeof Illustrations>) => {
+const Illustration = ({ type = "cloud", color = "gray", size, ...props }: ComponentPropsWithRef<typeof Illustrations>) => {
     const { size: rootSize } = useContext(RootContext);
 
-    return (
-        <Illustrations
-            role="img"
-            {...props}
-            {...{ type, color }}
-            size={rootSize === "sm" ? "sm" : rootSize === "md" ? "md" : size}
-            className={cx("z-10", props.className)}
-        />
-    );
+    return <Illustrations role="img" {...props} {...{ type, color }} size={size ?? rootSize} className={cx("z-10", props.className)} />;
 };
 
 interface FileTypeIconProps extends ComponentPropsWithRef<"div"> {
@@ -57,7 +50,8 @@ interface FileTypeIconProps extends ComponentPropsWithRef<"div"> {
 const FileTypeIcon = ({ type = "folder", theme = "solid", ...props }: FileTypeIconProps) => {
     return (
         <div {...props} className={cx("relative z-10 flex rounded-full bg-linear-to-b from-neutral-50 to-neutral-200 p-8", props.className)}>
-            <FileIcon type={type} variant={theme} className="size-10 drop-shadow-sm" />
+            {/* The two layers of `shadow-sm` as drop shadows, so they follow the icon's shape. A drop shadow's blur is a standard deviation: half of the box shadow's blur. */}
+            <FileIcon type={type} variant={theme} className="size-10 [filter:drop-shadow(0_1px_1.5px_rgb(0_0_0/0.1))_drop-shadow(0_1px_1px_rgb(0_0_0/0.1))]" />
         </div>
     );
 };
@@ -71,14 +65,9 @@ interface HeaderProps extends ComponentPropsWithRef<"div"> {
 
 const Header = ({ pattern = "circle", patternSize = "md", ...props }: HeaderProps) => {
     const { size } = useContext(RootContext);
-    // Whether we are passing `Illustration` component as children.
-    const hasIllustration = Children.toArray(props.children).some((headerChild) => isValidElement(headerChild) && headerChild.type === Illustration);
 
     return (
-        <header
-            {...props}
-            className={cx("relative mb-4", (size === "md" || size === "lg") && "mb-5", hasIllustration && size === "lg" && "mb-6!", props.className)}
-        >
+        <header {...props} className={cx("relative mb-4", size === "md" && "mb-5", props.className)}>
             {pattern !== "none" && (
                 <BackgroundPattern size={patternSize} pattern={pattern} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             )}
@@ -93,11 +82,7 @@ const Content = (props: ComponentPropsWithRef<"div">) => {
     return (
         <main
             {...props}
-            className={cx(
-                "z-10 mb-6 flex w-full max-w-88 flex-col items-center justify-center gap-1",
-                (size === "md" || size === "lg") && "mb-8 gap-2",
-                props.className,
-            )}
+            className={cx("z-10 mb-5 flex w-full max-w-88 flex-col items-center justify-center gap-0.5", size === "md" && "mb-6 gap-1", props.className)}
         />
     );
 };
@@ -109,44 +94,32 @@ const Footer = (props: ComponentPropsWithRef<"div">) => {
 const Title = (props: ComponentPropsWithRef<"h1">) => {
     const { size } = useContext(RootContext);
 
-    return (
-        <h1
-            {...props}
-            className={cx(
-                "text-md font-semibold text-primary",
-                size === "md" && "text-lg font-semibold",
-                size === "lg" && "text-xl font-semibold",
-                props.className,
-            )}
-        />
-    );
+    return <h1 {...props} className={cx("text-sm font-semibold text-primary", size === "md" && "text-md", props.className)} />;
 };
 
 const Description = (props: ComponentPropsWithRef<"p">) => {
-    const { size } = useContext(RootContext);
-
-    return <p {...props} className={cx("text-center text-sm text-tertiary", size === "lg" && "text-md", props.className)} />;
+    return <p {...props} className={cx("text-center text-sm text-tertiary", props.className)} />;
 };
 
 interface AvatarRadiusProps extends ComponentPropsWithRef<"div"> {
-    /** Avatars scattered across the concentric rings behind the empty state. Each one takes the next predefined ring and angle, so at most nine are drawn and any extras are ignored. */
+    /** Avatars scattered across the concentric rings behind the empty state. Each one takes the next predefined position, so at most nine are drawn and any extras are ignored. */
     avatars?: Array<{ src: string; alt?: string }>;
 }
 
 /**
- * Predefined avatar slots positioned on concentric circle rings.
- * Each slot defines: ring radius, CSS angle (0°=top, clockwise), and avatar size class.
+ * Predefined avatar slots along the concentric rings.
+ * Each slot defines the avatar's centre as an offset in pixels from the centre of the rings, and its size class.
  */
 const avatarSlots = [
-    { ring: 80, angle: 330, size: "size-8" },
-    { ring: 80, angle: 56, size: "size-8" },
-    { ring: 144, angle: 82, size: "size-7" },
-    { ring: 144, angle: 299, size: "size-7" },
-    { ring: 144, angle: 241, size: "size-7" },
-    { ring: 176, angle: 64, size: "size-6" },
-    { ring: 176, angle: 270, size: "size-6" },
-    { ring: 144, angle: 112, size: "size-7" },
-    { ring: 80, angle: 249, size: "size-8" },
+    { x: -39, y: -68, size: "size-8" },
+    { x: 64, y: -44, size: "size-8" },
+    { x: 141, y: -20, size: "size-7" },
+    { x: -125, y: -68, size: "size-7" },
+    { x: -124, y: 68, size: "size-7" },
+    { x: 158, y: -76, size: "size-6" },
+    { x: -175, y: 0, size: "size-6" },
+    { x: 133, y: 53, size: "size-7" },
+    { x: -72, y: 27, size: "size-8" },
 ] as const;
 
 const RING_RADII = [48, 80, 112, 144, 176];
@@ -158,8 +131,8 @@ const AvatarRadius = ({ avatars = [], ...props }: AvatarRadiusProps) => {
             {...props}
             className={cx("pointer-events-none absolute top-1/2 left-1/2 size-120 -translate-x-1/2 -translate-y-1/2", props.className)}
             style={{
-                maskImage: "radial-gradient(circle, black 10%, transparent 70%)",
-                WebkitMaskImage: "radial-gradient(circle, black 10%, transparent 70%)",
+                maskImage: "radial-gradient(circle 280px, black, transparent)",
+                WebkitMaskImage: "radial-gradient(circle 280px, black, transparent)",
                 ...props.style,
             }}
         >
@@ -175,17 +148,15 @@ const AvatarRadius = ({ avatars = [], ...props }: AvatarRadiusProps) => {
                 const slot = avatarSlots[i];
                 if (!slot) return null;
 
-                const rad = (slot.angle * Math.PI) / 180;
-                const x = Math.sin(rad) * slot.ring;
-                const y = -Math.cos(rad) * slot.ring;
-
                 return (
                     <div
                         key={i}
-                        className={cx("absolute top-1/2 left-1/2 rounded-full bg-primary p-px shadow-xs ring-[0.5px] ring-black/10", slot.size)}
-                        style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
+                        className={cx("absolute top-1/2 left-1/2 rounded-full bg-primary p-px shadow-xs ring-[0.5px] ring-secondary", slot.size)}
+                        style={{ transform: `translate(calc(-50% + ${slot.x}px), calc(-50% + ${slot.y}px))` }}
                     >
-                        <img src={avatar.src} alt="" className="size-full rounded-full object-cover outline-[0.5px] -outline-offset-[0.5px] outline-black/16" />
+                        <div className="relative size-full overflow-hidden rounded-full outline-[0.5px] -outline-offset-[0.5px] outline-black/16 before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-white/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]">
+                            <img src={avatar.src} alt="" className="size-full object-cover" />
+                        </div>
                     </div>
                 );
             })}
@@ -194,7 +165,7 @@ const AvatarRadius = ({ avatars = [], ...props }: AvatarRadiusProps) => {
 };
 
 interface AvatarRowProps extends ComponentPropsWithRef<"div"> {
-    /** Avatars fanned out either side of the children, growing towards the centre. The first few fill the left group and the next few the right — three or four per side depending on the root size — and any extras are ignored. */
+    /** Avatars fanned out either side of the children, growing towards the centre. The first four fill the left group and the next four the right, and any extras are ignored. */
     avatars?: Array<{ src: string; alt?: string }>;
     /** Content placed between the two avatar groups, typically the empty state's featured icon or illustration. */
     children?: ReactNode;
@@ -202,9 +173,8 @@ interface AvatarRowProps extends ComponentPropsWithRef<"div"> {
 
 /** Avatar sizes per root size — ordered smallest to largest (left edge → center). */
 const rowStyles = {
-    sm: ["size-8 rounded-md", "size-9 rounded-[7px]", "size-10 rounded-lg", "size-11 rounded-[9px]"],
-    md: ["size-10 rounded-lg", "size-11 rounded-[9px]", "size-12 rounded-[10px]"],
-    lg: ["size-10 rounded-lg", "size-11 rounded-[9px]", "size-12 rounded-[10px]"],
+    sm: ["size-6 rounded-lg", "size-7 rounded-[6.13px]", "size-8 rounded-lg", "size-9 rounded-[8.1px]"],
+    md: ["size-7 rounded-[6.13px]", "size-8 rounded-lg", "size-9 rounded-[8.1px]", "size-10 rounded-[10px]"],
 } as const;
 
 const AvatarRow = ({ avatars = [], children, ...props }: AvatarRowProps) => {
@@ -231,22 +201,18 @@ const AvatarRow = ({ avatars = [], children, ...props }: AvatarRowProps) => {
         <div
             aria-hidden="true"
             {...props}
-            className={cx("-m-1 flex items-center justify-center p-1", sizeKey === "sm" ? "gap-4" : sizeKey === "md" ? "gap-5" : "gap-6", props.className)}
+            className={cx("-m-1 flex items-center justify-center gap-3 p-1", props.className)}
             style={{
-                maskImage: "radial-gradient(circle, black 5%, transparent 105%)",
-                WebkitMaskImage: "radial-gradient(circle, black 5%, transparent 105%)",
+                maskImage: "radial-gradient(circle 240px, black, transparent)",
+                WebkitMaskImage: "radial-gradient(circle 240px, black, transparent)",
                 ...props.style,
             }}
         >
-            <div className={cx("flex items-center", sizeKey === "sm" ? "gap-3" : "gap-4")}>
-                {leftAvatars.map((avatar, i) => renderAvatar(avatar, sizes[i], i))}
-            </div>
+            <div className="flex items-center gap-3">{leftAvatars.map((avatar, i) => renderAvatar(avatar, sizes[i], i))}</div>
 
             {children}
 
-            <div className={cx("flex items-center", sizeKey === "sm" ? "gap-3" : "gap-4")}>
-                {rightAvatars.map((avatar, i) => renderAvatar(avatar, sizes[count - 1 - i], i + count))}
-            </div>
+            <div className="flex items-center gap-3">{rightAvatars.map((avatar, i) => renderAvatar(avatar, sizes[count - 1 - i], i + count))}</div>
         </div>
     );
 };
@@ -257,9 +223,8 @@ interface AvatarGridProps extends ComponentPropsWithRef<"div"> {
 }
 
 const gridStyles = {
-    sm: { avatar: "size-8 rounded-md", inner: "rounded-[5px]", gap: "gap-2 pl-2", rowGap: "gap-2" },
-    md: { avatar: "size-10 rounded-lg", inner: "rounded-[7px]", gap: "gap-3 pl-3", rowGap: "gap-3" },
-    lg: { avatar: "size-12 rounded-[10px]", inner: "rounded-[9px]", gap: "gap-3 pl-3", rowGap: "gap-3" },
+    sm: { avatar: "size-8 ring-[0.5px]", gap: "gap-2 pl-2", rowGap: "gap-2" },
+    md: { avatar: "size-10 ring-[0.75px]", gap: "gap-3 pl-3", rowGap: "gap-3" },
 } as const;
 
 const AvatarGrid = ({ avatars = [], ...props }: AvatarGridProps) => {
@@ -274,13 +239,8 @@ const AvatarGrid = ({ avatars = [], ...props }: AvatarGridProps) => {
     const row2 = [...row2Base, ...row2Base, ...row2Base];
 
     const renderGridAvatar = (avatar: { src: string; alt?: string }, key: number) => (
-        <div key={key} className={cx("shrink-0 bg-primary p-px shadow-xs ring-[0.75px] ring-black/10", config.avatar)}>
-            <div
-                className={cx(
-                    "relative size-full overflow-hidden outline-[0.5px] -outline-offset-[0.5px] outline-black/16 before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-white/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]",
-                    config.inner,
-                )}
-            >
+        <div key={key} className={cx("shrink-0 rounded-lg bg-primary p-px shadow-xs ring-secondary", config.avatar)}>
+            <div className="relative size-full overflow-hidden rounded-[7px] outline-[0.5px] -outline-offset-[0.5px] outline-black/16 before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-white/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]">
                 <img src={avatar.src} alt={avatar.alt || ""} className="size-full object-cover" />
             </div>
         </div>
@@ -292,8 +252,8 @@ const AvatarGrid = ({ avatars = [], ...props }: AvatarGridProps) => {
             {...props}
             className={cx("-m-1 flex max-w-lg flex-col items-center overflow-x-clip p-1", config.rowGap, props.className)}
             style={{
-                maskImage: "radial-gradient(circle, black 10%, transparent 100%)",
-                WebkitMaskImage: "radial-gradient(circle, black 10%, transparent 100%)",
+                maskImage: "radial-gradient(circle 240px, black, transparent)",
+                WebkitMaskImage: "radial-gradient(circle 240px, black, transparent)",
                 ...props.style,
             }}
         >
