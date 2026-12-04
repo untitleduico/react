@@ -36,6 +36,24 @@ CreditCardSilver.storyName = "Credit card silver";
 export const CreditCardMetal = () => <CreditCardComponents.CreditCardMetal />;
 CreditCardMetal.storyName = "Credit card metal";
 
+export const CreditCardTitanium = () => <CreditCardComponents.CreditCardTitanium />;
+CreditCardTitanium.storyName = "Credit card titanium";
+
+export const CreditCardWatermark = () => <CreditCardComponents.CreditCardWatermark />;
+CreditCardWatermark.storyName = "Credit card watermark";
+
+export const CreditCardHolographic = () => <CreditCardComponents.CreditCardHolographic />;
+CreditCardHolographic.storyName = "Credit card holographic";
+
+export const CreditCardHologram = () => <CreditCardComponents.CreditCardHologram />;
+CreditCardHologram.storyName = "Credit card hologram";
+
+export const CreditCardGlow = () => <CreditCardComponents.CreditCardGlow />;
+CreditCardGlow.storyName = "Credit card glow";
+
+export const CreditCardLightEffects = () => <CreditCardComponents.CreditCardLightEffects />;
+CreditCardLightEffects.storyName = "Credit cards with light effects";
+
 export const CreditCardGlass = () => <CreditCardComponents.CreditCardGlass />;
 CreditCardGlass.storyName = "Credit card glass";
 
