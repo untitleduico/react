@@ -1,8 +1,13 @@
 "use client";
 
 import type { ComponentPropsWithRef } from "react";
-import type { SheetContentProps as AriaSheetContentProps, SheetOverlayProps as AriaSheetOverlayProps } from "react-aria-components";
+import type {
+    HeadingProps as AriaHeadingProps,
+    SheetContentProps as AriaSheetContentProps,
+    SheetOverlayProps as AriaSheetOverlayProps,
+} from "react-aria-components";
 import {
+    Heading as AriaHeading,
     Sheet as AriaSheet,
     SheetBackdrop as AriaSheetBackdrop,
     SheetContent as AriaSheetContent,
@@ -42,7 +47,7 @@ const Menu = ({
     className,
     dialogClassName,
     isDismissable,
-    "aria-label": ariaLabel = "Slideout menu",
+    "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     ...props
 }: SlideoutMenuProps) => {
@@ -72,7 +77,7 @@ const Menu = ({
                 )}
             >
                 <AriaSheetContent
-                    aria-label={ariaLabelledBy ? undefined : ariaLabel}
+                    aria-label={ariaLabel}
                     aria-labelledby={ariaLabelledBy}
                     className={cx("relative flex size-full flex-col items-start overflow-y-auto outline-hidden", dialogClassName)}
                 >
@@ -109,6 +114,12 @@ const Header = ({ className, children, onClose, closeButtonSize = "sm", ...props
 };
 Header.displayName = "SlideoutHeader";
 
+/** The title of the menu, which also names the dialog for assistive technology. */
+const Title = ({ level = 1, ...props }: AriaHeadingProps) => {
+    return <AriaHeading slot="title" level={level} {...props} className={cx("text-md font-semibold text-primary md:text-lg", props.className)} />;
+};
+Title.displayName = "SlideoutTitle";
+
 const Footer = (props: ComponentPropsWithRef<"footer">) => {
     // The top border sits outside the footer, so it is drawn over the content that scrolls under it.
     return (
@@ -121,6 +132,7 @@ const SlideoutMenu = Menu as typeof Menu & {
     Trigger: typeof AriaSheetTrigger;
     Content: typeof Content;
     Header: typeof Header;
+    Title: typeof Title;
     Footer: typeof Footer;
 };
 SlideoutMenu.displayName = "SlideoutMenu";
@@ -128,6 +140,7 @@ SlideoutMenu.displayName = "SlideoutMenu";
 SlideoutMenu.Trigger = AriaSheetTrigger;
 SlideoutMenu.Content = Content;
 SlideoutMenu.Header = Header;
+SlideoutMenu.Title = Title;
 SlideoutMenu.Footer = Footer;
 
 export { SlideoutMenu };
