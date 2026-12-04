@@ -102,14 +102,54 @@ const filterDateRange = {
     end: new CalendarDate(2027, 1, 14),
 };
 
+/** Whether any of the values contains the search query, ignoring case. */
+const matchesSearch = (query: string, ...values: string[]) => {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    return values.some((value) => value.toLowerCase().includes(normalizedQuery));
+};
+
+interface NoSearchResultsProps {
+    /** The search query that matched no rows. */
+    query: string;
+    /** What the table lists, such as "users". */
+    itemsLabel: string;
+    /** Handler called when the "Clear search" button is pressed. */
+    onClearSearch: () => void;
+}
+
+const NoSearchResults = ({ query, itemsLabel, onClearSearch }: NoSearchResultsProps) => (
+    <EmptyState size="sm" className="px-8 py-20">
+        <EmptyState.Header pattern="none">
+            <EmptyState.FeaturedIcon color="gray" theme="modern-neue" />
+        </EmptyState.Header>
+
+        <EmptyState.Content>
+            <EmptyState.Title>No {itemsLabel} found</EmptyState.Title>
+            <EmptyState.Description>
+                Your search “{query.trim()}” did not match any {itemsLabel}. Please try again.
+            </EmptyState.Description>
+        </EmptyState.Content>
+
+        <EmptyState.Footer>
+            <Button size="sm" color="secondary" onClick={onClearSearch}>
+                Clear search
+            </Button>
+        </EmptyState.Footer>
+    </EmptyState>
+);
+
 export const Table01DividerLine = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
         column: "status",
         direction: "descending",
     });
+    const [search, setSearch] = useState("");
 
     const sortedItems = useMemo(() => {
-        return teamMembers.items.sort((a, b) => {
+        const matchingItems = teamMembers.items.filter((item) => matchesSearch(search, item.name, item.username, item.email, item.role));
+
+        return matchingItems.sort((a, b) => {
             const first = a[sortDescriptor.column as keyof typeof a];
             const second = b[sortDescriptor.column as keyof typeof b];
 
@@ -129,7 +169,7 @@ export const Table01DividerLine = () => {
 
             return 0;
         });
-    }, [sortDescriptor]);
+    }, [sortDescriptor, search]);
 
     return (
         <TableCard.Root>
@@ -145,7 +185,16 @@ export const Table01DividerLine = () => {
 
             <div className="flex flex-wrap gap-3 border-b border-secondary px-4 pt-3 pb-2.75 md:px-6">
                 <div className="flex min-w-0 flex-1 flex-wrap gap-3">
-                    <Input shortcut className="min-w-0 flex-1 sm:max-w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                    <Input
+                        shortcut
+                        className="min-w-0 flex-1 sm:max-w-70"
+                        size="sm"
+                        aria-label="Search"
+                        placeholder="Search"
+                        icon={SearchLg}
+                        value={search}
+                        onChange={setSearch}
+                    />
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                     <DateRangePicker aria-label="Select dates" size="sm" className="max-md:hidden" />
@@ -165,7 +214,10 @@ export const Table01DividerLine = () => {
                     <Table.Head id="actions" />
                 </Table.Header>
 
-                <Table.Body items={sortedItems}>
+                <Table.Body
+                    items={sortedItems}
+                    renderEmptyState={() => <NoSearchResults query={search} itemsLabel="users" onClearSearch={() => setSearch("")} />}
+                >
                     {(item) => (
                         <Table.Row id={item.username}>
                             <Table.Cell>
@@ -462,11 +514,14 @@ export const Table01DividerLineSm = () => {
 
 export const Table02DividerLine = () => {
     const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>();
+    const [search, setSearch] = useState("");
 
     const sortedItems = useMemo(() => {
-        if (!sortDescriptor) return customers.items;
+        const matchingItems = customers.items.filter((item) => matchesSearch(search, item.name, item.website, item.aboutTitle, item.aboutDescription));
 
-        return [...customers.items].sort((a, b) => {
+        if (!sortDescriptor) return matchingItems;
+
+        return matchingItems.sort((a, b) => {
             const first = a[sortDescriptor.column as keyof typeof a];
             const second = b[sortDescriptor.column as keyof typeof b];
 
@@ -486,7 +541,7 @@ export const Table02DividerLine = () => {
 
             return 0;
         });
-    }, [sortDescriptor]);
+    }, [sortDescriptor, search]);
 
     return (
         <TableCard.Root>
@@ -511,7 +566,16 @@ export const Table02DividerLine = () => {
                     <DateRangePicker size="sm" aria-label="Date range" defaultValue={filterDateRange} />
                 </div>
                 <div className="flex shrink-0 items-center gap-3 max-md:w-full">
-                    <Input shortcut className="min-w-0 max-md:flex-1 md:w-70" size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} />
+                    <Input
+                        shortcut
+                        className="min-w-0 max-md:flex-1 md:w-70"
+                        size="sm"
+                        aria-label="Search"
+                        placeholder="Search"
+                        icon={SearchLg}
+                        value={search}
+                        onChange={setSearch}
+                    />
                     <Button aria-label="Filters" color="secondary" size="sm" iconLeading={FilterLines} className="md:hidden" />
                     <Button color="secondary" size="sm" iconLeading={FilterLines} iconTrailing={ChevronDown} className="max-md:hidden">
                         Filters
@@ -528,7 +592,10 @@ export const Table02DividerLine = () => {
                     <Table.Head id="licenseUse" label="License use" allowsSorting className="w-55 min-w-55" />
                     <Table.Head id="actions" />
                 </Table.Header>
-                <Table.Body items={sortedItems}>
+                <Table.Body
+                    items={sortedItems}
+                    renderEmptyState={() => <NoSearchResults query={search} itemsLabel="customers" onClearSearch={() => setSearch("")} />}
+                >
                     {(item) => (
                         <Table.Row id={item.name}>
                             <Table.Cell>
@@ -1319,30 +1386,31 @@ export const TableNoUsersFound = () => {
 };
 
 const avatarGridData = [
-    { src: "https://www.untitledui.com/logos/images/Boltshift.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Catalog.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Layers.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Sisyphus.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Ephemeral.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Watchtower.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Leapyear.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Warpspeed.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Boltshift.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Catalog.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Layers.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Sisyphus.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Ephemeral.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Watchtower.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Leapyear.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Warpspeed.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Boltshift.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Catalog.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Layers.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Sisyphus.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Ephemeral.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Watchtower.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Leapyear.jpg" },
-    { src: "https://www.untitledui.com/logos/images/Warpspeed.jpg" },
+    { src: "https://www.untitledui.com/logos/app-icons/nextjs.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/figma.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/anthropic.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/gmail.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/vite.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/square.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/prisma.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/firebase.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/github.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/zapier.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/framer.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/webflow.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/nuxt.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/netlify.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/bolt.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/notion.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/tailwind-css.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/slanted-square.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/vercel.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/replit.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/airtable.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/supabase.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/cursor.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/linear.png" },
+    { src: "https://www.untitledui.com/logos/app-icons/react.png" },
 ];
 
 export const TableAddFirstIntegration = () => {

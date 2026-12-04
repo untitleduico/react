@@ -58,7 +58,7 @@ const sizes = {
         "button-gray": "py-2 px-2.5",
         "button-border": "py-2 px-2.5",
         "button-minimal": "py-2 px-2.5",
-        underline: "px-0.5 pb-2.5 pt-0",
+        underline: "px-0.5 pb-1.5 pt-0",
         line: "gap-1.5 pl-2.5 pr-3 py-0.5",
     },
     md: {
@@ -67,7 +67,7 @@ const sizes = {
         "button-gray": "py-2.5 px-2.5",
         "button-border": "py-2.5 px-2.5",
         "button-minimal": "py-2.5 px-2.5",
-        underline: "px-0.5 pb-2.5 pt-0",
+        underline: "px-0.5 pb-1.5 pt-0",
         line: "pr-3.5 pl-3 py-1",
     },
 };

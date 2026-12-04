@@ -2,10 +2,6 @@
 
 import { cx } from "@/utils/cx";
 
-/**
- * Spinner geometry in pixels, as drawn in Figma: the layout box, the stroke width and the radius of the stroke's centre line.
- * The `xl` spinners and the `lg` dot circle are 2px wider than their box, so the SVGs let them overflow.
- */
 const styles = {
     xs: {
         root: "gap-2",
@@ -109,7 +105,10 @@ export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: L
             return (
                 // The SVG is larger than the layout box by `bleed` on each side, like the mask in Figma, so the mask covers the dots that overflow the box.
                 <svg
-                    className={cx("shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,black,transparent_331.875deg)]", dots)}
+                    className={cx(
+                        "shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,black,transparent_331.875deg)] [animation-direction:reverse]",
+                        dots,
+                    )}
                     viewBox={`${-bleed} ${-bleed} ${box + bleed * 2} ${box + bleed * 2}`}
                     fill="none"
                 >
