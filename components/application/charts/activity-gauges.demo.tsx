@@ -120,7 +120,7 @@ export const ActivityGaugeXs = ({ title = "1,000", subtitle = "Active users", da
 
                 <Legend verticalAlign="bottom" align="center" layout="horizontal" content={<ChartLegendContent />} />
 
-                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} isAnimationActive={false} />
+                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} />
 
                 <RadialBar
                     isAnimationActive={false}
@@ -178,7 +178,7 @@ export const ActivityGaugeSm = ({ title = "1,000", subtitle = "Active users", da
 
                 <Legend verticalAlign="bottom" align="center" layout="horizontal" content={<ChartLegendContent />} />
 
-                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} isAnimationActive={false} />
+                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} />
 
                 <RadialBar
                     isAnimationActive={false}
@@ -232,7 +232,7 @@ export const ActivityGaugeMd = ({ title = "1,000", subtitle = "Active users", da
 
                 <Legend verticalAlign="bottom" align="center" layout="horizontal" content={<ChartLegendContent />} />
 
-                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} isAnimationActive={false} />
+                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} />
 
                 <RadialBar
                     isAnimationActive={false}
@@ -288,7 +288,7 @@ export const ActivityGaugeLg = ({ title = "1,000", subtitle = "Active users", da
 
                 <Legend verticalAlign="bottom" align="center" layout="horizontal" content={<ChartLegendContent />} />
 
-                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} isAnimationActive={false} />
+                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} />
 
                 <RadialBar
                     isAnimationActive={false}
@@ -345,7 +345,7 @@ export const ActivityGaugeLegendRight = ({ title = "1,000", subtitle = "Active u
 
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 240, right: "auto" }} content={<ChartLegendContent />} />
 
-                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} isAnimationActive={false} />
+                <Tooltip content={<ChartTooltipContent isRadialChart />} cursor={false} />
 
                 <RadialBar
                     isAnimationActive={false}

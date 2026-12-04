@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import type { PieSectorShapeProps, TooltipProps } from "recharts";
 import { Sector, usePlotArea, useXAxisScale, useYAxisScale } from "recharts";
 import type { Props as LegendContentProps } from "recharts/types/component/DefaultLegendContent";
@@ -119,7 +119,37 @@ export const ChartTooltipContent = ({
     formatter,
     labelFormatter,
 }: ChartTooltipContentProps) => {
-    const canRender = active && payload && payload.length;
+    const canRender = Boolean(active && payload && payload.length);
+    const ref = useRef<HTMLDivElement>(null);
+
+    // Recharts slides its tooltip from one position to the next. As the tooltip appears, that would slide it in from where it
+    // was last, or from the top left corner of the chart the first time. Recharts sets the new position a render after the
+    // tooltip appears, once it has measured it, so the slide stays off until that position is in place.
+    useLayoutEffect(() => {
+        const wrapper = ref.current?.parentElement;
+        if (!canRender || !wrapper) return;
+
+        const transition = wrapper.style.transition;
+        const startPosition = wrapper.style.transform;
+        let frame = 0;
+        const observer = new MutationObserver(() => {
+            if (wrapper.style.transform !== startPosition) restore();
+        });
+        const restore = () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+            // Reading the style applies the position while the slide is still off.
+            void getComputedStyle(wrapper).transform;
+            wrapper.style.transition = transition;
+        };
+
+        wrapper.style.transition = "none";
+        observer.observe(wrapper, { attributes: true, attributeFilter: ["style"] });
+        // A tooltip that appears where it was last gets no new position: the slide comes back after two frames.
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(restore)));
+
+        return restore;
+    }, [canRender]);
 
     if (!canRender) {
         return null;
@@ -160,6 +190,7 @@ export const ChartTooltipContent = ({
 
     return (
         <div
+            ref={ref}
             className={cx(
                 "flex flex-col gap-1 rounded-lg px-3 py-2 whitespace-nowrap ring-1 ring-secondary",
                 type === "glass" ? "bg-alpha-white/60 backdrop-blur-xs" : "bg-primary shadow-lg",
