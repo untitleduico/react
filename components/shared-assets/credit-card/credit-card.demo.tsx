@@ -8,7 +8,7 @@ const DarkBackdrop = ({ children }: { children: ReactNode }) => (
 
 export const CreditCardExample = () => (
     <div className="flex items-center justify-center">
-        <CreditCard type="credit-card" theme="default" company="Untitled UI" cardNumber="8106 5064 2240 8248" cardHolder="Olivia Rhye" cardExpiration="06/28" />
+        <CreditCard type="credit-card" theme="metal" company="Untitled UI" cardNumber="8106 5064 2240 8248" cardHolder="Olivia Rhye" cardExpiration="06/28" />
     </div>
 );
 
