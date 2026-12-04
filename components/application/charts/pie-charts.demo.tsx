@@ -1,7 +1,7 @@
 "use client";
 
 import { Legend, Pie, PieChart as RechartsPieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { ChartLegendContent, ChartTooltipContent } from "@/components/application/charts/charts-base";
+import { ChartLegendContent, ChartPieGapSector, ChartTooltipContent } from "@/components/application/charts/charts-base";
 
 const pieChartData = [
     // collapse-start
@@ -27,7 +27,12 @@ const pieChartData = [
     },
     {
         name: "Series 5",
-        value: 230,
+        value: 180,
+        className: "text-utility-brand-200",
+    },
+    {
+        name: "Series 6",
+        value: 50,
         className: "text-utility-neutral-200",
     },
     // collapse-end
@@ -48,7 +53,7 @@ export const PieChartXxs = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                <Legend verticalAlign="top" align="right" layout="vertical" content={ChartLegendContent} />
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 120, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
                 <Pie
@@ -60,6 +65,7 @@ export const PieChartXxs = ({ data = pieChartData }: PieChartProps) => {
                     dataKey="value"
                     nameKey="name"
                     fill="currentColor"
+                    cx={60}
                     innerRadius={30}
                     outerRadius={60}
                 />
@@ -79,7 +85,7 @@ export const PieChartXs = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                <Legend verticalAlign="top" align="right" layout="vertical" content={ChartLegendContent} />
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
                 <Pie
@@ -91,6 +97,7 @@ export const PieChartXs = ({ data = pieChartData }: PieChartProps) => {
                     dataKey="value"
                     nameKey="name"
                     fill="currentColor"
+                    cx={80}
                     innerRadius={40}
                     outerRadius={80}
                 />
@@ -110,7 +117,7 @@ export const PieChartSm = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                <Legend verticalAlign="top" align="right" layout="vertical" content={ChartLegendContent} />
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 200, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
                 <Pie
@@ -122,6 +129,7 @@ export const PieChartSm = ({ data = pieChartData }: PieChartProps) => {
                     dataKey="value"
                     nameKey="name"
                     fill="currentColor"
+                    cx={100}
                     innerRadius={50}
                     outerRadius={100}
                 />
@@ -141,7 +149,7 @@ export const PieChartMd = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                <Legend verticalAlign="top" align="right" layout="vertical" content={ChartLegendContent} />
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 240, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
                 <Pie
@@ -153,6 +161,7 @@ export const PieChartMd = ({ data = pieChartData }: PieChartProps) => {
                     dataKey="value"
                     nameKey="name"
                     fill="currentColor"
+                    cx={120}
                     innerRadius={60}
                     outerRadius={120}
                 />
@@ -172,7 +181,7 @@ export const PieChartLg = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                <Legend verticalAlign="top" align="right" layout="vertical" content={ChartLegendContent} />
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 280, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
                 <Pie
@@ -184,8 +193,75 @@ export const PieChartLg = ({ data = pieChartData }: PieChartProps) => {
                     dataKey="value"
                     nameKey="name"
                     fill="currentColor"
+                    cx={140}
                     innerRadius={70}
                     outerRadius={140}
+                />
+            </RechartsPieChart>
+        </ResponsiveContainer>
+    );
+};
+
+export const PieChartGap = ({ data = pieChartData }: PieChartProps) => {
+    return (
+        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={160} className="max-w-62.5">
+            <RechartsPieChart
+                margin={{
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                }}
+            >
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
+                <Tooltip content={<ChartTooltipContent isPieChart />} />
+
+                <Pie
+                    isAnimationActive={false}
+                    startAngle={-270}
+                    endAngle={-630}
+                    stroke="none"
+                    data={data}
+                    dataKey="value"
+                    nameKey="name"
+                    fill="currentColor"
+                    cx={80}
+                    innerRadius={40}
+                    outerRadius={80}
+                    shape={<ChartPieGapSector />}
+                />
+            </RechartsPieChart>
+        </ResponsiveContainer>
+    );
+};
+
+export const PieChartGapSolid = ({ data = pieChartData }: PieChartProps) => {
+    return (
+        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={160} className="max-w-62.5">
+            <RechartsPieChart
+                margin={{
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                }}
+            >
+                <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
+                <Tooltip content={<ChartTooltipContent isPieChart />} />
+
+                <Pie
+                    isAnimationActive={false}
+                    startAngle={-270}
+                    endAngle={-630}
+                    stroke="none"
+                    data={data}
+                    dataKey="value"
+                    nameKey="name"
+                    fill="currentColor"
+                    cx={80}
+                    innerRadius={0}
+                    outerRadius={80}
+                    shape={<ChartPieGapSector />}
                 />
             </RechartsPieChart>
         </ResponsiveContainer>

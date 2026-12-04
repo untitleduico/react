@@ -5,7 +5,7 @@ export default {
     title: "Application/Tabs",
     decorators: [
         (Story: FC) => (
-            <div className="flex min-h-screen items-center justify-center bg-primary p-8">
+            <div className="flex min-h-screen items-center justify-center bg-primary p-4 md:p-8">
                 <Story />
             </div>
         ),

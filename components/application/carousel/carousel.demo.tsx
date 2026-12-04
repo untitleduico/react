@@ -48,20 +48,24 @@ export const CarouselMd = () => {
 
             <Carousel.Content className="gap-2">
                 <Carousel.Item className="overflow-hidden rounded-xl">
-                    <img alt="Image by Unsplash" src="https://www.untitledui.com/application/plants.webp" className="size-full object-cover" />
+                    <img
+                        alt="Image by Unsplash"
+                        src="https://www.untitledui.com/application/plants.webp"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
+                    />
                 </Carousel.Item>
                 <Carousel.Item className="overflow-hidden rounded-xl">
                     <img
                         alt="Image by Unsplash"
                         src="https://images.unsplash.com/photo-1484506097116-1bcba4fa7568?q=80&w=2970&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                        className="size-full object-cover"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
                     />
                 </Carousel.Item>
                 <Carousel.Item className="overflow-hidden rounded-xl">
                     <img
                         alt="Image by Unsplash"
                         src="https://images.unsplash.com/photo-1471899236350-e3016bf1e69e?q=80&w=2971&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                        className="size-full object-cover"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
                     />
                 </Carousel.Item>
             </Carousel.Content>
@@ -85,20 +89,24 @@ export const CarouselLg = () => {
 
             <Carousel.Content className="gap-2">
                 <Carousel.Item className="overflow-hidden rounded-xl">
-                    <img alt="Image by Unsplash" src="https://www.untitledui.com/application/plants.webp" className="size-full object-cover" />
+                    <img
+                        alt="Image by Unsplash"
+                        src="https://www.untitledui.com/application/plants.webp"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
+                    />
                 </Carousel.Item>
                 <Carousel.Item className="overflow-hidden rounded-xl">
                     <img
                         alt="Image by Unsplash"
                         src="https://images.unsplash.com/photo-1484506097116-1bcba4fa7568?q=80&w=2970&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                        className="size-full object-cover"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
                     />
                 </Carousel.Item>
                 <Carousel.Item className="overflow-hidden rounded-xl">
                     <img
                         alt="Image by Unsplash"
                         src="https://images.unsplash.com/photo-1471899236350-e3016bf1e69e?q=80&w=2971&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                        className="size-full object-cover"
+                        className="size-full rounded-[inherit] object-cover outline-[0.5px] -outline-offset-[0.5px] outline-alpha-black/10"
                     />
                 </Carousel.Item>
             </Carousel.Content>

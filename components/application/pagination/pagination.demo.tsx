@@ -4,23 +4,24 @@ import { useState } from "react";
 import * as Paginations from "@/components/application/pagination/pagination";
 import { PaginationDot as PaginationDotComponent } from "@/components/application/pagination/pagination-dot";
 import { PaginationLine as PaginationLineComponent } from "@/components/application/pagination/pagination-line";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 export const PaginationPageDefault = () => {
     const [currentPage, setCurrentPage] = useState(1);
 
-    return <Paginations.PaginationPageDefault page={currentPage} onPageChange={setCurrentPage} />;
+    return <Paginations.PaginationPageDefault siblingCount={0} boundaryCount={3} page={currentPage} onPageChange={setCurrentPage} />;
 };
 
 export const PaginationPageMinimalCenter = () => {
     const [currentPage, setCurrentPage] = useState(1);
 
-    return <Paginations.PaginationPageMinimalCenter page={currentPage} onPageChange={setCurrentPage} />;
+    return <Paginations.PaginationPageMinimalCenter siblingCount={0} boundaryCount={3} page={currentPage} onPageChange={setCurrentPage} />;
 };
 
 export const PaginationCardDefault = () => {
     const [currentPage, setCurrentPage] = useState(1);
 
-    return <Paginations.PaginationCardDefault page={currentPage} onPageChange={setCurrentPage} />;
+    return <Paginations.PaginationCardDefault siblingCount={0} boundaryCount={3} page={currentPage} onPageChange={setCurrentPage} />;
 };
 
 export const PaginationCardMinimalRightAligned = () => {
@@ -43,20 +44,29 @@ export const PaginationCardMinimalLeftAligned = () => {
 
 export const PaginationButtonGroupRightAligned = () => {
     const [currentPage, setCurrentPage] = useState(1);
+    const isDesktop = useBreakpoint("md");
 
-    return <Paginations.PaginationButtonGroup align="right" page={currentPage} onPageChange={setCurrentPage} />;
+    return (
+        <Paginations.PaginationButtonGroup align="right" siblingCount={0} boundaryCount={isDesktop ? 3 : 2} page={currentPage} onPageChange={setCurrentPage} />
+    );
 };
 
 export const PaginationButtonGroupCenterAligned = () => {
     const [currentPage, setCurrentPage] = useState(1);
+    const isDesktop = useBreakpoint("md");
 
-    return <Paginations.PaginationButtonGroup align="center" page={currentPage} onPageChange={setCurrentPage} />;
+    return (
+        <Paginations.PaginationButtonGroup align="center" siblingCount={0} boundaryCount={isDesktop ? 3 : 2} page={currentPage} onPageChange={setCurrentPage} />
+    );
 };
 
 export const PaginationButtonGroupLeftAligned = () => {
     const [currentPage, setCurrentPage] = useState(1);
+    const isDesktop = useBreakpoint("md");
 
-    return <Paginations.PaginationButtonGroup align="left" page={currentPage} onPageChange={setCurrentPage} />;
+    return (
+        <Paginations.PaginationButtonGroup align="left" siblingCount={0} boundaryCount={isDesktop ? 3 : 2} page={currentPage} onPageChange={setCurrentPage} />
+    );
 };
 
 export const PaginationCardAdvanced = () => {
@@ -64,7 +74,15 @@ export const PaginationCardAdvanced = () => {
     const [pageSize, setPageSize] = useState(10);
 
     return (
-        <Paginations.PaginationCardAdvanced page={currentPage} total={10} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+        <Paginations.PaginationCardAdvanced
+            siblingCount={0}
+            boundaryCount={3}
+            page={currentPage}
+            total={10}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+        />
     );
 };
 
@@ -75,6 +93,8 @@ export const PaginationCardAdvancedCenter = () => {
     return (
         <Paginations.PaginationCardAdvanced
             align="center"
+            siblingCount={0}
+            boundaryCount={3}
             page={currentPage}
             total={10}
             pageSize={pageSize}

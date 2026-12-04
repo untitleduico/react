@@ -68,3 +68,31 @@ export const FileUploadProgressFillDisabled = () => (
     </>
 );
 FileUploadProgressFillDisabled.storyName = "File upload progress fill disabled";
+
+export const FileUploadSimpleIcon = () => (
+    <div className="flex w-full max-w-xl flex-col gap-12">
+        <FileUploads.SimpleIconDemo />
+    </div>
+);
+FileUploadSimpleIcon.storyName = "File upload simple icon";
+
+export const FileUploadSimpleIconDisabled = () => (
+    <div className="flex w-full max-w-xl flex-col gap-12">
+        <FileUploads.SimpleIconDemo isDisabled />
+    </div>
+);
+FileUploadSimpleIconDisabled.storyName = "File upload simple icon disabled";
+
+export const FileUploadSimpleFileIconProgressBar = () => (
+    <div className="flex w-full max-w-xl flex-col gap-12">
+        <FileUploads.SimpleFileIconDemo />
+    </div>
+);
+FileUploadSimpleFileIconProgressBar.storyName = "File upload simple file icon progress bar";
+
+export const FileUploadSimpleFileIconProgressFill = () => (
+    <div className="flex w-full max-w-xl flex-col gap-12">
+        <FileUploads.SimpleFileIconDemo type="progress-fill" />
+    </div>
+);
+FileUploadSimpleFileIconProgressFill.storyName = "File upload simple file icon progress fill";

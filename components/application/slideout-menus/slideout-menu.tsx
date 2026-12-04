@@ -1,135 +1,146 @@
 "use client";
 
-import { type ComponentPropsWithRef, type ReactNode, type RefAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 import type {
-    DialogProps as AriaDialogProps,
-    ModalOverlayProps as AriaModalOverlayProps,
-    ModalRenderProps as AriaModalRenderProps,
+    HeadingProps as AriaHeadingProps,
+    SheetContentProps as AriaSheetContentProps,
+    SheetOverlayProps as AriaSheetOverlayProps,
 } from "react-aria-components";
-import { Dialog as AriaDialog, DialogTrigger as AriaDialogTrigger, Modal as AriaModal, ModalOverlay as AriaModalOverlay } from "react-aria-components";
+import {
+    Heading as AriaHeading,
+    Sheet as AriaSheet,
+    SheetBackdrop as AriaSheetBackdrop,
+    SheetContent as AriaSheetContent,
+    SheetOverlay as AriaSheetOverlay,
+    SheetTrigger as AriaSheetTrigger,
+} from "react-aria-components";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { cx } from "@/utils/cx";
 import { IN_HOST_LAYER, useFocusedHostLayer, useForeignOverlaysOnTop, withHostLayerOffset } from "@/utils/overlay-host";
 
-interface ModalOverlayProps extends AriaModalOverlayProps, RefAttributes<HTMLDivElement> {}
+/** The fade of the backdrop, which React Aria plays in step with the menu as it slides in, out and is swiped. */
+const BACKDROP_ANIMATION = "slideout-menu-backdrop";
+const backdropKeyframes = (
+    <style href={BACKDROP_ANIMATION} precedence="default">{`@keyframes ${BACKDROP_ANIMATION} { from { opacity: 0; } to { opacity: 1; } }`}</style>
+);
 
-export const ModalOverlay = (props: ModalOverlayProps) => {
+interface SlideoutMenuProps
+    extends
+        Omit<AriaSheetOverlayProps, "children" | "className" | "style" | "position" | "swipeDirection" | "snapPoints" | "preventDismissal">,
+        Pick<AriaSheetContentProps, "aria-label" | "aria-labelledby"> {
+    /** The content of the menu. Can be a render prop that receives a `close` function. */
+    children: AriaSheetContentProps["children"];
+    /** Whether the menu closes when the user swipes it away, presses outside of it or presses Escape. */
+    isDismissable?: boolean;
+    /** The class name applied to the sliding panel. */
+    className?: string;
+    /** The class name applied to the inner dialog, which holds the parts of the menu. */
+    dialogClassName?: string;
+}
+
+/**
+ * A panel that slides in from the end of the screen, built on React Aria's `Sheet`. On touch screens it is swiped back out to
+ * close, with the browser's own scrolling.
+ */
+const Menu = ({
+    children,
+    className,
+    dialogClassName,
+    isDismissable,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    ...props
+}: SlideoutMenuProps) => {
     // Inside another library's modal layer (e.g. a shadcn/ui Sheet), render into it.
     const host = useFocusedHostLayer();
-
-    return (
-        <AriaModalOverlay
-            {...props}
-            {...(host && !props.UNSTABLE_portalContainer
-                ? { UNSTABLE_portalContainer: host, style: withHostLayerOffset(host, props.style), [IN_HOST_LAYER]: "" }
-                : {})}
-            className={(state) =>
-                cx(
-                    "fixed inset-0 flex min-h-dvh w-full items-center justify-end bg-primary-solid/70 pl-6 outline-hidden ease-linear md:pl-10",
-                    state.isEntering && "duration-300 animate-in fade-in",
-                    state.isExiting && "duration-500 animate-out fade-out",
-                    typeof props.className === "function" ? props.className(state) : props.className,
-                )
-            }
-        />
-    );
-};
-ModalOverlay.displayName = "ModalOverlay";
-
-interface ModalProps extends AriaModalOverlayProps, RefAttributes<HTMLDivElement> {}
-
-export const Modal = (props: ModalProps) => {
     // Keeps menus and popovers of other libraries opened from inside the slideout usable.
     useForeignOverlaysOnTop();
 
     return (
-        <AriaModal
+        <AriaSheetOverlay
             {...props}
-            className={(state) =>
-                cx(
-                    "inset-y-0 right-0 h-full w-full max-w-100 shadow-xl transition",
-                    state.isEntering && "duration-300 animate-in slide-in-from-right",
-                    state.isExiting && "duration-500 animate-out slide-out-to-right",
-                    typeof props.className === "function" ? props.className(state) : props.className,
-                )
-            }
-        />
-    );
-};
-Modal.displayName = "Modal";
-
-interface DialogProps extends AriaDialogProps, RefAttributes<HTMLElement> {}
-
-export const Dialog = (props: DialogProps) => (
-    <AriaDialog
-        role="dialog"
-        aria-label="Slideout menu"
-        {...props}
-        className={cx("relative flex size-full flex-col items-start gap-6 overflow-y-auto bg-primary ring-1 ring-secondary outline-hidden", props.className)}
-    />
-);
-Dialog.displayName = "Dialog";
-
-interface SlideoutMenuProps extends Omit<AriaModalOverlayProps, "children">, RefAttributes<HTMLDivElement> {
-    /** The content of the menu. Can be a render prop that receives the modal state along with a `close` function. */
-    children: ReactNode | ((children: AriaModalRenderProps & { close: () => void }) => ReactNode);
-    /** The class name applied to the inner dialog, while `className` styles the sliding panel. */
-    dialogClassName?: string;
-}
-
-const Menu = ({ children, dialogClassName, ...props }: SlideoutMenuProps) => {
-    return (
-        <ModalOverlay {...props}>
-            <Modal className={(state) => cx(typeof props.className === "function" ? props.className(state) : props.className)}>
-                {(state) => (
-                    <Dialog className={dialogClassName}>
-                        {({ close }) => {
-                            return typeof children === "function" ? children({ ...state, close }) : children;
-                        }}
-                    </Dialog>
+            position="end"
+            preventDismissal={!isDismissable}
+            {...(host && !props.UNSTABLE_portalContainer
+                ? { UNSTABLE_portalContainer: host, style: withHostLayerOffset(host, undefined), [IN_HOST_LAYER]: "" }
+                : {})}
+            className="z-50 outline-hidden"
+        >
+            {backdropKeyframes}
+            <AriaSheetBackdrop swipeAnimation={BACKDROP_ANIMATION} className="bg-primary-solid/70 backdrop-blur-sm" />
+            <AriaSheet
+                overscrollPadding
+                className={cx(
+                    // Content-box sizing keeps the width clear of the padding that continues the menu past the edge of the screen.
+                    "box-content h-full w-[calc(100%-1.5rem)] max-w-100 bg-primary shadow-xl ring-1 ring-secondary outline-hidden md:w-[calc(100%-2.5rem)]",
+                    className,
                 )}
-            </Modal>
-        </ModalOverlay>
+            >
+                <AriaSheetContent
+                    aria-label={ariaLabel}
+                    aria-labelledby={ariaLabelledBy}
+                    className={cx("relative flex size-full flex-col items-start overflow-y-auto outline-hidden", dialogClassName)}
+                >
+                    {children}
+                </AriaSheetContent>
+            </AriaSheet>
+        </AriaSheetOverlay>
     );
 };
 Menu.displayName = "SlideoutMenu";
 
 const Content = ({ role = "main", ...props }: ComponentPropsWithRef<"div">) => {
-    return <div role={role} {...props} className={cx("flex size-full flex-col gap-6 overflow-y-auto overscroll-auto px-4 md:px-6", props.className)} />;
+    return <div role={role} {...props} className={cx("flex size-full flex-col gap-6 overflow-y-auto overscroll-auto px-4 pb-6 md:px-6", props.className)} />;
 };
 Content.displayName = "SlideoutContent";
 
 interface SlideoutHeaderProps extends ComponentPropsWithRef<"header"> {
     /** Handler called when the close button in the top right corner is pressed. */
     onClose?: () => void;
+    /**
+     * The size of the close button in the top right corner.
+     * @default "sm"
+     */
+    closeButtonSize?: "sm" | "md";
 }
 
-const Header = ({ className, children, onClose, ...props }: SlideoutHeaderProps) => {
+const Header = ({ className, children, onClose, closeButtonSize = "sm", ...props }: SlideoutHeaderProps) => {
     return (
-        <header {...props} className={cx("relative z-1 w-full px-4 pt-6 md:px-6", className)}>
+        <header {...props} className={cx("relative z-1 w-full px-4 pt-5 pb-6 md:px-6 md:pt-6", className)}>
             {children}
-            <CloseButton size="sm" className="absolute top-3 right-3 shrink-0" onClick={onClose} />
+            <CloseButton size={closeButtonSize} className="absolute top-3 right-3 shrink-0" onClick={onClose} />
         </header>
     );
 };
 Header.displayName = "SlideoutHeader";
 
+/** The title of the menu, which also names the dialog for assistive technology. */
+const Title = ({ level = 1, ...props }: AriaHeadingProps) => {
+    return <AriaHeading slot="title" level={level} {...props} className={cx("text-md font-semibold text-primary md:text-lg", props.className)} />;
+};
+Title.displayName = "SlideoutTitle";
+
 const Footer = (props: ComponentPropsWithRef<"footer">) => {
-    return <footer {...props} className={cx("w-full p-4 shadow-[inset_0px_1px_0px_0px] shadow-border-secondary md:px-6", props.className)} />;
+    // The top border sits outside the footer, so it is drawn over the content that scrolls under it.
+    return (
+        <footer {...props} className={cx("relative z-1 w-full bg-primary p-4 shadow-[0px_-1px_0px_0px] shadow-border-secondary md:px-6", props.className)} />
+    );
 };
 Footer.displayName = "SlideoutFooter";
 
 const SlideoutMenu = Menu as typeof Menu & {
-    Trigger: typeof AriaDialogTrigger;
+    Trigger: typeof AriaSheetTrigger;
     Content: typeof Content;
     Header: typeof Header;
+    Title: typeof Title;
     Footer: typeof Footer;
 };
 SlideoutMenu.displayName = "SlideoutMenu";
 
-SlideoutMenu.Trigger = AriaDialogTrigger;
+SlideoutMenu.Trigger = AriaSheetTrigger;
 SlideoutMenu.Content = Content;
 SlideoutMenu.Header = Header;
+SlideoutMenu.Title = Title;
 SlideoutMenu.Footer = Footer;
 
 export { SlideoutMenu };

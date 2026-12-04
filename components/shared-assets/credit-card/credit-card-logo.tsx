@@ -1,12 +1,14 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useId } from "react";
 import { cx } from "@/utils/cx";
+import { VIVID_SPECTRUM } from "./credit-card-effects";
 import { metals, glassFills, liquidRim } from "./finishes";
 import { LinearGradient, Filter, DropShadow, InnerShadow } from "./svg-effects";
 
 export type CreditCardLogoType = "mastercard" | "visa";
-export type CreditCardLogoColor = "brand" | "white" | "silver" | "gold" | "engraved" | "glass" | "liquid-glass";
+export type CreditCardLogoColor = "brand" | "white" | "silver" | "gold" | "engraved" | "outline" | "hologram" | "glass" | "liquid-glass";
 
 const VISA =
     "M20.628 0.309L13.515 17.235L8.874 17.235L5.374 3.728C5.161 2.896 4.977 2.591 4.33 2.24C3.276 1.669 1.533 1.134 0 0.802L0.104 0.309L7.574 0.309C8.527 0.309 9.383 0.941 9.599 2.035L11.448 11.829L16.016 0.309L20.628 0.309ZM38.812 11.709C38.831 7.242 32.618 6.996 32.661 5C32.674 4.393 33.254 3.747 34.523 3.582C35.152 3.5 36.886 3.437 38.852 4.34L39.623 0.75C38.566 0.368 37.207 0 35.516 0C31.177 0 28.123 2.301 28.097 5.595C28.069 8.032 30.277 9.391 31.94 10.201C33.651 11.03 34.225 11.563 34.219 12.305C34.207 13.44 32.854 13.942 31.59 13.961C29.383 13.995 28.103 13.366 27.082 12.893L26.287 16.601C27.312 17.07 29.206 17.479 31.169 17.5C35.781 17.5 38.798 15.228 38.812 11.709ZM50.271 17.236L54.331 17.236L50.787 0.309L47.039 0.309C46.197 0.309 45.486 0.799 45.171 1.551L38.583 17.235L43.193 17.235L44.109 14.707L49.741 14.707L50.271 17.235L50.271 17.236ZM45.372 11.238L47.683 4.883L49.013 11.238L45.373 11.238L45.372 11.238ZM26.901 0.309L23.271 17.235L18.881 17.235L22.513 0.309L26.901 0.309Z";
@@ -120,6 +122,122 @@ const MastercardEngraved = ({ className }: { className?: string }) => (
     </svg>
 );
 
+/** The logo drawn as lines in the text color of the card. */
+const MastercardOutline = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 56 40" fill="none" className={cx("h-10 w-14 overflow-visible", className)}>
+        {[MASTERCARD_LEFT, MASTERCARD_RIGHT].map(([x, y, radius]) => (
+            <circle key={x} cx={x} cy={y} r={radius - 0.5} fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1" />
+        ))}
+    </svg>
+);
+
+const VisaOutline = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 56 40" fill="none" className={cx("h-10 w-14 overflow-visible", className)}>
+        <path d={VISA} transform="translate(0.5 11.25)" fill="currentColor" />
+    </svg>
+);
+
+/** The foil of the hologram: the spectrum twice across a strip three logos wide, which slides as the light moves. */
+const HOLOGRAM_STOPS = [...VIVID_SPECTRUM, ...VIVID_SPECTRUM, ...VIVID_SPECTRUM, VIVID_SPECTRUM[0]];
+const hologramFoilStyle: CSSProperties = { transform: "translateX(calc(var(--card-x, 0.3) * -112px))" };
+
+const HologramFoil = ({ id }: { id: string }) => (
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="168" y2="0" gradientTransform="rotate(20)">
+        {HOLOGRAM_STOPS.map((color, index) => (
+            // eslint-disable-next-line react/no-array-index-key -- the colors repeat, so only the position tells the stops apart
+            <stop key={index} offset={index / (HOLOGRAM_STOPS.length - 1)} stopColor={color} />
+        ))}
+    </linearGradient>
+);
+
+/** Matte silver foil. Its sheen slides a little as the light moves. */
+const silverFoilStyle: CSSProperties = {
+    backgroundImage: "linear-gradient(115deg, #c5c8cc, #9da0a4 22%, #babdc1 40%, #8c8f93 62%, #b0b3b7 80%, #94979b)",
+    backgroundSize: "220% 100%",
+    backgroundPosition: "calc(var(--card-x, 0.3) * 100%) 0",
+};
+
+/** Rays of the spectrum around the center of the hologram. They turn as the light moves. */
+const hologramRaysStyle: CSSProperties = {
+    backgroundImage: `conic-gradient(from calc(var(--card-x, 0.3) * 300deg + var(--card-y, 0.15) * 120deg), ${[...VIVID_SPECTRUM, ...VIVID_SPECTRUM, VIVID_SPECTRUM[0]].join(", ")})`,
+    maskImage:
+        "conic-gradient(from calc(var(--card-x, 0.3) * -200deg), transparent 0 4%, #000 14%, transparent 28% 46%, #000 58%, transparent 72% 82%, rgb(0 0 0 / 0.7) 91%, transparent)",
+    WebkitMaskImage:
+        "conic-gradient(from calc(var(--card-x, 0.3) * -200deg), transparent 0 4%, #000 14%, transparent 28% 46%, #000 58%, transparent 72% 82%, rgb(0 0 0 / 0.7) 91%, transparent)",
+};
+
+/** The rows of small print on the hologram. Each row is shifted against the one above it. */
+const HOLOGRAM_ROWS = Array.from({ length: 12 }, (_, row) => ({ y: 18 + row * 21, x: -30 - ((row * 37) % 55) }));
+
+/**
+ * The security hologram of a Mastercard: the left circle and the eye of the right one in matte silver foil,
+ * and the rest of the right circle in black holographic foil with the name in small print.
+ */
+const MastercardHologram = ({ className }: { className?: string }) => {
+    const id = useId();
+    const [lx, ly, lr] = MASTERCARD_LEFT;
+    const [rx, ry, rr] = MASTERCARD_RIGHT;
+    /** The eye: a smaller silver circle in the middle of the right one. */
+    const eye = rr * 0.64;
+    /** A line across the eye: the edge of a circle the size of the left one, most of the way over to the right one. */
+    const arcX = lx + (rx - lx) * 0.62;
+    const toBox = (x: number, y: number, radius: number): CSSProperties => ({ left: x - radius, top: y - radius, width: radius * 2, height: radius * 2 });
+
+    return (
+        <span className={cx("relative block h-10 w-14 drop-shadow-[0_0.5px_0.5px_rgb(0_0_0/0.45)]", className)}>
+            <span style={toBox(rx, ry, rr)} className="absolute overflow-hidden rounded-full bg-black">
+                <span style={hologramRaysStyle} className="absolute inset-0 opacity-90" />
+
+                {/* The small print, in foil. It is drawn ten times larger and scaled down, so that browsers with a smallest font size leave it alone. */}
+                <svg viewBox={`0 0 ${rr * 2} ${rr * 2}`} fill="none" className="absolute inset-0 size-full">
+                    <defs>
+                        <HologramFoil id={`${id}-foil`} />
+                        <mask id={`${id}-print`} maskUnits="userSpaceOnUse" x="0" y="0" width={rr * 2} height={rr * 2}>
+                            <g transform="scale(0.1)" fill="white" fontSize="17" fontWeight="600">
+                                {HOLOGRAM_ROWS.map(({ x, y }) => (
+                                    <text key={y} x={x} y={y}>
+                                        Mastercard Mastercard Mastercard Mastercard
+                                    </text>
+                                ))}
+                            </g>
+                        </mask>
+                    </defs>
+                    <g mask={`url(#${id}-print)`}>
+                        <rect style={hologramFoilStyle} x="0" y="-28" width="168" height="84" fill={`url(#${id}-foil)`} />
+                    </g>
+                </svg>
+
+                <span style={{ ...toBox(rr, rr, eye), ...silverFoilStyle }} className="absolute rounded-full inset-shadow-[0_0_0.5px_rgb(0_0_0/0.5)]" />
+                <span style={toBox(arcX - (rx - rr), ry - (ry - rr), lr)} className="absolute rounded-full border-[0.4px] border-black/70" />
+            </span>
+
+            <span
+                style={{ ...toBox(lx, ly, lr), ...silverFoilStyle }}
+                className="absolute rounded-full shadow-[0.5px_0_0.75px_rgb(0_0_0/0.5)] inset-shadow-[0_0.5px_0.5px_rgb(255_255_255/0.35)]"
+            />
+        </span>
+    );
+};
+
+/** The Visa wordmark in holographic foil. */
+const VisaHologram = ({ className }: { className?: string }) => {
+    const id = useId();
+
+    return (
+        <svg viewBox="0 0 56 40" fill="none" className={cx("h-10 w-14", className)}>
+            <defs>
+                <HologramFoil id={`${id}-foil`} />
+                <mask id={`${id}-mark`} maskUnits="userSpaceOnUse" x="0" y="0" width="56" height="40">
+                    <path d={VISA} transform="translate(0.5 11.25)" fill="white" />
+                </mask>
+            </defs>
+            <g mask={`url(#${id}-mark)`}>
+                <rect style={hologramFoilStyle} x="0" y="-20" width="168" height="80" fill={`url(#${id}-foil)`} />
+            </g>
+        </svg>
+    );
+};
+
 const MastercardMetal = ({ color, className }: { color: "gold" | "silver"; className?: string }) => {
     const id = useId();
     const metal = metals[color];
@@ -229,6 +347,8 @@ export const CreditCardLogo = ({
         return isVisa ? <VisaGlass color={color} className={className} /> : <MastercardGlass color={color} className={className} />;
 
     if (color === "engraved") return isVisa ? <VisaFlat color="white" className={className} /> : <MastercardEngraved className={className} />;
+    if (color === "outline") return isVisa ? <VisaOutline className={className} /> : <MastercardOutline className={className} />;
+    if (color === "hologram") return isVisa ? <VisaHologram className={className} /> : <MastercardHologram className={className} />;
 
     return isVisa ? <VisaFlat color={color} className={className} /> : <MastercardFlat color={color} className={className} />;
 };

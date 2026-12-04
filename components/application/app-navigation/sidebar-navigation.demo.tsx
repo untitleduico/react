@@ -349,7 +349,7 @@ export const SidebarNavigationSimpleDemo = () => (
                 description="Your team has used 80% of your available space. Need more?"
                 confirmLabel="Upgrade plan"
                 progress={80}
-                className="hidden md:flex"
+                className="hidden lg:flex"
                 onDismiss={() => {}}
                 onConfirm={() => {}}
             />

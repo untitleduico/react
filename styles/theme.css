@@ -354,7 +354,7 @@
     --color-bg-error-solid_hover: var(--color-red-700);
 
     /* COMPONENT COLORS */
-    --color-app-store-badge-border: 166 166 166 1;
+    --color-app-store-badge-border: rgb(166 166 166);
     --color-avatar-styles-bg-neutral: 224 224 224 1;
     --color-featured-icon-light-fg-brand: var(--color-brand-600);
     --color-featured-icon-light-fg-error: var(--color-red-600);

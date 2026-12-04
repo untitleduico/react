@@ -35,6 +35,12 @@ const PaginationContext = createContext<PaginationContextType | undefined>(undef
 export interface PaginationRootProps {
     /** Number of sibling pages to show on each side of the current page */
     siblingCount?: number;
+    /**
+     * Number of pages always shown at the start and at the end, such as "1 2 3 … 8 9 10" for a value of 3. The current page and its siblings are added
+     * in between, so the number of items changes as the current page moves. When omitted, the row keeps a fixed number of items and only the first and
+     * last page are pinned.
+     */
+    boundaryCount?: number;
     /** Current active page number */
     page: number;
     /** Total number of pages */
@@ -49,9 +55,36 @@ export interface PaginationRootProps {
     onPageChange?: (page: number) => void;
 }
 
-const PaginationRoot = ({ total, siblingCount = 1, page, onPageChange, children, style, className }: PaginationRootProps) => {
+const PaginationRoot = ({ total, siblingCount = 1, boundaryCount, page, onPageChange, children, style, className }: PaginationRootProps) => {
     const createPaginationItems = useCallback((): PaginationItemType[] => {
         const items: PaginationItemType[] = [];
+
+        // With a boundary count, pin that many pages at both ends and add the current page with its siblings in between
+        if (boundaryCount !== undefined) {
+            const visiblePages = new Set<number>();
+
+            for (let i = 1; i <= Math.min(boundaryCount, total); i++) visiblePages.add(i);
+            for (let i = Math.max(total - boundaryCount + 1, 1); i <= total; i++) visiblePages.add(i);
+            for (let i = Math.max(page - siblingCount, 1); i <= Math.min(page + siblingCount, total); i++) visiblePages.add(i);
+
+            const sortedPages = [...visiblePages].sort((a, b) => a - b);
+
+            sortedPages.forEach((value, index) => {
+                const previous = sortedPages[index - 1];
+
+                if (previous !== undefined && value - previous === 2) {
+                    // A single hidden page is shown rather than replaced by an ellipsis of the same width
+                    items.push({ type: "page", value: previous + 1, isCurrent: previous + 1 === page });
+                } else if (previous !== undefined && value - previous > 2) {
+                    items.push({ type: "ellipsis", key: previous + 1 });
+                }
+
+                items.push({ type: "page", value, isCurrent: value === page });
+            });
+
+            return items;
+        }
+
         // Calculate the maximum number of pagination elements (pages, potential ellipsis, first and last) to show
         const totalPageNumbers = siblingCount * 2 + 5;
 
@@ -149,7 +182,7 @@ const PaginationRoot = ({ total, siblingCount = 1, page, onPageChange, children,
         }
 
         return items;
-    }, [total, siblingCount, page]);
+    }, [total, siblingCount, boundaryCount, page]);
 
     const pages = useMemo(() => createPaginationItems(), [createPaginationItems]);
 

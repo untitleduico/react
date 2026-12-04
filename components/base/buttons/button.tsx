@@ -70,7 +70,8 @@ export const styles = sortCx({
         },
         secondary: {
             root: [
-                "bg-primary text-secondary shadow-xs-skeuomorphic ring-1 ring-primary ring-inset hover:bg-primary_hover hover:text-secondary_hover data-loading:bg-primary_hover",
+                // The hover tint is translucent, so it is laid over the white fill as a background image. Swapping the fill for it would make the button see-through.
+                "bg-primary text-secondary shadow-xs-skeuomorphic ring-1 ring-primary ring-inset hover:bg-[linear-gradient(var(--color-bg-primary_hover),var(--color-bg-primary_hover))] hover:text-secondary_hover data-loading:bg-[linear-gradient(var(--color-bg-primary_hover),var(--color-bg-primary_hover))]",
                 // Icon styles
                 "*:data-icon:text-fg-quaternary hover:*:data-icon:text-fg-quaternary_hover",
             ].join(" "),

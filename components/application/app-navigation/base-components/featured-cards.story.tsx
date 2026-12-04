@@ -23,7 +23,7 @@ export const FeaturedCardProgressBar = () => (
         confirmLabel="Upgrade plan"
         onConfirm={() => {}}
         onDismiss={() => {}}
-        progress={85}
+        progress={80}
     />
 );
 FeaturedCardProgressBar.parameters = {

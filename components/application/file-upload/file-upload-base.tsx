@@ -4,7 +4,7 @@ import type { ComponentProps, ComponentPropsWithRef } from "react";
 import { useId, useRef, useState } from "react";
 import type { FileIcon } from "@untitledui/file-icons";
 import { FileIcon as FileTypeIcon } from "@untitledui/file-icons";
-import { CheckCircle, Trash01, UploadCloud02, XCircle } from "@untitledui/icons";
+import { CheckCircle, File04, Trash01, UploadCloud02, XCircle } from "@untitledui/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
@@ -34,6 +34,11 @@ interface FileUploadDropZoneProps {
      * A hint text explaining what files can be dropped.
      */
     hint?: string;
+    /**
+     * The icon shown above the text: a featured icon, or a plain icon without a container.
+     * @default "featured"
+     */
+    iconType?: "featured" | "simple";
     /**
      * Disables dropping or uploading files.
      */
@@ -71,6 +76,7 @@ interface FileUploadDropZoneProps {
 export const FileUploadDropZone = ({
     className,
     hint,
+    iconType = "featured",
     isDisabled,
     accept,
     allowsMultiple = true,
@@ -201,13 +207,18 @@ export const FileUploadDropZone = ({
             onDragEnd={handleDragOut}
             onDrop={handleDrop}
             className={cx(
-                "relative flex flex-col items-center gap-3 rounded-xl bg-primary px-6 py-4 text-tertiary ring-1 ring-secondary transition duration-100 ease-linear ring-inset",
+                "relative flex flex-col items-center rounded-xl bg-primary px-6 py-4 text-tertiary ring-1 ring-secondary transition duration-100 ease-linear ring-inset",
+                iconType === "simple" ? "gap-2" : "gap-3",
                 isDraggingOver && "ring-2 ring-brand",
                 isDisabled && "cursor-not-allowed bg-secondary",
                 className,
             )}
         >
-            <FeaturedIcon icon={UploadCloud02} color="gray" theme="modern" size="md" className={cx(isDisabled && "opacity-50")} />
+            {iconType === "simple" ? (
+                <UploadCloud02 aria-hidden="true" className="size-5 text-fg-quaternary" />
+            ) : (
+                <FeaturedIcon icon={UploadCloud02} color="gray" theme="modern" size="md" className={cx(isDisabled && "opacity-50")} />
+            )}
 
             <div className="flex flex-col gap-1 text-center">
                 <div className="flex justify-center gap-1 text-center">
@@ -223,7 +234,7 @@ export const FileUploadDropZone = ({
                     />
                     <label htmlFor={id} className="flex cursor-pointer">
                         <Button color="link-color" size="md" isDisabled={isDisabled} onClick={() => inputRef.current?.click()}>
-                            Click to upload <span className="md:hidden">and attach files</span>
+                            Click to upload
                         </Button>
                     </label>
                     <span className="text-sm max-md:hidden">or drag and drop</span>
@@ -251,45 +262,68 @@ export interface FileListItemProps {
     className?: string;
     /** The variant of the file icon. */
     fileIconVariant?: ComponentProps<typeof FileTypeIcon>["variant"];
+    /**
+     * The icon shown before the file name: the file type icon, or a plain file icon without a file type.
+     * @default "file-type"
+     */
+    iconType?: "file-type" | "simple";
     /** The function to call when the file is deleted. */
     onDelete?: () => void;
     /** The function to call when the file upload is retried. */
     onRetry?: () => void;
 }
 
-export const FileListItemProgressBar = ({ name, size, progress, failed, type, fileIconVariant, onDelete, onRetry, className }: FileListItemProps) => {
+export const FileListItemProgressBar = ({
+    name,
+    size,
+    progress,
+    failed,
+    type,
+    fileIconVariant,
+    iconType = "file-type",
+    onDelete,
+    onRetry,
+    className,
+}: FileListItemProps) => {
     const isComplete = progress === 100;
 
     return (
         <motion.li
             layout="position"
             className={cx(
-                "relative flex gap-3 rounded-xl bg-primary p-4 ring-1 ring-secondary transition-shadow duration-100 ease-linear ring-inset",
+                "relative flex rounded-xl bg-primary p-4 ring-1 ring-secondary transition-shadow duration-100 ease-linear ring-inset",
+                iconType === "simple" ? "gap-2" : "gap-3",
                 failed && "ring-2 ring-error",
                 className,
             )}
         >
-            <FileTypeIcon className="size-10 shrink-0 dark:hidden" type={type ?? "empty"} theme="light" variant={fileIconVariant ?? "default"} />
-            <FileTypeIcon className="size-10 shrink-0 not-dark:hidden" type={type ?? "empty"} theme="dark" variant={fileIconVariant ?? "default"} />
+            {iconType === "simple" ? (
+                <File04 aria-hidden="true" className={cx("size-5 shrink-0", failed ? "text-fg-error-secondary" : "text-fg-quaternary")} />
+            ) : (
+                <>
+                    <FileTypeIcon className="size-10 shrink-0 dark:hidden" type={type ?? "empty"} theme="light" variant={fileIconVariant ?? "default"} />
+                    <FileTypeIcon className="size-10 shrink-0 not-dark:hidden" type={type ?? "empty"} theme="dark" variant={fileIconVariant ?? "default"} />
+                </>
+            )}
 
             <div className="flex min-w-0 flex-1 flex-col items-start">
                 <div className="flex w-full max-w-full min-w-0 flex-1">
-                    <div className="min-w-0 flex-1">
+                    <div className={cx("min-w-0 flex-1", iconType === "simple" && "pr-3")}>
                         <p className="truncate text-sm font-medium text-secondary">{name}</p>
 
                         <div className="mt-0.5 flex items-center gap-2">
                             <p className="truncate text-sm whitespace-nowrap text-tertiary">{getReadableFileSize(size)}</p>
 
-                            <hr className="h-3 w-px rounded-t-full rounded-b-full border-none bg-border-primary" />
+                            <hr className="-mr-px h-3 w-px rounded-t-full rounded-b-full border-none bg-border-primary" />
 
                             <div className="flex items-center gap-1">
-                                {isComplete && <CheckCircle className="size-4 stroke-[2.5px] text-fg-success-primary" />}
+                                {isComplete && <CheckCircle className="size-4 stroke-[2.25px] text-fg-success-primary" />}
                                 {isComplete && <p className="text-sm font-medium text-success-primary">Complete</p>}
 
-                                {!isComplete && !failed && <UploadCloud02 className="size-4 stroke-[2.5px] text-fg-quaternary" />}
+                                {!isComplete && !failed && <UploadCloud02 className="size-4 stroke-[2.25px] text-fg-quaternary" />}
                                 {!isComplete && !failed && <p className="text-sm font-medium text-quaternary">Uploading...</p>}
 
-                                {failed && <XCircle className="size-4 text-fg-error-primary" />}
+                                {failed && <XCircle className="size-4 stroke-[2.25px] text-fg-error-primary" />}
                                 {failed && <p className="text-sm font-medium text-error-primary">Failed</p>}
                             </div>
                         </div>
@@ -299,7 +333,7 @@ export const FileListItemProgressBar = ({ name, size, progress, failed, type, fi
                 </div>
 
                 {!failed && (
-                    <div className="mt-1 w-full">
+                    <div className="mt-3 mb-0.5 w-full">
                         <ProgressBar labelPosition="right" max={100} min={0} value={progress} />
                     </div>
                 )}
@@ -314,11 +348,25 @@ export const FileListItemProgressBar = ({ name, size, progress, failed, type, fi
     );
 };
 
-export const FileListItemProgressFill = ({ name, size, progress, failed, type, fileIconVariant, onDelete, onRetry, className }: FileListItemProps) => {
+export const FileListItemProgressFill = ({
+    name,
+    size,
+    progress,
+    failed,
+    type,
+    fileIconVariant,
+    iconType = "file-type",
+    onDelete,
+    onRetry,
+    className,
+}: FileListItemProps) => {
     const isComplete = progress === 100;
 
     return (
-        <motion.li layout="position" className={cx("relative flex gap-3 overflow-hidden rounded-xl bg-primary p-4", className)}>
+        <motion.li
+            layout="position"
+            className={cx("relative flex overflow-hidden rounded-xl bg-primary p-4", iconType === "simple" ? "gap-2" : "gap-3", className)}
+        >
             {/* Progress fill. */}
             <div
                 style={{ transform: `translateX(-${100 - progress}%)` }}
@@ -335,8 +383,19 @@ export const FileListItemProgressFill = ({ name, size, progress, failed, type, f
                     failed && "ring-2 ring-error",
                 )}
             />
-            <FileTypeIcon className="relative size-10 shrink-0 dark:hidden" type={type ?? "empty"} theme="light" variant={fileIconVariant ?? "solid"} />
-            <FileTypeIcon className="relative size-10 shrink-0 not-dark:hidden" type={type ?? "empty"} theme="dark" variant={fileIconVariant ?? "solid"} />
+            {iconType === "simple" ? (
+                <File04 aria-hidden="true" className={cx("relative size-5 shrink-0", failed ? "text-fg-error-secondary" : "text-fg-quaternary")} />
+            ) : (
+                <>
+                    <FileTypeIcon className="relative size-10 shrink-0 dark:hidden" type={type ?? "empty"} theme="light" variant={fileIconVariant ?? "solid"} />
+                    <FileTypeIcon
+                        className="relative size-10 shrink-0 not-dark:hidden"
+                        type={type ?? "empty"}
+                        theme="dark"
+                        variant={fileIconVariant ?? "solid"}
+                    />
+                </>
+            )}
 
             <div className="relative flex min-w-0 flex-1">
                 <div className="relative flex min-w-0 flex-1 flex-col items-start">
@@ -344,14 +403,14 @@ export const FileListItemProgressFill = ({ name, size, progress, failed, type, f
                         <p className="truncate text-sm font-medium text-secondary">{name}</p>
 
                         <div className="mt-0.5 flex items-center gap-2">
-                            <p className="text-sm text-tertiary">{failed ? "Upload failed, please try again" : getReadableFileSize(size)}</p>
+                            <p className="text-sm text-tertiary">{failed ? "Upload failed, please try again." : getReadableFileSize(size)}</p>
 
                             {!failed && (
                                 <>
-                                    <hr className="h-3 w-px rounded-t-full rounded-b-full border-none bg-border-primary" />
+                                    <hr className="-mr-px h-3 w-px rounded-t-full rounded-b-full border-none bg-border-primary" />
                                     <div className="flex items-center gap-1">
-                                        {isComplete && <CheckCircle className="size-4 stroke-[2.5px] text-fg-success-primary" />}
-                                        {!isComplete && <UploadCloud02 className="size-4 stroke-[2.5px] text-fg-quaternary" />}
+                                        {isComplete && <CheckCircle className="size-4 stroke-[2.25px] text-fg-success-primary" />}
+                                        {!isComplete && <UploadCloud02 className="size-4 stroke-[2.25px] text-fg-quaternary" />}
 
                                         <p className="text-sm text-tertiary">{progress}%</p>
                                     </div>
@@ -374,13 +433,13 @@ export const FileListItemProgressFill = ({ name, size, progress, failed, type, f
 };
 
 const FileUploadRoot = (props: ComponentPropsWithRef<"div">) => (
-    <div {...props} className={cx("flex flex-col gap-4", props.className)}>
+    <div {...props} className={cx("flex flex-col gap-3", props.className)}>
         {props.children}
     </div>
 );
 
 const FileUploadList = (props: ComponentPropsWithRef<"ul">) => (
-    <ul {...props} className={cx("flex flex-col gap-3", props.className)}>
+    <ul {...props} className={cx("flex flex-col gap-2", props.className)}>
         <AnimatePresence initial={false}>{props.children}</AnimatePresence>
     </ul>
 );

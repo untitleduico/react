@@ -26,7 +26,10 @@ export const PaginationDot = ({ framed, className, size = "md", isBrand, ...prop
     };
 
     return (
-        <Pagination.Root {...props} className={cx("flex h-max w-max", sizes[size].root, framed && "rounded-full bg-alpha-white/90 backdrop-blur", className)}>
+        <Pagination.Root
+            {...props}
+            className={cx("flex h-max w-max", sizes[size].root, framed && "rounded-full bg-alpha-white/90 backdrop-blur-xs", className)}
+        >
             <Pagination.Context>
                 {({ pages }) =>
                     pages.map((page, index) =>

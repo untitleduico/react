@@ -55,7 +55,7 @@ const TableCardRoot = ({
     size = "md",
     ...props
 }: HTMLAttributes<HTMLDivElement> & {
-    /** Controls the density of the card and every descendant header, row and cell. */
+    /** Controls the density of every descendant table header, row and cell. */
     size?: "sm" | "md";
 }) => {
     return (
@@ -81,18 +81,15 @@ interface TableCardHeaderProps {
 }
 
 const TableCardHeader = ({ title, badge, description, contentTrailing, className }: TableCardHeaderProps) => {
-    const { size } = useContext(TableContext);
-
     return (
         <div
             className={cx(
-                "relative flex flex-col items-start gap-4 border-b border-secondary bg-primary px-4 md:flex-row",
-                size === "sm" ? "py-4 md:px-5" : "py-5 md:px-6",
+                "relative flex flex-col items-start gap-4 border-b border-secondary bg-primary px-4 pt-4 pb-3.75 md:flex-row md:gap-3 md:px-5",
                 className,
             )}
         >
             <div className="flex flex-1 flex-col gap-0.5">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                     <h2 className="text-md font-semibold text-primary">{title}</h2>
                     {badge ? (
                         isValidElement(badge) ? (
@@ -149,7 +146,7 @@ const TableHeader = <T extends object>({ columns, children, bordered = true, cla
             className={(state) =>
                 cx(
                     "relative bg-secondary",
-                    size === "sm" ? "h-9" : "h-11",
+                    size === "sm" ? "h-10" : "h-11",
 
                     // Row border—using an "after" pseudo-element to avoid the border taking up space.
                     bordered &&
@@ -193,6 +190,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
                 cx(
                     "relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-bg-primary focus-visible:ring-inset",
                     size === "sm" ? "px-5" : "px-6",
+                    "max-md:first:pl-4",
                     selectionBehavior === "toggle" && "nth-2:pl-3",
                     state.allowsSorting && "cursor-pointer",
                     typeof className === "function" ? className(state) : className,
@@ -202,7 +200,16 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
             {(state) => (
                 <AriaGroup className="flex items-center gap-1">
                     <div className="flex items-center gap-1">
-                        {label && <span className="text-xs font-semibold whitespace-nowrap text-quaternary">{label}</span>}
+                        {label && (
+                            <span
+                                className={cx(
+                                    "text-xs font-semibold whitespace-nowrap text-quaternary transition duration-100 ease-linear",
+                                    state.allowsSorting && state.isHovered && "text-tertiary",
+                                )}
+                            >
+                                {label}
+                            </span>
+                        )}
                         {typeof children === "function" ? children(state) : children}
                     </div>
 
@@ -216,9 +223,19 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
 
                     {state.allowsSorting &&
                         (state.sortDirection ? (
-                            <ArrowDown className={cx("size-3 stroke-[3px] text-fg-quaternary", state.sortDirection === "ascending" && "rotate-180")} />
+                            <ArrowDown
+                                className={cx(
+                                    "size-3 stroke-[3px] text-fg-quaternary transition-colors duration-100 ease-linear",
+                                    state.isHovered && "text-fg-quaternary_hover",
+                                    state.sortDirection === "ascending" && "rotate-180",
+                                )}
+                            />
                         ) : (
-                            <ChevronSelectorVertical size={12} strokeWidth={3} className="text-fg-quaternary" />
+                            <ChevronSelectorVertical
+                                size={12}
+                                strokeWidth={3}
+                                className={cx("text-fg-quaternary transition-colors duration-100 ease-linear", state.isHovered && "text-fg-quaternary_hover")}
+                            />
                         ))}
                 </AriaGroup>
             )}
@@ -228,7 +245,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
 TableHead.displayName = "TableHead";
 
 interface TableRowProps<T extends object>
-    extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, "children" | "className" | "onClick" | "slot" | "style" | "id"> {
+    extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, "children" | "className" | "onClick" | "slot" | "style" | "id" | "onFocus" | "onBlur"> {
     /** Whether the row keeps a secondary background while it is selected. */
     highlightSelectedRow?: boolean;
     /** Controls the height of the row. Falls back to the size inherited from the table. */
@@ -247,7 +264,7 @@ const TableRow = <T extends object>({ columns, children, className, highlightSel
             className={(state) =>
                 cx(
                     "relative outline-focus-ring transition-colors after:pointer-events-none hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2",
-                    size === "sm" ? "h-14" : "h-18",
+                    size === "sm" ? "h-16" : "h-18",
                     highlightSelectedRow && "selected:bg-secondary",
 
                     // Row border—using an "after" pseudo-element to avoid the border taking up space.
@@ -290,8 +307,9 @@ const TableCell = ({ className, children, size: sizeProp, ...props }: TableCellP
             className={(state) =>
                 cx(
                     "relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
-                    size === "sm" && "px-5 py-3",
+                    size === "sm" && "px-5 py-4",
                     size === "md" && "px-6 py-4",
+                    "max-md:first:pl-4",
 
                     selectionBehavior === "toggle" && "nth-2:pl-3",
 
