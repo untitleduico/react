@@ -1,50 +1,27 @@
-"use client";
-
-import type { HTMLAttributes } from "react";
 import { AlertCircle } from "@untitledui/icons";
-import { cx } from "@/utils/cx";
+import type { IllustrationProps } from "./illustration-frame";
+import { IllustrationFrame, IllustrationShadow, shadows } from "./illustration-frame";
 
-export interface IllustrationProps extends HTMLAttributes<HTMLDivElement> {
-    /**
-     * The size of the illustration.
-     * @default "md"
-     */
-    size?: "sm" | "md";
-    /** Classes applied to the inline `svg` itself, for overriding its stroke or fill. */
-    svgClassName?: string;
-    /** Classes applied to the badge that holds `children`, the icon floating over the illustration. */
-    childrenClassName?: string;
-}
-
-export const CreditCardIllustration = ({ size = "md", ...otherProps }: IllustrationProps) => {
-    const Pattern = sizes[size];
-
-    return <Pattern {...otherProps} />;
-};
-
-export const sm = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <AlertCircle className="size-5" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
-    return (
-        <div {...otherProps} className={cx("relative h-27.5 w-38", className)}>
-            <svg viewBox="0 0 152 110" fill="none" className={cx("size-full overflow-visible stroke-inherit text-inherit", svgClassName)}>
+const artwork = {
+    sm: {
+        className: "h-27.5 w-38",
+        viewBox: "0 0 152 110",
+        badgeClassName: "bottom-0",
+        draw: (id: string) => (
+            <>
                 <circle cx="76" cy="52" r="52" className="fill-utility-neutral-100" />
-                <g filter="url(#credit-card-shadow-01-sm)">
+                <g filter={`url(#${id}-shadow-01)`}>
                     <path
                         d="M18 18C18 14.6863 20.6863 12 24 12H128C131.314 12 134 14.6863 134 18V78C134 81.3137 131.314 84 128 84H24C20.6863 84 18 81.3137 18 78V18Z"
-                        fill="url(#credit-card-gradient-01-sm)"
+                        fill={`url(#${id}-gradient-01)`}
                     />
-                    <mask id="credit-card-mask-01-sm" maskUnits="userSpaceOnUse" x="17" y="11" width="118" height="74" fill="black">
+                    <mask id={`${id}-mask-01`} maskUnits="userSpaceOnUse" x="17" y="11" width="118" height="74" fill="black">
                         <rect fill="white" x="17" y="11" width="118" height="74" />
                         <path d="M18 18C18 14.6863 20.6863 12 24 12H128C131.314 12 134 14.6863 134 18V78C134 81.3137 131.314 84 128 84H24C20.6863 84 18 81.3137 18 78V18Z" />
                     </mask>
                     <path
                         d="M24 84H128C131.314 84 134 81.3137 134 78V18C134 14.6863 131.314 12 128 12H24C20.6863 12 18 14.6863 18 18V78C18 81.3137 20.6863 84 24 84Z"
-                        mask="url(#credit-card-mask-01-sm)"
+                        mask={`url(#${id}-mask-01)`}
                         className="stroke-border-secondary"
                     />
                     <path
@@ -76,75 +53,35 @@ export const sm = ({
                 <circle cx="134" cy="8" r="4" className="fill-utility-neutral-100" />
 
                 <defs>
-                    <filter
-                        id="credit-card-shadow-01-sm"
-                        x="0.8333"
-                        y="11.5"
-                        width="150.333"
-                        height="106.333"
-                        filterUnits="userSpaceOnUse"
-                        colorInterpolationFilters="sRGB"
-                    >
-                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="3.33333" operator="erode" in="SourceAlpha" result="effect1" />
-                        <feOffset dy="6.66667" />
-                        <feGaussianBlur stdDeviation="3.33333" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.04 0" />
-                        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="3.33333" operator="erode" in="SourceAlpha" result="effect2" />
-                        <feOffset dy="16.6667" />
-                        <feGaussianBlur stdDeviation="10" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.1 0" />
-                        <feBlend mode="normal" in2="effect1" result="effect2" />
-                        <feBlend mode="normal" in="SourceGraphic" in2="effect2" result="shape" />
-                    </filter>
-                    <linearGradient id="credit-card-gradient-01-sm" x1="22.0397" y1="83.1477" x2="19.9663" y2="17.2494" gradientUnits="userSpaceOnUse">
+                    <IllustrationShadow id={`${id}-shadow-01`} x={0.8333} y={11.5} width={150.333} height={106.333} layers={shadows.sm} />
+                    <linearGradient id={`${id}-gradient-01`} x1="22.0397" y1="83.1477" x2="19.9663" y2="17.2494" gradientUnits="userSpaceOnUse">
                         <stop stopColor="currentColor" className="text-utility-neutral-100" />
                         <stop offset="1" stopColor="currentColor" className="text-utility-neutral-50" />
                     </linearGradient>
                 </defs>
-            </svg>
-
-            {children && (
-                <span
-                    className={cx(
-                        "absolute bottom-0 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-alpha-black/20 text-fg-white backdrop-blur-xs",
-                        childrenClassName,
-                    )}
-                >
-                    {children}
-                </span>
-            )}
-        </div>
-    );
-};
-
-export const md = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <AlertCircle className="size-6" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
-    return (
-        <div {...otherProps} className={cx("relative h-33 w-43", className)}>
-            <svg viewBox="0 0 172 132" fill="none" className={cx("size-full overflow-visible stroke-inherit text-inherit", svgClassName)}>
+            </>
+        ),
+    },
+    md: {
+        className: "h-33 w-43",
+        viewBox: "0 0 172 132",
+        badgeClassName: "bottom-0",
+        draw: (id: string) => (
+            <>
                 <circle cx="86" cy="64" r="64" className="fill-utility-neutral-100" />
                 <circle cx="20" cy="6" r="6" className="fill-utility-neutral-100" />
                 <circle cx="17" cy="112" r="8" className="fill-utility-neutral-100" />
                 <circle cx="160" cy="36" r="8" className="fill-utility-neutral-100" />
                 <circle cx="149" cy="9" r="5" className="fill-utility-neutral-100" />
-                <g filter="url(#credit-card-shadow-01-md)">
-                    <use href="#credit-card-shape-01-md" fill="url(#credit-card-gradient-01-md)" />
-                    <mask id="credit-card-mask-01-md" maskUnits="userSpaceOnUse" x="16" y="15" width="140" height="88" fill="black">
+                <g filter={`url(#${id}-shadow-01)`}>
+                    <use href={`#${id}-shape-01`} fill={`url(#${id}-gradient-01)`} />
+                    <mask id={`${id}-mask-01`} maskUnits="userSpaceOnUse" x="16" y="15" width="140" height="88" fill="black">
                         <rect fill="white" x="16" y="15" width="140" height="88" />
-                        <use href="#credit-card-shape-01-md" />
+                        <use href={`#${id}-shape-01`} />
                     </mask>
                     <path
                         d="M23 102H149C152.314 102 155 99.3137 155 96V22C155 18.6863 152.314 16 149 16H23C19.6863 16 17 18.6863 17 22V96C17 99.3137 19.6863 102 23 102Z"
-                        mask="url(#credit-card-mask-01-md)"
+                        mask={`url(#${id}-mask-01)`}
                         className="stroke-border-secondary"
                     />
                     <path
@@ -172,62 +109,19 @@ export const md = ({
                 </g>
 
                 <defs>
-                    <filter
-                        id="credit-card-shadow-01-md"
-                        x="-3.5"
-                        y="15.5"
-                        width="179"
-                        height="127"
-                        filterUnits="userSpaceOnUse"
-                        colorInterpolationFilters="sRGB"
-                    >
-                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="1.5" operator="erode" in="SourceAlpha" result="effect1" />
-                        <feOffset dy="3" />
-                        <feGaussianBlur stdDeviation="1.5" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0" />
-                        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect2" />
-                        <feOffset dy="8" />
-                        <feGaussianBlur stdDeviation="4" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0" />
-                        <feBlend mode="normal" in2="effect1" result="effect2" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect3" />
-                        <feOffset dy="20" />
-                        <feGaussianBlur stdDeviation="12" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0" />
-                        <feBlend mode="normal" in2="effect2" result="effect3" />
-                        <feBlend mode="normal" in="SourceGraphic" in2="effect3" result="shape" />
-                    </filter>
-                    <linearGradient id="credit-card-gradient-01-md" x1="21.8058" y1="100.982" x2="19.3193" y2="22.2707" gradientUnits="userSpaceOnUse">
+                    <IllustrationShadow id={`${id}-shadow-01`} x={-3.5} y={15.5} width={179} height={127} layers={shadows.xl} />
+                    <linearGradient id={`${id}-gradient-01`} x1="21.8058" y1="100.982" x2="19.3193" y2="22.2707" gradientUnits="userSpaceOnUse">
                         <stop stopColor="currentColor" className="text-utility-neutral-100" />
                         <stop offset="1" stopColor="currentColor" className="text-utility-neutral-50" />
                     </linearGradient>
                     <path
-                        id="credit-card-shape-01-md"
+                        id={`${id}-shape-01`}
                         d="M17 22C17 18.6863 19.6863 16 23 16H149C152.314 16 155 18.6863 155 22V96C155 99.3137 152.314 102 149 102H23C19.6863 102 17 99.3137 17 96V22Z"
                     />
                 </defs>
-            </svg>
-
-            {children && (
-                <span
-                    className={cx(
-                        "absolute bottom-0 left-1/2 z-10 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-alpha-black/20 text-fg-white backdrop-blur-xs",
-                        childrenClassName,
-                    )}
-                >
-                    {children}
-                </span>
-            )}
-        </div>
-    );
+            </>
+        ),
+    },
 };
 
-const sizes = {
-    sm,
-    md,
-};
+export const CreditCardIllustration = (props: IllustrationProps) => <IllustrationFrame {...props} icon={AlertCircle} artwork={artwork} />;

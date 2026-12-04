@@ -1,16 +1,16 @@
-"use client";
-
-import type { HTMLAttributes } from "react";
 import { BoxIllustration } from "./box";
 import { CalendarIllustration } from "./calendar";
 import { ChartIllustration } from "./chart";
 import { CloudIllustration } from "./cloud";
 import { CreditCardIllustration } from "./credit-card";
 import { DocumentsIllustration } from "./documents";
+import type { IllustrationProps } from "./illustration-frame";
 import { ImageIllustration } from "./image";
 import { MessagesIllustration } from "./messages";
 import { StackedCardsDownIllustration } from "./stacked-cards-down";
 import { StackedCardsUpIllustration } from "./stacked-cards-up";
+
+export type { IllustrationProps };
 
 const types = {
     box: BoxIllustration,
@@ -24,18 +24,6 @@ const types = {
     chart: ChartIllustration,
     image: ImageIllustration,
 };
-
-export interface IllustrationProps extends HTMLAttributes<HTMLDivElement> {
-    /**
-     * The size of the illustration.
-     * @default "md"
-     */
-    size?: "sm" | "md";
-    /** Classes applied to the inline `svg` itself, for overriding its stroke or fill. */
-    svgClassName?: string;
-    /** Classes applied to the badge that holds `children`, the icon floating over the illustration. */
-    childrenClassName?: string;
-}
 
 export const Illustration = ({
     type,

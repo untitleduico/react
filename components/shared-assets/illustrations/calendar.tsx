@@ -1,54 +1,31 @@
-"use client";
-
-import type { HTMLAttributes } from "react";
 import { Calendar } from "@untitledui/icons";
-import { cx } from "@/utils/cx";
+import type { IllustrationProps } from "./illustration-frame";
+import { IllustrationFrame, IllustrationShadow, shadows } from "./illustration-frame";
 
-export interface IllustrationProps extends HTMLAttributes<HTMLDivElement> {
-    /**
-     * The size of the illustration.
-     * @default "md"
-     */
-    size?: "sm" | "md";
-    /** Classes applied to the inline `svg` itself, for overriding its stroke or fill. */
-    svgClassName?: string;
-    /** Classes applied to the badge that holds `children`, the icon floating over the illustration. */
-    childrenClassName?: string;
-}
-
-export const CalendarIllustration = ({ size = "md", ...otherProps }: IllustrationProps) => {
-    const Pattern = sizes[size];
-
-    return <Pattern {...otherProps} />;
-};
-
-export const sm = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <Calendar className="size-5" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
-    return (
-        <div {...otherProps} className={cx("relative h-27 w-38", className)}>
-            <svg viewBox="0 0 152 108" fill="none" className={cx("size-full overflow-visible stroke-inherit text-inherit", svgClassName)}>
+const artwork = {
+    sm: {
+        className: "h-27 w-38",
+        viewBox: "0 0 152 108",
+        badgeClassName: "bottom-0",
+        draw: (id: string) => (
+            <>
                 <circle cx="76" cy="52" r="52" className="fill-utility-neutral-100" />
                 <circle cx="21" cy="5" r="5" className="fill-utility-neutral-100" />
                 <circle cx="18" cy="101" r="7" className="fill-utility-neutral-100" />
                 <circle cx="145" cy="35" r="7" className="fill-utility-neutral-100" />
                 <circle cx="134" cy="8" r="4" className="fill-utility-neutral-100" />
-                <g filter="url(#calendar-shadow-01-sm)">
+                <g filter={`url(#${id}-shadow-01)`}>
                     <path
                         d="M28 12C28 8.6863 30.6863 6 34 6H118C121.314 6 124 8.6863 124 12V80C124 83.3137 121.314 86 118 86H34C30.6863 86 28 83.3137 28 80V12Z"
-                        fill="url(#calendar-gradient-01-sm)"
+                        fill={`url(#${id}-gradient-01)`}
                     />
-                    <mask id="calendar-mask-01-sm" maskUnits="userSpaceOnUse" x="27" y="5" width="98" height="82" fill="black">
+                    <mask id={`${id}-mask-01`} maskUnits="userSpaceOnUse" x="27" y="5" width="98" height="82" fill="black">
                         <rect fill="white" x="27" y="5" width="98" height="82" />
                         <path d="M28 12C28 8.6863 30.6863 6 34 6H118C121.314 6 124 8.6863 124 12V80C124 83.3137 121.314 86 118 86H34C30.6863 86 28 83.3137 28 80V12Z" />
                     </mask>
                     <path
                         d="M34 86H118C121.314 86 124 83.3137 124 80V12C124 8.6863 121.314 6 118 6H34C30.6863 6 28 8.6863 28 12V80C28 83.3137 30.6863 86 34 86Z"
-                        mask="url(#calendar-mask-01-sm)"
+                        mask={`url(#${id}-mask-01)`}
                         className="stroke-border-secondary"
                     />
                     <rect x="38" y="16" width="36" height="4" rx="2" className="fill-utility-neutral-300" />
@@ -112,78 +89,38 @@ export const sm = ({
                 </g>
 
                 <defs>
-                    <filter
-                        id="calendar-shadow-01-sm"
-                        x="10.8333"
-                        y="5.5"
-                        width="130.333"
-                        height="114.333"
-                        filterUnits="userSpaceOnUse"
-                        colorInterpolationFilters="sRGB"
-                    >
-                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="3.33333" operator="erode" in="SourceAlpha" result="effect1" />
-                        <feOffset dy="6.66667" />
-                        <feGaussianBlur stdDeviation="3.33333" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.04 0" />
-                        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="3.33333" operator="erode" in="SourceAlpha" result="effect2" />
-                        <feOffset dy="16.6667" />
-                        <feGaussianBlur stdDeviation="10" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.1 0" />
-                        <feBlend mode="normal" in2="effect1" result="effect2" />
-                        <feBlend mode="normal" in="SourceGraphic" in2="effect2" result="shape" />
-                    </filter>
-                    <linearGradient id="calendar-gradient-01-sm" x1="31.3432" y1="85.053" x2="28.2526" y2="11.8907" gradientUnits="userSpaceOnUse">
+                    <IllustrationShadow id={`${id}-shadow-01`} x={10.8333} y={5.5} width={130.333} height={114.333} layers={shadows.sm} />
+                    <linearGradient id={`${id}-gradient-01`} x1="31.3432" y1="85.053" x2="28.2526" y2="11.8907" gradientUnits="userSpaceOnUse">
                         <stop stopColor="currentColor" className="text-utility-neutral-100" />
                         <stop offset="1" stopColor="currentColor" className="text-utility-neutral-50" />
                     </linearGradient>
                 </defs>
-            </svg>
-
-            {children && (
-                <span
-                    className={cx(
-                        "absolute bottom-0 left-1/2 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-alpha-black/20 text-fg-white backdrop-blur-xs",
-                        childrenClassName,
-                    )}
-                >
-                    {children}
-                </span>
-            )}
-        </div>
-    );
-};
-
-export const md = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <Calendar className="size-6" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
-    return (
-        <div {...otherProps} className={cx("relative h-32 w-43", className)}>
-            <svg viewBox="0 0 172 128" fill="none" className={cx("size-full overflow-visible stroke-inherit text-inherit", svgClassName)}>
+            </>
+        ),
+    },
+    md: {
+        className: "h-32 w-43",
+        viewBox: "0 0 172 128",
+        badgeClassName: "bottom-1",
+        draw: (id: string) => (
+            <>
                 <circle cx="86" cy="64" r="64" className="fill-utility-neutral-100" />
                 <circle cx="20" cy="6" r="6" className="fill-utility-neutral-100" />
                 <circle cx="17" cy="112" r="8" className="fill-utility-neutral-100" />
                 <circle cx="160" cy="36" r="8" className="fill-utility-neutral-100" />
                 <circle cx="149" cy="9" r="5" className="fill-utility-neutral-100" />
-                <g filter="url(#calendar-shadow-01-md)">
+                <g filter={`url(#${id}-shadow-01)`}>
                     <path
                         d="M30 12C30 8.6863 32.6863 6 36 6H136C139.314 6 142 8.6863 142 12V96C142 99.3137 139.314 102 136 102H36C32.6863 102 30 99.3137 30 96V12Z"
-                        fill="url(#calendar-gradient-01-md)"
+                        fill={`url(#${id}-gradient-01)`}
                     />
-                    <mask id="calendar-mask-01-md" maskUnits="userSpaceOnUse" x="29" y="5" width="114" height="98" fill="black">
+                    <mask id={`${id}-mask-01`} maskUnits="userSpaceOnUse" x="29" y="5" width="114" height="98" fill="black">
                         <rect fill="white" x="29" y="5" width="114" height="98" />
                         <path d="M30 12C30 8.6863 32.6863 6 36 6H136C139.314 6 142 8.6863 142 12V96C142 99.3137 139.314 102 136 102H36C32.6863 102 30 99.3137 30 96V12Z" />
                     </mask>
                     <path
                         d="M36 102H136C139.314 102 142 99.3137 142 96V12C142 8.6863 139.314 6 136 6H36C32.6863 6 30 8.6863 30 12V96C30 99.3137 32.6863 102 36 102Z"
-                        mask="url(#calendar-mask-01-md)"
+                        mask={`url(#${id}-mask-01)`}
                         className="stroke-border-secondary"
                     />
                     <rect x="42" y="18" width="44" height="6" rx="3" className="fill-utility-neutral-300" />
@@ -205,50 +142,15 @@ export const md = ({
                 </g>
 
                 <defs>
-                    <filter id="calendar-shadow-01-md" x="9.5" y="5.5" width="153" height="137" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="1.5" operator="erode" in="SourceAlpha" result="effect1" />
-                        <feOffset dy="3" />
-                        <feGaussianBlur stdDeviation="1.5" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0" />
-                        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect2" />
-                        <feOffset dy="8" />
-                        <feGaussianBlur stdDeviation="4" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0" />
-                        <feBlend mode="normal" in2="effect1" result="effect2" />
-                        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                        <feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect3" />
-                        <feOffset dy="20" />
-                        <feGaussianBlur stdDeviation="12" />
-                        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0" />
-                        <feBlend mode="normal" in2="effect2" result="effect3" />
-                        <feBlend mode="normal" in="SourceGraphic" in2="effect3" result="shape" />
-                    </filter>
-                    <linearGradient id="calendar-gradient-01-md" x1="33.9004" y1="100.864" x2="30.0861" y2="13.078" gradientUnits="userSpaceOnUse">
+                    <IllustrationShadow id={`${id}-shadow-01`} x={9.5} y={5.5} width={153} height={137} layers={shadows.xl} />
+                    <linearGradient id={`${id}-gradient-01`} x1="33.9004" y1="100.864" x2="30.0861" y2="13.078" gradientUnits="userSpaceOnUse">
                         <stop stopColor="currentColor" className="text-utility-neutral-100" />
                         <stop offset="1" stopColor="currentColor" className="text-utility-neutral-50" />
                     </linearGradient>
                 </defs>
-            </svg>
-
-            {children && (
-                <span
-                    className={cx(
-                        "absolute bottom-1 left-1/2 z-10 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-alpha-black/20 text-fg-white backdrop-blur-xs",
-                        childrenClassName,
-                    )}
-                >
-                    {children}
-                </span>
-            )}
-        </div>
-    );
+            </>
+        ),
+    },
 };
 
-const sizes = {
-    sm,
-    md,
-};
+export const CalendarIllustration = (props: IllustrationProps) => <IllustrationFrame {...props} icon={Calendar} artwork={artwork} />;

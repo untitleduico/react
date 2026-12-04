@@ -34,10 +34,10 @@ const FeaturedIcon = ({ color = "gray", theme = "modern", icon = SearchLg, size 
     return <FeaturedIconbase {...props} {...{ color, theme, icon, size }} />;
 };
 
-const Illustration = ({ type = "cloud", color = "gray", size, ...props }: ComponentPropsWithRef<typeof Illustrations>) => {
+const Illustration = ({ type = "cloud", size, ...props }: ComponentPropsWithRef<typeof Illustrations>) => {
     const { size: rootSize } = useContext(RootContext);
 
-    return <Illustrations role="img" {...props} {...{ type, color }} size={size ?? rootSize} className={cx("z-10", props.className)} />;
+    return <Illustrations role="img" {...props} type={type} size={size ?? rootSize} className={cx("z-10", props.className)} />;
 };
 
 interface FileTypeIconProps extends ComponentPropsWithRef<"div"> {
