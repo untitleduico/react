@@ -231,7 +231,7 @@ const AvatarGrid = ({ avatars = [], ...props }: AvatarGridProps) => {
     const { size: rootSize } = useContext(RootContext);
     const sizeKey = rootSize || "md";
     const config = gridStyles[sizeKey];
-    const mid = Math.ceil(avatars.length / 2);
+    const mid = Math.floor(avatars.length / 2);
     const row1Base = avatars.slice(0, mid);
     const row2Base = avatars.slice(mid);
 
