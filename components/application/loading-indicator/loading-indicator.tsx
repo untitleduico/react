@@ -105,10 +105,7 @@ export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: L
             return (
                 // The SVG is larger than the layout box by `bleed` on each side, so the mask also covers the dots that overflow the box.
                 <svg
-                    className={cx(
-                        "shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,black,transparent_331.875deg)] [animation-direction:reverse]",
-                        dots,
-                    )}
+                    className={cx("shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,transparent_28.125deg,black)]", dots)}
                     viewBox={`${-bleed} ${-bleed} ${box + bleed * 2} ${box + bleed * 2}`}
                     fill="none"
                 >

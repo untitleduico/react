@@ -289,6 +289,10 @@ export const ChartPieGapSector = ({ gap = 4, cornerRadius = 2, ...props }: Chart
         return <Sector {...props} cornerRadius={0} />;
     }
 
+    // The whole slice, gap included, invisible: the pointer stays on a slice while it crosses a gap, so the tooltip moves
+    // to the next slice instead of closing and opening again.
+    const hitArea = <Sector {...props} className={undefined} fill="transparent" stroke="none" cornerRadius={0} />;
+
     const direction = endAngle > startAngle ? 1 : -1;
     const toDegrees = (radians: number) => (radians * 180) / Math.PI;
     const point = (angle: number, radius: number) => {
@@ -302,7 +306,7 @@ export const ChartPieGapSector = ({ gap = 4, cornerRadius = 2, ...props }: Chart
     const inner = innerRadius > 0 ? innerRadius + cornerRadius : 0;
 
     if (outer <= inset) {
-        return null;
+        return hitArea;
     }
 
     // The straight edges run parallel to the slice's sides, so they meet a circle a little further in than the slice's own angles.
@@ -313,7 +317,7 @@ export const ChartPieGapSector = ({ gap = 4, cornerRadius = 2, ...props }: Chart
 
     // The slice is too thin to leave anything between its two gaps.
     if (outerSpan <= 0) {
-        return null;
+        return hitArea;
     }
 
     const sweep = direction > 0 ? 0 : 1;
@@ -329,7 +333,12 @@ export const ChartPieGapSector = ({ gap = 4, cornerRadius = 2, ...props }: Chart
         path += ` L ${point((startAngle + endAngle) / 2, inset / Math.sin((span * Math.PI) / 360))} Z`;
     }
 
-    return <path d={path} fill="currentColor" stroke="currentColor" strokeWidth={cornerRadius * 2} strokeLinejoin="round" className={className} />;
+    return (
+        <g>
+            {hitArea}
+            <path d={path} fill="currentColor" stroke="currentColor" strokeWidth={cornerRadius * 2} strokeLinejoin="round" className={className} />
+        </g>
+    );
 };
 
 interface ChartPixelAreaProps<T> {
