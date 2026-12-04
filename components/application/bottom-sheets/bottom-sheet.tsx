@@ -1,29 +1,28 @@
 "use client";
 
 import type { ComponentPropsWithRef, FC, ReactNode } from "react";
-import { isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useControlledState } from "@react-stately/utils";
+import { isValidElement, useCallback } from "react";
 import { Check, ChevronRight } from "@untitledui/icons";
-import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
 import type {
     HeadingProps as AriaHeadingProps,
     MenuItemProps as AriaMenuItemProps,
     MenuItemRenderProps as AriaMenuItemRenderProps,
     MenuProps as AriaMenuProps,
-    ModalOverlayProps as AriaModalOverlayProps,
     SeparatorProps as AriaSeparatorProps,
+    SheetContentProps as AriaSheetContentProps,
+    SheetOverlayProps as AriaSheetOverlayProps,
 } from "react-aria-components";
 import {
-    Dialog as AriaDialog,
-    DialogTrigger as AriaDialogTrigger,
     Heading as AriaHeading,
     Menu as AriaMenu,
     MenuItem as AriaMenuItem,
     MenuSection as AriaMenuSection,
-    Modal as AriaModal,
-    ModalOverlay as AriaModalOverlay,
-    OverlayTriggerStateContext as AriaOverlayTriggerStateContext,
     Separator as AriaSeparator,
+    Sheet as AriaSheet,
+    SheetBackdrop as AriaSheetBackdrop,
+    SheetContent as AriaSheetContent,
+    SheetOverlay as AriaSheetOverlay,
+    SheetTrigger as AriaSheetTrigger,
 } from "react-aria-components";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { CloseButton } from "@/components/base/buttons/close-button";
@@ -33,45 +32,114 @@ import { ToggleBase } from "@/components/base/toggle/toggle";
 import { cx } from "@/utils/cx";
 import { IN_HOST_LAYER, useFocusedHostLayer, useForeignOverlaysOnTop, withHostLayerOffset } from "@/utils/overlay-host";
 
-// React Aria's modal wrapped so it takes Motion values, as in React Aria's "Gesture Driven Sheet" example.
-const MotionModal = motion.create(AriaModal);
+/**
+ * The fade of the backdrop. React Aria plays it in step with the sheet: while it slides in and out, and while it is swiped.
+ * React hoists the style into the head of the document once, however many sheets use it.
+ */
+const BACKDROP_ANIMATION = "bottom-sheet-backdrop";
+const backdropKeyframes = (
+    <style href={BACKDROP_ANIMATION} precedence="default">{`@keyframes ${BACKDROP_ANIMATION} { from { opacity: 0; } to { opacity: 1; } }`}</style>
+);
 
-/** The slide in and out. */
-const slideTransition = { duration: 0.5, ease: [0.32, 0.72, 0, 1] } as const;
+const INTERACTIVE =
+    "a, button, input, select, textarea, label, [contenteditable], [role=button], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=slider], [role=switch], [role=tab]";
 
-/** The spring back to the open position after a drag that doesn't dismiss the sheet. */
-const springBackTransition = { type: "inertia", bounceStiffness: 300, bounceDamping: 40, timeConstant: 300, min: 0, max: 0 } as const;
+/** Where the scroller rests at each of its snap points: closed, open, and the snap points of the sheet. */
+const getSnapPositions = (scroller: HTMLElement) => {
+    const contentTop = scroller.getBoundingClientRect().top - scroller.scrollTop;
+    const max = scroller.scrollHeight - scroller.clientHeight;
 
-/** A sheet released below this share of its own height is dismissed. */
-const DISMISS_DISTANCE = 0.5;
-
-/** A sheet released while moving down faster than this (px per second) is dismissed. */
-const DISMISS_VELOCITY = 500;
-
-/** How far the pointer moves (px) before a press counts as a drag. */
-const DRAG_SLOP = 4;
-
-/** The release speed is measured over the last moments (ms) before the pointer lifts. */
-const VELOCITY_WINDOW = 100;
-
-/** Presses on these keep their own behaviour and never start a drag. */
-const NO_DRAG_SELECTOR =
-    'button, a[href], input, textarea, select, label, [contenteditable="true"], [role="button"], [role="slider"], [role="switch"], [role="checkbox"], [role="radio"], [data-bottom-sheet-no-drag]';
-
-/** Whether `target` sits inside content that is scrolled down, in which case a pull scrolls that content back instead of moving the sheet. */
-const isInsideScrolledContent = (target: Element, sheet: Element) => {
-    for (let element: Element | null = target; element && element !== sheet; element = element.parentElement) {
-        if (element.scrollTop > 0) return true;
-    }
-    return false;
+    return [...scroller.children, ...scroller.querySelectorAll("[data-sheet-detent]")].flatMap((element) => {
+        const style = getComputedStyle(element);
+        const align = style.scrollSnapAlign.split(" ")[0];
+        if (align === "none") return [];
+        const rect = element.getBoundingClientRect();
+        const position =
+            align === "end"
+                ? rect.bottom + parseFloat(style.scrollMarginBottom) - contentTop - scroller.clientHeight
+                : rect.top - parseFloat(style.scrollMarginTop) - contentTop;
+        return [Math.min(max, Math.max(0, position))];
+    });
 };
 
-interface BottomSheetProps extends Omit<AriaModalOverlayProps, "children" | "className" | "style" | "isEntering" | "isExiting"> {
+/**
+ * React Aria moves the sheet by scrolling, which a mouse can only do with the wheel. This lets a mouse drag the sheet too:
+ * it scrolls the sheet's scroll container with snapping paused, then glides to the nearest snap point, or to the next one
+ * in the direction of a flick. Gliding to the closed position closes the sheet, as a swipe does.
+ */
+const useMouseDrag = () =>
+    useCallback((sheet: HTMLElement | null) => {
+        const scroller = sheet?.closest<HTMLElement>("[data-sheet-scroll]");
+        if (!sheet || !scroller) return;
+
+        const onPointerDown = (event: PointerEvent) => {
+            const target = event.target as Element;
+            if (event.pointerType !== "mouse" || event.button !== 0 || target.closest(INTERACTIVE)) return;
+            // Content that is scrolled down scrolls back up first, as it does with touch.
+            for (let el: Element | null = target; el && el !== sheet; el = el.parentElement) if (el.scrollTop > 0) return;
+
+            const startY = event.clientY;
+            const startScroll = scroller.scrollTop;
+            const snapType = scroller.style.scrollSnapType;
+            let isDragging = false;
+            let last = { y: startY, time: event.timeStamp, velocity: 0 };
+
+            const onPointerMove = (move: PointerEvent) => {
+                if (!isDragging) {
+                    if (Math.abs(move.clientY - startY) < 4) return;
+                    isDragging = true;
+                    scroller.style.scrollSnapType = "none";
+                    document.documentElement.style.userSelect = "none";
+                    document.getSelection()?.removeAllRanges();
+                }
+                const elapsed = move.timeStamp - last.time;
+                if (elapsed > 0) last = { y: move.clientY, time: move.timeStamp, velocity: (move.clientY - last.y) / elapsed };
+                scroller.scrollTop = startScroll - (move.clientY - startY);
+            };
+
+            const onPointerUp = (up: PointerEvent) => {
+                window.removeEventListener("pointermove", onPointerMove);
+                window.removeEventListener("pointerup", onPointerUp);
+                window.removeEventListener("pointercancel", onPointerUp);
+                if (!isDragging) return;
+                document.documentElement.style.userSelect = "";
+                // A drag ends with a click on the element under the pointer, which shouldn't count as a press.
+                const stopClick = (click: MouseEvent) => click.stopPropagation();
+                window.addEventListener("click", stopClick, { capture: true, once: true });
+                setTimeout(() => window.removeEventListener("click", stopClick, { capture: true }));
+
+                const current = scroller.scrollTop;
+                const positions = getSnapPositions(scroller);
+                const velocity = up.timeStamp - last.time < 100 ? last.velocity : 0;
+                // Moving down means scrolling back, towards the closed position at 0.
+                const ahead = Math.abs(velocity) > 0.3 ? positions.filter((position) => (velocity > 0 ? position < current : position > current)) : [];
+                const [target = current] = (ahead.length ? ahead : positions).sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
+
+                const restoreSnapping = () => {
+                    scroller.style.scrollSnapType = snapType;
+                };
+                if (Math.abs(target - current) < 1) return restoreSnapping();
+                scroller.addEventListener("scrollend", restoreSnapping, { once: true });
+                scroller.scrollTo({ top: target, behavior: "smooth" });
+            };
+
+            window.addEventListener("pointermove", onPointerMove);
+            window.addEventListener("pointerup", onPointerUp);
+            window.addEventListener("pointercancel", onPointerUp);
+        };
+
+        sheet.addEventListener("pointerdown", onPointerDown);
+        return () => sheet.removeEventListener("pointerdown", onPointerDown);
+    }, []);
+
+interface BottomSheetProps
+    extends
+        Omit<AriaSheetOverlayProps, "children" | "className" | "style" | "position" | "swipeDirection" | "preventDismissal">,
+        Pick<AriaSheetContentProps, "aria-label" | "aria-labelledby"> {
     /** The content of the sheet. Can be a render prop that receives a `close` function. */
-    children: ReactNode | ((renderProps: { close: () => void }) => ReactNode);
+    children: AriaSheetContentProps["children"];
     /**
-     * Whether the sheet closes when the user drags it down or presses outside of it.
-     * Escape closes the sheet either way, unless `isKeyboardDismissDisabled` is set.
+     * Whether the sheet closes when the user swipes it down, presses outside of it or presses Escape.
      * @default true
      */
     isDismissable?: boolean;
@@ -79,233 +147,76 @@ interface BottomSheetProps extends Omit<AriaModalOverlayProps, "children" | "cla
     className?: string;
     /** The class name applied to the full-screen overlay that holds the backdrop and the sheet. */
     overlayClassName?: string;
-    /** The class name applied to the inner dialog. */
+    /** The class name applied to the inner dialog, which holds the parts of the sheet. */
     dialogClassName?: string;
-    /** The accessible name of the dialog. Not needed when the sheet has a `BottomSheet.Title`. */
-    "aria-label"?: string;
-    /** The id of the element that labels the dialog. Not needed when the sheet has a `BottomSheet.Title`. */
-    "aria-labelledby"?: string;
 }
 
-interface SheetProps extends Omit<BottomSheetProps, "isOpen" | "defaultOpen" | "onOpenChange"> {
-    onOpenChange: (isOpen: boolean) => void;
-}
-
-const Sheet = ({
+/**
+ * A sheet that slides up from the bottom of the screen, built on React Aria's `Sheet`. It is swiped down to close with the
+ * browser's own scrolling, so it follows the finger and keeps its momentum. `snapPoints` makes it stop partly open.
+ */
+const Root = ({
     children,
     className,
     overlayClassName,
     dialogClassName,
     isDismissable = true,
-    onOpenChange,
+    snapPoints,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     ...props
-}: SheetProps) => {
+}: BottomSheetProps) => {
     // Inside another library's modal layer (e.g. a shadcn/ui Dialog), render into it.
     const host = useFocusedHostLayer();
     // Keeps menus and popovers of other libraries opened from inside the sheet usable.
     useForeignOverlaysOnTop();
-
-    // With reduced motion the sheet shows and hides without a slide or a spring.
-    const shouldReduceMotion = useReducedMotion();
-    const dragControls = useDragControls();
-
-    const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
-    // Until the sheet has been measured it sits one viewport down, off screen.
-    const offscreen = typeof window === "undefined" ? 0 : window.innerHeight;
-    const [height, setHeight] = useState<number | null>(null);
-    const heightRef = useRef(offscreen);
-
-    const y = useMotionValue(offscreen);
-    // The backdrop follows the sheet: fully visible when the sheet is open, gone when it is one sheet height down.
-    const backdropOpacity = useTransform(y, (latest) => (heightRef.current > 0 ? Math.min(Math.max(1 - latest / heightRef.current, 0), 1) : 1));
-    // The backdrop is the overlay's own background, so the resting sheet is painted into the same layer as the overlay.
-    const overlayRef = useRef<HTMLDivElement>(null);
-    const setBackdrop = (opacity: number) => overlayRef.current?.style.setProperty("--bottom-sheet-backdrop", String(opacity));
-    useMotionValueEvent(backdropOpacity, "change", setBackdrop);
-
-    // The sheet gets its own compositing layer only while it is away from its open position. A layer that stays
-    // after the slide in keeps the pixels it was drawn with mid-slide, which leaves the open sheet blurred.
-    const willChange = useTransform(y, (latest) => (latest === 0 ? "auto" : "transform"));
-
-    // Downward speed of the pointer (px per second) at the moment it let go of the sheet.
-    const releaseVelocityRef = useRef(0);
-
-    useLayoutEffect(() => {
-        if (!sheet) return;
-
-        const measure = () => {
-            heightRef.current = sheet.offsetHeight;
-            setHeight(sheet.offsetHeight);
-        };
-
-        // Puts the sheet just below the screen. Once the height is known, `animate` below slides it in from there.
-        heightRef.current = sheet.offsetHeight;
-        y.jump(heightRef.current);
-        setHeight(heightRef.current);
-
-        const observer = new ResizeObserver(measure);
-        observer.observe(sheet);
-
-        return () => observer.disconnect();
-    }, [sheet, y]);
-
-    useEffect(() => {
-        if (!sheet || !isDismissable) return;
-
-        let origin: { x: number; y: number; target: Element } | null = null;
-        let isDragging = false;
-        let moves: Array<{ time: number; y: number }> = [];
-
-        const onPointerDown = (event: PointerEvent) => {
-            if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element) || event.target.closest(NO_DRAG_SELECTOR)) return;
-            origin = { x: event.clientX, y: event.clientY, target: event.target };
-        };
-
-        const onPointerMove = (event: PointerEvent) => {
-            if (isDragging) moves = [...moves.slice(-9), { time: event.timeStamp, y: event.clientY }];
-            if (!origin) return;
-
-            const deltaX = event.clientX - origin.x;
-            const deltaY = event.clientY - origin.y;
-            if (Math.abs(deltaX) < DRAG_SLOP && Math.abs(deltaY) < DRAG_SLOP) return;
-
-            const { target } = origin;
-            origin = null;
-
-            // Only a pull down moves the sheet, and only when the content under the pointer is scrolled to the top.
-            if (deltaY <= Math.abs(deltaX) || isInsideScrolledContent(target, sheet)) return;
-
-            isDragging = true;
-            moves = [{ time: event.timeStamp, y: event.clientY }];
-            sheet.style.userSelect = "none";
-            window.getSelection()?.removeAllRanges();
-            dragControls.start(event);
-        };
-
-        const onPointerEnd = (event: PointerEvent) => {
-            // A pointer that rested before lifting has no moves left in the window, so its speed is zero.
-            const recent = moves.filter((move) => event.timeStamp - move.time <= VELOCITY_WINDOW);
-            const first = recent[0];
-            const last = recent[recent.length - 1];
-            const elapsed = first ? event.timeStamp - first.time : 0;
-            releaseVelocityRef.current = first && last && elapsed > 0 ? ((last.y - first.y) / elapsed) * 1000 : 0;
-
-            origin = null;
-            isDragging = false;
-            moves = [];
-            sheet.style.userSelect = "";
-        };
-
-        // Keeps the browser from scrolling (or pulling to refresh) while the sheet is being dragged.
-        const onTouchMove = (event: TouchEvent) => {
-            if (isDragging && event.cancelable) event.preventDefault();
-        };
-
-        sheet.addEventListener("pointerdown", onPointerDown);
-        sheet.addEventListener("touchmove", onTouchMove, { passive: false });
-        window.addEventListener("pointermove", onPointerMove);
-        window.addEventListener("pointerup", onPointerEnd);
-        window.addEventListener("pointercancel", onPointerEnd);
-
-        return () => {
-            sheet.removeEventListener("pointerdown", onPointerDown);
-            sheet.removeEventListener("touchmove", onTouchMove);
-            window.removeEventListener("pointermove", onPointerMove);
-            window.removeEventListener("pointerup", onPointerEnd);
-            window.removeEventListener("pointercancel", onPointerEnd);
-        };
-    }, [sheet, isDismissable, dragControls]);
-
-    const onDragEnd = () => {
-        if (y.get() > heightRef.current * DISMISS_DISTANCE || releaseVelocityRef.current > DISMISS_VELOCITY) {
-            onOpenChange(false);
-        } else if (shouldReduceMotion) {
-            y.jump(0);
-        } else {
-            animate(y, 0, springBackTransition);
-        }
-    };
+    const mouseDragRef = useMouseDrag();
 
     return (
-        <AriaModalOverlay
+        <AriaSheetOverlay
             {...props}
-            // AnimatePresence mounts and unmounts the overlay, so while it is rendered it is open.
-            isOpen
-            isDismissable={isDismissable}
-            onOpenChange={onOpenChange}
+            position="bottom"
+            snapPoints={snapPoints}
+            preventDismissal={!isDismissable}
             {...(host && !props.UNSTABLE_portalContainer
                 ? { UNSTABLE_portalContainer: host, style: withHostLayerOffset(host, undefined), [IN_HOST_LAYER]: "" }
                 : {})}
-            ref={overlayRef}
-            className={cx(
-                "fixed inset-x-0 top-0 z-50 flex h-(--visual-viewport-height) items-end outline-hidden [--bottom-sheet-backdrop:0]",
-                // bg-primary-solid at 70% and a background blur of 16 in Figma (blur(8px) in CSS), both scaled by how far the sheet is open.
-                "bg-[color-mix(in_oklab,var(--color-bg-primary-solid)_calc(var(--bottom-sheet-backdrop)*70%),transparent)] backdrop-blur-[calc(var(--bottom-sheet-backdrop)*8px)]",
-                overlayClassName,
-            )}
+            className={cx("group/bottom-sheet z-50 outline-hidden", overlayClassName)}
         >
-            <MotionModal
-                ref={setSheet}
-                className={cx(
-                    "relative flex max-h-[calc(var(--visual-viewport-height)-64px)] w-full flex-col overflow-hidden rounded-t-3xl bg-primary shadow-xl ring-1 ring-secondary outline-hidden",
-                    className,
-                )}
-                style={{ y, willChange }}
-                // The slide in starts once the height is known, from the position set above. The same target
-                // brings back a sheet that is opened again while it slides out.
-                initial={false}
-                animate={height === null ? undefined : { y: 0 }}
-                exit={{ y: height ?? offscreen }}
-                transition={shouldReduceMotion ? { duration: 0 } : slideTransition}
-                drag={isDismissable ? "y" : false}
-                dragControls={dragControls}
-                // Drags start from the pointer handlers above, which leave scrolled content and controls alone.
-                dragListener={false}
-                dragConstraints={{ top: 0 }}
-                dragElastic={0}
-                dragMomentum={false}
-                onDragEnd={onDragEnd}
+            {backdropKeyframes}
+            {/* With snap points the backdrop stays clear until the sheet is opened all the way. A sheet opened from another sheet doesn't dim the page twice. */}
+            <AriaSheetBackdrop
+                swipeAnimation={BACKDROP_ANIMATION}
+                swipeAnimationRange={snapPoints ? { start: snapPoints.length - 1 } : undefined}
+                className="bg-primary-solid/70 backdrop-blur-sm group-not-data-[stack-index=0]/bottom-sheet:bg-transparent group-not-data-[stack-index=0]/bottom-sheet:backdrop-blur-none"
+            />
+            {/* `overscrollPadding` continues the sheet below the screen, so it doesn't lift off the bottom edge when it is pulled up. */}
+            <AriaSheet
+                ref={mouseDragRef}
+                overscrollPadding
+                className={cx("w-full max-w-full overflow-clip rounded-t-3xl bg-primary shadow-xl ring-1 ring-secondary outline-hidden", className)}
             >
-                <AriaDialog
+                <AriaSheetContent
                     aria-label={ariaLabel}
                     aria-labelledby={ariaLabelledBy}
-                    className={cx("flex min-h-0 w-full flex-col outline-hidden", dialogClassName)}
+                    className={cx(
+                        // The sheet takes the height of its content, up to the screen less 64px. The bottom padding lifts the
+                        // footer above the on-screen keyboard while it is open.
+                        "flex max-h-[calc(var(--visual-viewport-height)-64px)] w-full flex-col pb-(--sheet-scroll-padding-y) outline-hidden",
+                        dialogClassName,
+                    )}
                 >
-                    {({ close }) => (typeof children === "function" ? children({ close }) : children)}
-                </AriaDialog>
-            </MotionModal>
-        </AriaModalOverlay>
+                    {children}
+                </AriaSheetContent>
+            </AriaSheet>
+        </AriaSheetOverlay>
     );
-};
-Sheet.displayName = "BottomSheetOverlay";
-
-const Root = ({ isOpen: isOpenProp, defaultOpen, onOpenChange, ...props }: BottomSheetProps) => {
-    // Inside a `BottomSheet.Trigger` the trigger owns the open state, unless the sheet is given its own.
-    const triggerState = useContext(AriaOverlayTriggerStateContext);
-    const usesTrigger = isOpenProp === undefined && defaultOpen === undefined && triggerState != null;
-
-    const [ownIsOpen, setOwnIsOpen] = useControlledState(isOpenProp, defaultOpen ?? false, usesTrigger ? undefined : onOpenChange);
-    const isOpen = usesTrigger ? triggerState.isOpen : ownIsOpen;
-
-    const setIsOpen = (nextIsOpen: boolean) => {
-        if (usesTrigger) {
-            triggerState.setOpen(nextIsOpen);
-            onOpenChange?.(nextIsOpen);
-        } else {
-            setOwnIsOpen(nextIsOpen);
-        }
-    };
-
-    // Keeps the sheet mounted until it has slid out.
-    return <AnimatePresence>{isOpen && <Sheet {...props} onOpenChange={setIsOpen} />}</AnimatePresence>;
 };
 Root.displayName = "BottomSheet";
 
 const Handle = ({ className, ...props }: ComponentPropsWithRef<"div">) => {
     return (
-        <div aria-hidden="true" {...props} className={cx("flex h-3 w-full shrink-0 touch-none justify-center pt-2", className)}>
+        <div aria-hidden="true" {...props} className={cx("flex h-3 w-full shrink-0 justify-center pt-2", className)}>
             <span className="h-1 w-12 rounded-full bg-alpha-black/20" />
         </div>
     );
@@ -330,7 +241,7 @@ const Header = ({ className, children, align = "left", showDivider, hideCloseBut
             {...props}
             className={cx(
                 // The bottom padding is a variable, so a `pb-*` class passed in still overrides it.
-                "relative z-1 flex w-full shrink-0 touch-none flex-col gap-3 bg-primary px-4 pt-5 pb-(--bottom-sheet-header-pb) [--bottom-sheet-header-pb:--spacing(5)]",
+                "relative z-1 flex w-full shrink-0 flex-col gap-3 bg-primary px-4 pt-5 pb-(--bottom-sheet-header-pb) [--bottom-sheet-header-pb:--spacing(5)]",
                 align === "center" && "items-center text-center",
                 // 24px below a header with a description, 20px below a title on its own or above a divider.
                 !showDivider && "has-[[data-bottom-sheet-description]]:[--bottom-sheet-header-pb:--spacing(6)]",
@@ -362,7 +273,9 @@ const Content = (props: ComponentPropsWithRef<"div">) => {
         <div
             {...props}
             className={cx(
-                "flex min-h-0 w-full flex-col gap-6 overflow-y-auto overscroll-contain px-4 last:pb-[max(--spacing(6),env(safe-area-inset-bottom))]",
+                // The content scrolls once the sheet is open all the way. Before that, and when it is scrolled to the top,
+                // a swipe moves the sheet itself.
+                "flex min-h-0 w-full flex-col gap-6 overflow-y-hidden px-4 group-data-expanded/bottom-sheet:overflow-y-auto last:pb-[max(--spacing(6),env(safe-area-inset-bottom))]",
                 props.className,
             )}
         />
@@ -516,7 +429,7 @@ const MenuSeparator = (props: AriaSeparatorProps) => {
 MenuSeparator.displayName = "BottomSheetMenuSeparator";
 
 const BottomSheet = Root as typeof Root & {
-    Trigger: typeof AriaDialogTrigger;
+    Trigger: typeof AriaSheetTrigger;
     Handle: typeof Handle;
     Header: typeof Header;
     Title: typeof Title;
@@ -529,7 +442,7 @@ const BottomSheet = Root as typeof Root & {
     MenuSeparator: typeof MenuSeparator;
 };
 
-BottomSheet.Trigger = AriaDialogTrigger;
+BottomSheet.Trigger = AriaSheetTrigger;
 BottomSheet.Handle = Handle;
 BottomSheet.Header = Header;
 BottomSheet.Title = Title;

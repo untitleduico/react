@@ -96,3 +96,56 @@ export const BottomSheetMenu = () => {
         </>
     );
 };
+
+const teamMembers = [
+    { id: "olivia-rhye", name: "Olivia Rhye" },
+    { id: "phoenix-baker", name: "Phoenix Baker" },
+    { id: "lana-steiner", name: "Lana Steiner" },
+    { id: "demi-wilkinson", name: "Demi Wilkinson" },
+    { id: "candice-wu", name: "Candice Wu" },
+    { id: "natali-craig", name: "Natali Craig" },
+    { id: "drew-cano", name: "Drew Cano" },
+    { id: "orlando-diggs", name: "Orlando Diggs" },
+    { id: "andi-lane", name: "Andi Lane" },
+    { id: "kate-morrison", name: "Kate Morrison" },
+    { id: "koray-okumus", name: "Koray Okumus" },
+    { id: "ava-wright", name: "Ava Wright" },
+];
+
+export const BottomSheetSnapPoints = () => {
+    const [isOpen, setIsOpen] = useState(false);
+    const [assignee, setAssignee] = useState<Selection>(new Set(["olivia-rhye"]));
+
+    return (
+        <>
+            <button type="button" className="text-sm font-semibold text-brand-secondary" onClick={() => setIsOpen(true)}>
+                Assign task
+            </button>
+            <BottomSheet isOpen={isOpen} onOpenChange={setIsOpen} snapPoints={[320]}>
+                <BottomSheet.Handle />
+                <BottomSheet.Header hideCloseButton showDivider>
+                    <BottomSheet.Title>Assign to</BottomSheet.Title>
+                </BottomSheet.Header>
+                <BottomSheet.Content className="px-0">
+                    <BottomSheet.Menu
+                        aria-label="Team members"
+                        selectionMode="single"
+                        selectedKeys={assignee}
+                        onSelectionChange={setAssignee}
+                        onAction={() => setIsOpen(false)}
+                    >
+                        {teamMembers.map((member) => (
+                            <BottomSheet.MenuItem
+                                key={member.id}
+                                id={member.id}
+                                avatarUrl={`https://www.untitledui.com/images/avatars/${member.id}?fm=webp&q=80`}
+                            >
+                                {member.name}
+                            </BottomSheet.MenuItem>
+                        ))}
+                    </BottomSheet.Menu>
+                </BottomSheet.Content>
+            </BottomSheet>
+        </>
+    );
+};

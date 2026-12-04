@@ -20,3 +20,6 @@ BottomSheetMenuItemIcons.storyName = "Bottom sheet menu item icons";
 
 export const BottomSheetMenu = () => <BottomSheetComponents.BottomSheetMenu />;
 BottomSheetMenu.storyName = "Bottom sheet menu";
+
+export const BottomSheetSnapPoints = () => <BottomSheetComponents.BottomSheetSnapPoints />;
+BottomSheetSnapPoints.storyName = "Bottom sheet snap points";
