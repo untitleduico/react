@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, useId } from "react";
 import { Minus, Plus } from "@untitledui/icons";
 import type { SliderProps as AriaSliderProps } from "react-aria-components";
 import { Label as AriaLabel, NumberField as AriaNumberField, Slider as AriaSlider, SliderStateContext as AriaSliderStateContext } from "react-aria-components";
@@ -18,29 +18,25 @@ interface SliderInputProps {
 }
 
 /**
- * A number field bound to one thumb of the slider. A typed value is applied on blur or Enter,
- * and the Up and Down arrow keys change the value by one step.
+ * A number field bound to one thumb of the slider through React Aria's thumb slots (`slot="0"`, `slot="1"`). The slider gives it
+ * the thumb's value, limits and step. A typed value is applied on blur or Enter, the Up and Down arrow keys change it by one step,
+ * and in a range the Left and Right arrow keys move from one field to the other at the edge of the text.
  */
 const SliderInput = ({ index, label }: SliderInputProps) => {
-    const state = useContext(AriaSliderStateContext)!;
+    const id = useId();
 
     return (
         <AriaNumberField
+            slot={String(index)}
+            // The slider labels its fields with its own label. These are named after their thumb instead.
+            id={id}
             aria-label={label}
-            value={state.values[index]}
-            // The limits of this thumb. In a range, that keeps a thumb from passing the other one.
-            minValue={state.getThumbMinValue(index)}
-            maxValue={state.getThumbMaxValue(index)}
-            step={state.step}
-            isDisabled={state.isDisabled}
+            aria-labelledby={id}
+            // The field shows the plain number, not the slider's format (a percentage by default).
             formatOptions={{ useGrouping: false }}
-            onChange={(value) => {
-                // An emptied field reports NaN and goes back to the thumb's value
-                if (!Number.isNaN(value)) state.setThumbValue(index, value);
-            }}
             className="w-11.5"
         >
-            <InputBase size="sm" isDisabled={state.isDisabled} inputClassName="px-2 text-center" />
+            <InputBase size="sm" inputClassName="px-2 text-center" />
         </AriaNumberField>
     );
 };
