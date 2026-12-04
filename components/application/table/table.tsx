@@ -247,7 +247,8 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
 TableHead.displayName = "TableHead";
 
 interface TableRowProps<T extends object>
-    extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, "children" | "className" | "onClick" | "slot" | "style" | "id"> {
+    // React Aria's own `onFocus` and `onBlur` on a row (since 1.23) replace the element's.
+    extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, "children" | "className" | "onClick" | "slot" | "style" | "id" | "onFocus" | "onBlur"> {
     /** Whether the row keeps a secondary background while it is selected. */
     highlightSelectedRow?: boolean;
     /** Controls the height of the row. Falls back to the size inherited from the table. */
