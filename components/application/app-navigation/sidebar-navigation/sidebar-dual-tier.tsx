@@ -57,7 +57,6 @@ export const SidebarNavigationDualTier = ({
                     } as React.CSSProperties
                 }
                 className={cx(
-                    // An inset shadow instead of a border, so the line does not take 1px from the content width.
                     "relative flex w-full flex-col pt-4 transition duration-300 lg:w-(--width) lg:pt-5 lg:shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                     hideBorder && !isSecondarySidebarVisible && "lg:shadow-none",
                 )}
@@ -90,7 +89,7 @@ export const SidebarNavigationDualTier = ({
                         </li>
                     ))}
                 </ul>
-                <div className="mt-auto flex flex-col gap-3 px-4 pt-4 pb-4 lg:pb-5">
+                <div className="mt-auto flex flex-col gap-3 p-4 lg:pb-5">
                     {footerItems.length > 0 && (
                         <ul className="flex flex-col">
                             {footerItems.map((item) => (
@@ -128,7 +127,6 @@ export const SidebarNavigationDualTier = ({
                     transition={{ type: "spring", damping: 26, stiffness: 220, bounce: 0 }}
                     className={cx(
                         "relative h-full overflow-x-hidden overflow-y-auto bg-primary",
-                        // An inset shadow instead of a border, so the line is part of the panel's width.
                         !hideBorder && "shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                     )}
                 >

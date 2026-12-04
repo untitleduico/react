@@ -84,7 +84,6 @@ const TableCardHeader = ({ title, badge, description, contentTrailing, className
     return (
         <div
             className={cx(
-                // The bottom border takes 1px out of the 16px bottom padding.
                 "relative flex flex-col items-start gap-4 border-b border-secondary bg-primary px-4 pt-4 pb-3.75 md:flex-row md:gap-3 md:px-5",
                 className,
             )}
@@ -191,7 +190,6 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
                 cx(
                     "relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-bg-primary focus-visible:ring-inset",
                     size === "sm" ? "px-5" : "px-6",
-                    // The first column lines up with the 16px card padding on mobile.
                     "max-md:first:pl-4",
                     selectionBehavior === "toggle" && "nth-2:pl-3",
                     state.allowsSorting && "cursor-pointer",

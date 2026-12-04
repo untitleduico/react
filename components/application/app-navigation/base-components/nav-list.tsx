@@ -34,7 +34,6 @@ export const NavList = ({ activeUrl, items, className }: NavListProps) => {
                                 {item.label}
                             </NavItemBase>
 
-                            {/* 1px below the parent item, and 3px (4px with the wrapper's own pixel) below the last child. */}
                             <dd className="pt-px">
                                 <ul className="pb-0.75">
                                     {item.items.map((childItem) => (

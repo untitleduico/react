@@ -149,7 +149,7 @@ export const DateTimePickerDemo = () => {
                                     </Calendar>
                                 </div>
                                 <div className="relative hidden min-h-0 w-44 flex-col gap-4 border-l border-secondary md:flex">
-                                    <div className="pt-5.5 pr-4 pl-3.75 text-center text-sm font-semibold text-fg-secondary">Available times</div>
+                                    <div className="pt-5.5 pr-4 pl-3.75 text-center text-sm font-semibold text-secondary">Available times</div>
                                     <div className="relative h-full w-full">
                                         <ul className="absolute inset-0 flex min-h-0 flex-col gap-1.5 overflow-y-auto mask-b-from-80% mask-b-to-98% pr-4 pb-5 pl-3.75">
                                             {TIME_SLOTS.map((slot) => {

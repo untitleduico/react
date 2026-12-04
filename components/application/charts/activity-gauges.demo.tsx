@@ -97,7 +97,6 @@ interface ActivityGaugeProps {
 
 export const ActivityGaugeXs = ({ title = "1,000", subtitle = "Active users", data = radialData }: ActivityGaugeProps) => {
     return (
-        // The gauge is 160px, followed by a 16px gap and the 20px legend.
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={196}>
             <RadialBarChart
                 data={data}
@@ -133,7 +132,6 @@ export const ActivityGaugeXs = ({ title = "1,000", subtitle = "Active users", da
                     }}
                 />
 
-                {/* Each line of text is centered on its `y`: 0.364em is the distance from the middle of a line to its baseline. */}
                 {(title || subtitle) && (
                     <text x="50%" textAnchor="middle">
                         {subtitle && (
@@ -155,7 +153,6 @@ export const ActivityGaugeXs = ({ title = "1,000", subtitle = "Active users", da
 
 export const ActivityGaugeSm = ({ title = "1,000", subtitle = "Active users", data = radialData }: ActivityGaugeProps) => {
     return (
-        // The gauge is 200px, followed by a 16px gap and the 20px legend.
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={236}>
             <RadialBarChart
                 data={data}
@@ -191,7 +188,6 @@ export const ActivityGaugeSm = ({ title = "1,000", subtitle = "Active users", da
                     background={<ActivityGaugeBar radii={[61, 77, 94]} barSize={12} isTrack />}
                 />
 
-                {/* Each line of text is centered on its `y`: 0.364em is the distance from the middle of a line to its baseline. */}
                 {(title || subtitle) && (
                     <text x="50%" textAnchor="middle">
                         {subtitle && (
@@ -213,7 +209,6 @@ export const ActivityGaugeSm = ({ title = "1,000", subtitle = "Active users", da
 
 export const ActivityGaugeMd = ({ title = "1,000", subtitle = "Active users", data = radialData }: ActivityGaugeProps) => {
     return (
-        // The gauge is 240px, followed by a 16px gap and the 20px legend.
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={276}>
             <RadialBarChart
                 data={data}
@@ -249,7 +244,6 @@ export const ActivityGaugeMd = ({ title = "1,000", subtitle = "Active users", da
                     }}
                 />
 
-                {/* Each line of text is centered on its `y`: 0.364em is the distance from the middle of a line to its baseline. */}
                 {(title || subtitle) && (
                     <text x="50%" textAnchor="middle">
                         {subtitle && (
@@ -271,7 +265,6 @@ export const ActivityGaugeMd = ({ title = "1,000", subtitle = "Active users", da
 
 export const ActivityGaugeLg = ({ title = "1,000", subtitle = "Active users", data = radialData }: ActivityGaugeProps) => {
     return (
-        // The gauge is 280px, followed by a 16px gap and the 20px legend.
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={316}>
             <RadialBarChart
                 data={data}
@@ -307,7 +300,6 @@ export const ActivityGaugeLg = ({ title = "1,000", subtitle = "Active users", da
                     }}
                 />
 
-                {/* Each line of text is centered on its `y`: 0.364em is the distance from the middle of a line to its baseline. */}
                 {(title || subtitle) && (
                     <text x="50%" textAnchor="middle">
                         {subtitle && (
@@ -329,7 +321,6 @@ export const ActivityGaugeLg = ({ title = "1,000", subtitle = "Active users", da
 
 export const ActivityGaugeLegendRight = ({ title = "1,000", subtitle = "Active users", data = radialData }: ActivityGaugeProps) => {
     return (
-        // The gauge is 240px. The legend starts where it ends: the 16px gap between them is the legend's own padding.
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} height={240} className="max-w-96">
             <RadialBarChart
                 data={data}
@@ -366,7 +357,6 @@ export const ActivityGaugeLegendRight = ({ title = "1,000", subtitle = "Active u
                     }}
                 />
 
-                {/* Each line of text is centered on its `y`: 0.364em is the distance from the middle of a line to its baseline. */}
                 {(title || subtitle) && (
                     <text x={120} textAnchor="middle">
                         {subtitle && (

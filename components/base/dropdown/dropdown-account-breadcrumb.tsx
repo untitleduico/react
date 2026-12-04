@@ -70,7 +70,6 @@ export const DropdownAccountBreadcrumb = () => {
                         >
                             {({ isSelected }) => (
                                 <>
-                                    {/* The right padding keeps the text clear of the radio button: its 16px plus the 6px gap. */}
                                     <figure className="group flex min-w-0 flex-1 items-start gap-1.5 pr-5.5">
                                         <div className="flex rounded-[10px] bg-primary p-0.5 ring-[0.5px] ring-secondary ring-inset">
                                             <Avatar size="sm" src={account.avatar} className="shadow-md" contentClassName="rounded-lg before:hidden" />

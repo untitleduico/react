@@ -128,9 +128,7 @@ export const HeaderNavigationBase = ({
 
     const activeTabKey = activeSubNavItems?.find((item) => isActive(item))?.label;
 
-    // The bottom lines are inset shadows instead of borders, so they do not take 1px from the row height.
     const borderStyle = "shadow-[inset_0_-1px_0_0_var(--color-border-secondary)]";
-    // A row of buttons below is always separated by a line, while tabs sit directly under the first row.
     const showPrimaryBorder = showSecondaryNav ? secondaryType !== "tabs" : !hideBorder;
 
     return (

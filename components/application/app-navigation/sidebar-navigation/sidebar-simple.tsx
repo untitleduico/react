@@ -50,7 +50,6 @@ export const SidebarNavigationSimple = ({
             }
             className={cx(
                 "flex h-full w-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4 lg:w-(--width) lg:pt-5",
-                // An inset shadow instead of a border, so the line does not take 1px from the content width.
                 !hideBorder && "lg:shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                 className,
             )}

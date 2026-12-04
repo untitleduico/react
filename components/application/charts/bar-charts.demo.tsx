@@ -290,7 +290,6 @@ export const BarChart = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -312,7 +311,6 @@ export const BarChart = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -390,7 +388,6 @@ export const BarChart02 = () => {
                     tickFormatter={(value) => new Date(value).toLocaleDateString(undefined, { month: "short" })}
                     ticks={selectEvenlySpacedItems(weeklyData, 12).map((item) => item.date)}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -412,7 +409,6 @@ export const BarChart02 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -424,7 +420,7 @@ export const BarChart02 = () => {
                     labelFormatter={(value) => {
                         const date = new Date(value as string | number | Date);
                         const endDate = new Date(date);
-                        endDate.setDate(date.getDate() + 6); // Set end date to 7 days after start date
+                        endDate.setDate(date.getDate() + 6);
 
                         // If the start and end dates are in the same month, shorten the label (Jun 1-7, 2026)
                         if (date.getMonth() === endDate.getMonth()) {
@@ -491,7 +487,6 @@ export const BarChart03 = () => {
                     tickFormatter={(value) => new Date(value).toLocaleDateString(undefined, { month: "short" })}
                     ticks={selectEvenlySpacedItems(weeklyData, 12).map((item) => item.date)}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -513,7 +508,6 @@ export const BarChart03 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -525,7 +519,7 @@ export const BarChart03 = () => {
                     labelFormatter={(value) => {
                         const date = new Date(value as string | number | Date);
                         const endDate = new Date(date);
-                        endDate.setDate(date.getDate() + 6); // Set end date to 7 days after start date
+                        endDate.setDate(date.getDate() + 6);
 
                         // If the start and end dates are in the same month, shorten the label (Jun 1-7, 2026)
                         if (date.getMonth() === endDate.getMonth()) {
@@ -604,7 +598,6 @@ export const BarChartGrouped = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -626,7 +619,6 @@ export const BarChartGrouped = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -699,7 +691,6 @@ export const BarChartCombo = () => {
                     tickFormatter={(value) => new Date(value).toLocaleDateString(undefined, { month: "short" })}
                     ticks={selectEvenlySpacedItems(data, isDesktop ? 12 : 6).map((item) => item.date)}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -721,7 +712,6 @@ export const BarChartCombo = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -733,7 +723,7 @@ export const BarChartCombo = () => {
                     labelFormatter={(value) => {
                         const date = new Date(value as string | number | Date);
                         const endDate = new Date(date);
-                        endDate.setDate(date.getDate() + 6); // Set end date to 7 days after start date
+                        endDate.setDate(date.getDate() + 6);
 
                         // If the start and end dates are in the same month, shorten the label (Jun 1-7, 2026)
                         if (date.getMonth() === endDate.getMonth()) {
@@ -808,7 +798,6 @@ export const BarChartGoal = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -830,7 +819,6 @@ export const BarChartGoal = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -891,7 +879,6 @@ export const BarChartTrack = () => {
                     tickFormatter={(value) => new Date(value).toLocaleDateString(undefined, { month: "short" })}
                     ticks={selectEvenlySpacedItems(data, isDesktop ? 12 : 6).map((item) => item.date)}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -914,7 +901,6 @@ export const BarChartTrack = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -926,7 +912,7 @@ export const BarChartTrack = () => {
                     labelFormatter={(value) => {
                         const date = new Date(value as string | number | Date);
                         const endDate = new Date(date);
-                        endDate.setDate(date.getDate() + 6); // Set end date to 7 days after start date
+                        endDate.setDate(date.getDate() + 6);
 
                         // If the start and end dates are in the same month, shorten the label (Jun 1-7, 2026)
                         if (date.getMonth() === endDate.getMonth()) {
@@ -986,7 +972,6 @@ export const BarChartHistogram = () => {
                     dataKey="bucket"
                     tickFormatter={(value) => `${value}ms`}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Response time" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1008,7 +993,6 @@ export const BarChartHistogram = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1064,7 +1048,6 @@ export const BarChartDiverging = () => {
                     dataKey="week"
                     tickFormatter={(value) => `W${value}`}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Week" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1086,7 +1069,6 @@ export const BarChartDiverging = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1146,7 +1128,6 @@ export const BarChartStacked02 = () => {
                     dataKey="day"
                     tickFormatter={(value) => value.getDate()}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="January" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1168,7 +1149,6 @@ export const BarChartStacked02 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1258,7 +1238,6 @@ export const BarChartStacked03 = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1280,7 +1259,6 @@ export const BarChartStacked03 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1373,7 +1351,6 @@ export const BarChartGrouped02 = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1395,7 +1372,6 @@ export const BarChartGrouped02 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1481,7 +1457,6 @@ export const BarChartGrouped03 = () => {
                     dataKey="month"
                     tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1503,7 +1478,6 @@ export const BarChartGrouped03 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1574,7 +1548,6 @@ export const BarChartSingle03 = () => {
                     tickFormatter={(value) => new Date(value).toLocaleDateString(undefined, { month: "short" })}
                     ticks={selectEvenlySpacedItems(weeklyGrowthData, 12).map((item) => item.date)}
                 >
-                    {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                     <Label value="Month" fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24} />
                 </XAxis>
 
@@ -1596,7 +1569,6 @@ export const BarChartSingle03 = () => {
                         angle={-90}
                         position="insideLeft"
                         offset={9}
-                        // The label is centered on the chart's height above the x-axis label, not on the plot.
                         viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                     />
                 </YAxis>
@@ -1608,7 +1580,7 @@ export const BarChartSingle03 = () => {
                     labelFormatter={(value) => {
                         const date = new Date(value as string | number | Date);
                         const endDate = new Date(date);
-                        endDate.setDate(date.getDate() + 6); // Set end date to 7 days after start date
+                        endDate.setDate(date.getDate() + 6);
 
                         // If the start and end dates are in the same month, shorten the label (Jun 1-7, 2026)
                         if (date.getMonth() === endDate.getMonth()) {

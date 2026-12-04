@@ -138,7 +138,6 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
                     transition={{ type: "spring", damping: 26, stiffness: 220, bounce: 0 }}
                     className={cx(
                         "relative h-full overflow-x-hidden overflow-y-auto bg-primary",
-                        // An inset shadow instead of a border, so the line is part of the panel's width.
                         !(hideBorder || hideRightBorder) && "shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                     )}
                 >

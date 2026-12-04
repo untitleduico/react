@@ -8,7 +8,6 @@ import { Badge } from "@/components/base/badges/badges";
 import { cx, sortCx } from "@/utils/cx";
 
 const styles = sortCx({
-    // No resting fill: the item takes the surface it sits on, and the hover and current tints are laid on top of it.
     root: "group group/item relative flex max-h-9 w-full cursor-pointer items-center rounded-md outline-focus-ring transition duration-100 ease-linear select-none hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
     rootSelected: "bg-primary_hover hover:bg-secondary_hover",
 });

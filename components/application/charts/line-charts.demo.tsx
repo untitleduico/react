@@ -123,10 +123,8 @@ export const LineChart01 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -150,7 +148,6 @@ export const LineChart01 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -244,10 +241,8 @@ export const LineChart02 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -271,7 +266,6 @@ export const LineChart02 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -373,10 +367,8 @@ export const LineChart03 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -400,7 +392,6 @@ export const LineChart03 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -508,10 +499,8 @@ export const LineChart04 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -535,7 +524,6 @@ export const LineChart04 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -629,10 +617,8 @@ export const LineChart05 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -656,7 +642,6 @@ export const LineChart05 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -749,10 +734,8 @@ export const LineChartLegendTop = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -776,7 +759,6 @@ export const LineChartLegendTop = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -863,10 +845,8 @@ export const LineChartNoLegend = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -890,7 +870,6 @@ export const LineChartNoLegend = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -984,7 +963,6 @@ export const LineChartNoAxisLabels = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 24px from the left edge of the plot and the last one ends 24px from its right edge (8px on small screens).
                         padding={isDesktop ? { left: 34.5, right: 35.5 } : { left: 18.5, right: 19.5 }}
                     />
 
@@ -1072,10 +1050,8 @@ export const LineChartPixel01 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -1099,7 +1075,6 @@ export const LineChartPixel01 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -1185,10 +1160,8 @@ export const LineChartPixel02 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -1212,7 +1185,6 @@ export const LineChartPixel02 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -1302,10 +1274,8 @@ export const LineChartPixel03 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -1329,7 +1299,6 @@ export const LineChartPixel03 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -1423,10 +1392,8 @@ export const LineChartPixel04 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -1450,7 +1417,6 @@ export const LineChartPixel04 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>
@@ -1536,10 +1502,8 @@ export const LineChartPixel05 = () => {
                         interval="preserveStartEnd"
                         dataKey="date"
                         tickFormatter={(value) => value.toLocaleDateString(undefined, { month: "short" })}
-                        // The first label starts 16px from the left edge of the plot and the last one ends 24px from its right edge (0 and 8px on small screens).
                         padding={isDesktop ? { left: 26.5, right: 35.5 } : { left: 10.5, right: 19.5 }}
                     >
-                        {/* The label is centered under the y-axis numbers and the plot together, so it sits half the numbers' column (48px) to the left. */}
                         <Label fill="currentColor" className="text-xs! font-medium" position="insideBottom" offset={4.65} dx={-24}>
                             Month
                         </Label>
@@ -1563,7 +1527,6 @@ export const LineChartPixel05 = () => {
                             angle={-90}
                             position="insideLeft"
                             offset={9}
-                            // The label is centered on the chart's height above the x-axis label, not on the plot.
                             viewBox={{ x: 0, y: 0, width: 0, height: 216 }}
                         />
                     </YAxis>

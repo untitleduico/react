@@ -7,7 +7,7 @@ import { cx } from "@/utils/cx";
 type TechGridSize = "sm" | "md";
 type DotColor = "a" | "b" | "c";
 
-/** The colour of each dot letter in the tiles below. */
+/** The color of each dot letter in the tiles below. */
 const dotColors: Record<DotColor, string> = {
     a: "stroke-utility-neutral-50",
     b: "stroke-utility-neutral-200",
@@ -16,7 +16,7 @@ const dotColors: Record<DotColor, string> = {
 
 /**
  * One 960×720 tile of dots per size. Every string is a row and every character a dot;
- * the letter picks the colour of the dot. `pitch` is the distance between two dots.
+ * the letter picks the color of the dot. `pitch` is the distance between two dots.
  */
 const tiles: Record<TechGridSize, { pitch: number; rows: string[] }> = {
     sm: {
@@ -136,7 +136,7 @@ const tiles: Record<TechGridSize, { pitch: number; rows: string[] }> = {
     },
 };
 
-/** Builds one path per colour. A zero-length segment with a round cap draws a dot, so a tile is three paths instead of thousands of circles. */
+/** Builds one path per color. A zero-length segment with a round cap draws a dot, so a tile is three paths instead of thousands of circles. */
 const getTilePaths = ({ pitch, rows }: (typeof tiles)[TechGridSize]) => {
     const paths: Record<DotColor, string> = { a: "", b: "", c: "" };
 

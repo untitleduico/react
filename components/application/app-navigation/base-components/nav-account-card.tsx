@@ -94,7 +94,6 @@ export const NavAccountMenu = ({
                     <NavAccountCardMenuItem label="Account settings" icon={Settings01} shortcut="⌘S" />
                     <NavAccountCardMenuItem label="Documentation" icon={BookOpen01} />
                 </div>
-                {/* The border takes 1px out of the 6px top padding. */}
                 <div className="flex flex-col gap-0.5 border-t border-secondary pt-1.25 pb-1.5">
                     <div className="px-3 pt-1.5 pb-1 text-xs font-semibold text-tertiary">Switch account</div>
 
@@ -141,7 +140,7 @@ export const NavAccountCardMenuItem = ({
     label: string;
     /** Keyboard shortcut shown as a `kbd` badge at the trailing edge. Display only — the item does not bind the key combination. */
     shortcut?: string;
-    /** Whether the item is the current one. It gets the hover fill and colours at rest. */
+    /** Whether the item is the current one. It gets the hover fill and colors at rest. */
     current?: boolean;
 } & HTMLAttributes<HTMLButtonElement>) => {
     return (
@@ -161,7 +160,7 @@ export const NavAccountCardMenuItem = ({
                 <div className={cx("flex gap-2 text-sm font-semibold text-secondary group-hover/item:text-secondary_hover", current && "text-secondary_hover")}>
                     {Icon && (
                         <Icon className={cx("size-5 text-fg-quaternary group-hover/item:text-fg-quaternary_hover", current && "text-fg-quaternary_hover")} />
-                    )}{" "}
+                    )}
                     {label}
                 </div>
 
@@ -212,7 +211,6 @@ export const NavAccountCard = ({
 
     if (type === "simple") {
         return (
-            // The border takes 1px out of the top padding (16px, 20px from the `lg` breakpoint up).
             <div className="relative flex items-center gap-3 border-t border-secondary pt-3.75 lg:px-2 lg:pt-4.75">
                 <AvatarLabelGroup
                     size="md"

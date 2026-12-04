@@ -30,6 +30,7 @@ import { CheckboxBase } from "@/components/base/checkbox/checkbox";
 import { RadioButtonBase } from "@/components/base/radio-buttons/radio-buttons";
 import { ToggleBase } from "@/components/base/toggle/toggle";
 import { cx } from "@/utils/cx";
+import { isReactComponent } from "@/utils/is-react-component";
 import { IN_HOST_LAYER, useFocusedHostLayer, useForeignOverlaysOnTop, withHostLayerOffset } from "@/utils/overlay-host";
 
 /**
@@ -184,7 +185,7 @@ const Root = ({
             className={cx("group/bottom-sheet z-50 outline-hidden", overlayClassName)}
         >
             {backdropKeyframes}
-            {/* With snap points the backdrop stays clear until the sheet is opened all the way. A sheet opened from another sheet doesn't dim the page twice. */}
+            {/* With snap points the backdrop stays clear up to the last snap point and fades in from there to the fully open sheet. A sheet opened from another sheet doesn't dim the page twice. */}
             <AriaSheetBackdrop
                 swipeAnimation={BACKDROP_ANIMATION}
                 swipeAnimationRange={snapPoints ? { start: snapPoints.length - 1 } : undefined}
@@ -200,8 +201,7 @@ const Root = ({
                     aria-label={ariaLabel}
                     aria-labelledby={ariaLabelledBy}
                     className={cx(
-                        // The sheet takes the height of its content, up to the screen less 64px. The bottom padding lifts the
-                        // footer above the on-screen keyboard while it is open.
+                        // The bottom padding lifts the footer above the on-screen keyboard while it is open.
                         "flex max-h-[calc(var(--visual-viewport-height)-64px)] w-full flex-col pb-(--sheet-scroll-padding-y) outline-hidden",
                         dialogClassName,
                     )}
@@ -243,7 +243,6 @@ const Header = ({ className, children, align = "left", showDivider, hideCloseBut
                 // The bottom padding is a variable, so a `pb-*` class passed in still overrides it.
                 "relative z-1 flex w-full shrink-0 flex-col gap-3 bg-primary px-4 pt-5 pb-(--bottom-sheet-header-pb) [--bottom-sheet-header-pb:--spacing(5)]",
                 align === "center" && "items-center text-center",
-                // 24px below a header with a description, 20px below a title on its own or above a divider.
                 !showDivider && "has-[[data-bottom-sheet-description]]:[--bottom-sheet-header-pb:--spacing(6)]",
                 // The divider sits outside the header, so it is drawn over the content that scrolls under it.
                 showDivider && "shadow-[0px_1px_0px_0px] shadow-border-secondary",
@@ -258,7 +257,6 @@ const Header = ({ className, children, align = "left", showDivider, hideCloseBut
 Header.displayName = "BottomSheetHeader";
 
 const Title = (props: AriaHeadingProps) => {
-    // The `title` slot labels the dialog.
     return <AriaHeading slot="title" {...props} className={cx("text-md font-semibold text-primary", props.className)} />;
 };
 Title.displayName = "BottomSheetTitle";
@@ -352,7 +350,6 @@ const MenuItem = ({ label, children, icon, avatarUrl, addon, showChevron, select
                 <Check aria-hidden="true" className={cx("size-5 shrink-0 text-fg-brand-primary", !state.isSelected && "invisible")} />
             );
 
-        // Before the label the indicator takes the 20px icon slot; at the end of the item it keeps its own size.
         return isTrailing ? indicator : <span className="flex size-5 shrink-0 items-center justify-center">{indicator}</span>;
     };
 
@@ -370,7 +367,6 @@ const MenuItem = ({ label, children, icon, avatarUrl, addon, showChevron, select
         >
             {(state) => {
                 const Icon = icon;
-                // A toggle always sits at the end of the item, the other indicators only when the start is taken.
                 const isIndicatorTrailing = hasLeading || selectionIndicator === "toggle";
 
                 return (
@@ -388,12 +384,11 @@ const MenuItem = ({ label, children, icon, avatarUrl, addon, showChevron, select
                             {avatarUrl && <Avatar aria-hidden="true" size="xs" src={avatarUrl} alt="" className="size-5" />}
 
                             {!avatarUrl && Icon && (
-                                // Larger artwork, such as a 24px logo, is centered on the 20px slot and may overlap its edges.
                                 <span className="flex size-5 shrink-0 items-center justify-center">
-                                    {isValidElement(Icon) ? (
-                                        Icon
-                                    ) : typeof Icon === "function" ? (
+                                    {isReactComponent(Icon) ? (
                                         <Icon aria-hidden="true" className="size-5 text-fg-quaternary" />
+                                    ) : isValidElement(Icon) ? (
+                                        Icon
                                     ) : null}
                                 </span>
                             )}
@@ -423,7 +418,6 @@ const MenuItem = ({ label, children, icon, avatarUrl, addon, showChevron, select
 MenuItem.displayName = "BottomSheetMenuItem";
 
 const MenuSeparator = (props: AriaSeparatorProps) => {
-    // A 1px line centered in 12px.
     return <AriaSeparator {...props} className={cx("my-[5.5px] h-px w-full bg-border-secondary", props.className)} />;
 };
 MenuSeparator.displayName = "BottomSheetMenuSeparator";

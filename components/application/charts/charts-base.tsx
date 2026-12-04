@@ -204,7 +204,6 @@ export const ChartActiveDot = ({ cx = 0, cy = 0, type = "line" }: ChartActiveDot
         return <circle cx={cx} cy={cy} r={3} className="fill-utility-brand-600" />;
     }
 
-    // A 12px ring with a 2px stroke on the inside.
     return <circle cx={cx} cy={cy} r={5} strokeWidth={2} className="fill-bg-primary stroke-utility-brand-600" />;
 };
 
@@ -285,7 +284,7 @@ export const ChartPieGapSector = ({ gap = 4, cornerRadius = 2, ...props }: Chart
 
     const span = Math.abs(endAngle - startAngle);
 
-    // A single slice that fills the whole circle has no neighbours to keep a gap from.
+    // A single slice that fills the whole circle has no neighbors to keep a gap from.
     if (span >= 360) {
         return <Sector {...props} cornerRadius={0} />;
     }

@@ -37,14 +37,13 @@ export interface IllustrationProps extends HTMLAttributes<HTMLDivElement> {
     childrenClassName?: string;
 }
 
-export const Illustration = (
-    props: IllustrationProps & {
-        /** Which illustration to draw. */
-        type: keyof typeof types;
-    },
-) => {
-    const { type } = props;
-
+export const Illustration = ({
+    type,
+    ...props
+}: IllustrationProps & {
+    /** Which illustration to draw. */
+    type: keyof typeof types;
+}) => {
     const Component = types[type];
 
     return <Component {...props} />;

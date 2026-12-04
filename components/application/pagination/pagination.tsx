@@ -336,10 +336,6 @@ interface PaginationButtonGroupProps extends Partial<Omit<PaginationRootProps, "
     align?: "left" | "center" | "right";
 }
 
-/**
- * A 36px cell of the button group. Each cell is 1px wider than its 36px clear area for every divider it shares with a neighbour,
- * because the dividers are the items' own rings and neighbouring items overlap by 1px.
- */
 const buttonGroupCell = "h-9 w-9.25 items-center justify-center px-0 not-last:pr-0";
 
 export const PaginationButtonGroup = ({ align = "left", page = 1, total = 10, siblingCount, ...props }: PaginationButtonGroupProps) => {
@@ -381,7 +377,6 @@ export const PaginationButtonGroup = ({ align = "left", page = 1, total = 10, si
                             )}
 
                             <Pagination.NextTrigger asChild>
-                                {/* The trailing icon sits 12px from the edge, and the left padding includes the divider this item shares with its neighbour. */}
                                 <ButtonGroupItem iconTrailing={ArrowRight} className={cx(isDesktop ? "pr-3 pl-3.75" : buttonGroupCell)}>
                                     {isDesktop ? "Next" : undefined}
                                 </ButtonGroupItem>

@@ -23,8 +23,6 @@ export const CustomRadarChartTick = ({ payload, x, y, textAnchor, stroke }: Base
         if (textRef.current && rectRef.current) {
             const textBoundingBox = textRef.current.getBBox();
 
-            // The badge is 22px tall with 8px of padding on each side. Its 1px border sits outside that box,
-            // and an SVG stroke is centered on its outline, so the outline is 0.5px larger on every side.
             const HEIGHT = 23;
             const EXTRA_WIDTH = 17;
 
@@ -35,7 +33,6 @@ export const CustomRadarChartTick = ({ payload, x, y, textAnchor, stroke }: Base
         }
     }, [x, y]);
 
-    // The center of the chart needs no badge.
     if (payload.value === 0) {
         return null;
     }
@@ -128,14 +125,13 @@ export const RadarChart = () => {
                     bottom: 0,
                 }}
             >
-                {/* The legend sits 16px under the chart's 372px frame. */}
                 <Legend verticalAlign="bottom" align="center" layout="horizontal" content={ChartLegendContent} />
 
                 <PolarGrid stroke="currentColor" className="text-utility-neutral-100" />
                 <PolarAngleAxis
                     dataKey="subject"
                     stroke="currentColor"
-                    tick={({ x, y, textAnchor, index, payload, ...props }) => (
+                    tick={({ x, y, textAnchor, verticalAnchor: _verticalAnchor, index, payload, ...props }) => (
                         <text
                             x={x}
                             // Labels above the center sit over their corner of the grid, labels below it sit under theirs. The top one clears the badge of the highest value.
@@ -166,7 +162,7 @@ export const RadarChart = () => {
                 <Tooltip
                     content={<ChartTooltipContent colors={colors} />}
                     cursor={{
-                        className: "stroke-utility-brand-600  stroke-2",
+                        className: "stroke-utility-brand-600 stroke-2",
                         style: {
                             transform: "translateZ(0)",
                         },
@@ -236,7 +232,6 @@ export const RadarChartLegendRight = () => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the chart's 392px frame ends, with a 2px gap. */}
                 <Legend
                     verticalAlign="top"
                     align="right"
@@ -249,7 +244,7 @@ export const RadarChartLegendRight = () => {
                 <PolarAngleAxis
                     dataKey="subject"
                     stroke="currentColor"
-                    tick={({ x, y, textAnchor, index, payload, ...props }) => (
+                    tick={({ x, y, textAnchor, verticalAnchor: _verticalAnchor, index, payload, ...props }) => (
                         <text
                             x={x}
                             // Labels above the center sit over their corner of the grid, labels below it sit under theirs. The top one clears the badge of the highest value.
@@ -280,7 +275,7 @@ export const RadarChartLegendRight = () => {
                 <Tooltip
                     content={<ChartTooltipContent colors={colors} />}
                     cursor={{
-                        className: "stroke-utility-brand-600  stroke-2",
+                        className: "stroke-utility-brand-600 stroke-2",
                         style: {
                             transform: "translateZ(0)",
                         },
@@ -354,7 +349,7 @@ export const RadarChartNoLegend = () => {
                 <PolarAngleAxis
                     dataKey="subject"
                     stroke="currentColor"
-                    tick={({ x, y, textAnchor, index, payload, ...props }) => (
+                    tick={({ x, y, textAnchor, verticalAnchor: _verticalAnchor, index, payload, ...props }) => (
                         <text
                             x={x}
                             // Labels above the center sit over their corner of the grid, labels below it sit under theirs. The top one clears the badge of the highest value.
@@ -385,7 +380,7 @@ export const RadarChartNoLegend = () => {
                 <Tooltip
                     content={<ChartTooltipContent colors={colors} />}
                     cursor={{
-                        className: "stroke-utility-brand-600  stroke-2",
+                        className: "stroke-utility-brand-600 stroke-2",
                         style: {
                             transform: "translateZ(0)",
                         },

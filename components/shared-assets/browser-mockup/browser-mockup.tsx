@@ -8,7 +8,7 @@ export type BrowserMockupType = "default" | "slim";
 const DEFAULT_URL = "untitledui.com";
 const DEFAULT_AVATAR_URL = "https://www.untitledui.com/images/avatars/olivia-rhye";
 
-/** The close, minimize and zoom dots of a window, in that order. The colors are the ones macOS uses. */
+/** The close, minimize and zoom dots of a window, in that order. */
 const windowControls = ["bg-[#ff736a]", "bg-[#febc2e]", "bg-[#19c332]"];
 
 const WindowControls = ({ type }: { type: BrowserMockupType }) => (
@@ -53,7 +53,6 @@ export interface BrowserMenuBarProps extends Omit<HTMLAttributes<HTMLDivElement>
  * The navigation, share and new tab buttons of the `default` type show once the bar is at least 576px wide.
  */
 export const BrowserMenuBar = ({ type = "default", url = DEFAULT_URL, avatarUrl = DEFAULT_AVATAR_URL, className, ...props }: BrowserMenuBarProps) => {
-    // The line under the bar is drawn inside its height, so it doesn't push the content off center.
     const bar = "@container flex shrink-0 items-center gap-3 shadow-[inset_0_-1px_0_0_var(--color-border-secondary)] dark:bg-tertiary";
     const column = "flex min-w-0 flex-1 items-center gap-3";
 

@@ -15,7 +15,6 @@ import { cx } from "@/utils/cx";
 export const MobileNavigationHeader = ({ children }: PropsWithChildren) => {
     return (
         <AriaDialogTrigger>
-            {/* The border takes 1px out of the 12px bottom padding. */}
             <header className="flex h-14 items-center justify-between border-b border-secondary bg-primary p-3 pb-2.75 pl-4 lg:hidden">
                 <UntitledLogo className="h-6" />
 

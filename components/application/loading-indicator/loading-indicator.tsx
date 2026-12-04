@@ -103,7 +103,7 @@ export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: L
 
         if (type === "dot-circle") {
             return (
-                // The SVG is larger than the layout box by `bleed` on each side, like the mask in Figma, so the mask covers the dots that overflow the box.
+                // The SVG is larger than the layout box by `bleed` on each side, so the mask also covers the dots that overflow the box.
                 <svg
                     className={cx(
                         "shrink-0 animate-spin [mask-image:conic-gradient(from_259.08deg,black,transparent_331.875deg)] [animation-direction:reverse]",

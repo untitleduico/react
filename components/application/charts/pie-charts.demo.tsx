@@ -53,7 +53,6 @@ export const PieChartXxs = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 120, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -86,7 +85,6 @@ export const PieChartXs = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -119,7 +117,6 @@ export const PieChartSm = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 200, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -152,7 +149,6 @@ export const PieChartMd = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 240, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -185,7 +181,6 @@ export const PieChartLg = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 280, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -218,7 +213,6 @@ export const PieChartGap = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
@@ -252,7 +246,6 @@ export const PieChartGapSolid = ({ data = pieChartData }: PieChartProps) => {
                     bottom: 0,
                 }}
             >
-                {/* The legend starts where the pie ends. The 16px gap between them is the legend's own padding. */}
                 <Legend verticalAlign="top" align="right" layout="vertical" wrapperStyle={{ left: 160, right: "auto" }} content={ChartLegendContent} />
                 <Tooltip content={<ChartTooltipContent isPieChart />} />
 
