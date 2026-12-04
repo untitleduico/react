@@ -39,19 +39,13 @@ interface CalendarProps extends AriaCalendarProps<DateValue> {
     /** The dates to highlight. */
     highlightedDates?: DateValue[];
     /**
-     * How far apart the dates are. `sm` sets them side by side with 2px between the weeks.
-     * `md` puts 8px between the dates in both directions and centers the grid, for touch screens.
-     * @default "sm"
-     */
-    size?: "sm" | "md";
-    /**
      * The content to render between the header and the calendar grid.
      * If not provided, a default layout will be rendered with a date input and a today button.
      */
     children?: ReactNode;
 }
 
-export const Calendar = ({ highlightedDates, size = "sm", className, children, ...props }: CalendarProps) => {
+export const Calendar = ({ highlightedDates, className, children, ...props }: CalendarProps) => {
     const context = useSlottedContext(AriaCalendarContext);
 
     const ContextWrapper = context ? Fragment : CalendarContextProvider;
@@ -84,20 +78,15 @@ export const Calendar = ({ highlightedDates, size = "sm", className, children, .
                             </div>
                         )}
 
-                        {/* In `md` each cell has 4px around it, which makes the 8px between the dates. The same 4px is taken back around the grid. */}
-                        <AriaCalendarGrid weekdayStyle="short" className={cx("w-max", size === "md" && "-m-1 self-center")}>
-                            <AriaCalendarGridHeader className={cx(size === "sm" && "border-b-2 border-transparent")}>
+                        <AriaCalendarGrid weekdayStyle="short" className="w-max">
+                            <AriaCalendarGridHeader className="border-b-2 border-transparent">
                                 {(day) => (
-                                    <AriaCalendarHeaderCell className={size === "md" ? "p-1" : "p-0"}>
+                                    <AriaCalendarHeaderCell className="p-0">
                                         <div className="flex size-10 items-center justify-center text-sm font-medium text-secondary">{day.slice(0, 2)}</div>
                                     </AriaCalendarHeaderCell>
                                 )}
                             </AriaCalendarGridHeader>
-                            <AriaCalendarGridBody
-                                className={
-                                    size === "md" ? "[&_td]:p-1" : "[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none"
-                                }
-                            >
+                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
                                 {(date) => (
                                     <CalendarCell
                                         date={date}

@@ -76,13 +76,6 @@ export const FileUploadSimpleIcon = () => (
 );
 FileUploadSimpleIcon.storyName = "File upload simple icon";
 
-export const FileUploadClickToUpload = () => (
-    <div className="flex w-full max-w-xl flex-col gap-12">
-        <FileUploads.ClickToUploadDemo />
-    </div>
-);
-FileUploadClickToUpload.storyName = "File upload without drag and drop text";
-
 export const FileUploadSimpleIconDisabled = () => (
     <div className="flex w-full max-w-xl flex-col gap-12">
         <FileUploads.SimpleIconDemo isDisabled />

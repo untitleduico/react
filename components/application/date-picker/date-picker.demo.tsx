@@ -38,8 +38,6 @@ const TIME_SLOTS = Array.from({ length: 27 }, (_, i) => {
 
 export const CalendarDemo = () => <Calendar aria-label="Calendar" />;
 
-export const CalendarTouchDemo = () => <Calendar aria-label="Calendar" size="md" />;
-
 export const CalendarCardDemo = () => (
     <AriaDatePicker aria-label="Calendar card" defaultValue={now}>
         <AriaDialog className="rounded-2xl bg-primary shadow-xl ring ring-secondary">

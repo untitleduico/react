@@ -127,13 +127,7 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                     months: visibleDurationMonths,
                 }}
             >
-                <div
-                    className={cx(
-                        "flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-2",
-                        // The divider sits inside the first month's 20px padding.
-                        visibleDurationMonths > 1 && "border-r border-secondary pr-4.75",
-                    )}
-                >
+                <div className={cx("flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-2", visibleDurationMonths > 1 && "border-r border-secondary pr-4.75")}>
                     <header className={cx("relative flex items-center", visibleDurationMonths > 1 ? "justify-start" : "justify-between")}>
                         <ButtonUtility slot="previous" icon={ChevronLeft} size="sm" color="tertiary" />
 

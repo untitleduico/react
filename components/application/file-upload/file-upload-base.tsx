@@ -39,8 +39,6 @@ interface FileUploadDropZoneProps {
      * @default "featured"
      */
     iconType?: "featured" | "simple";
-    /** Whether to leave out "or drag and drop" after "Click to upload", for touch screens where files can't be dragged in. */
-    hideDragAndDropText?: boolean;
     /**
      * Disables dropping or uploading files.
      */
@@ -79,7 +77,6 @@ export const FileUploadDropZone = ({
     className,
     hint,
     iconType = "featured",
-    hideDragAndDropText,
     isDisabled,
     accept,
     allowsMultiple = true,
@@ -240,7 +237,7 @@ export const FileUploadDropZone = ({
                             Click to upload
                         </Button>
                     </label>
-                    {!hideDragAndDropText && <span className="text-sm">or drag and drop</span>}
+                    <span className="text-sm max-md:hidden">or drag and drop</span>
                 </div>
                 <p className={cx("text-xs transition duration-100 ease-linear", isInvalid && "text-error-primary")}>
                     {hint || "SVG, PNG, JPG or GIF (max. 800x400px)"}
@@ -311,7 +308,6 @@ export const FileListItemProgressBar = ({
 
             <div className="flex min-w-0 flex-1 flex-col items-start">
                 <div className="flex w-full max-w-full min-w-0 flex-1">
-                    {/* With the plain icon the text stops 32px before the edge of the content: 12px here plus the 20px the delete button takes. */}
                     <div className={cx("min-w-0 flex-1", iconType === "simple" && "pr-3")}>
                         <p className="truncate text-sm font-medium text-secondary">{name}</p>
 

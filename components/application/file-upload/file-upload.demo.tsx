@@ -164,14 +164,6 @@ export const SimpleIconDemo = (props: { isDisabled?: boolean }) => {
     );
 };
 
-export const ClickToUploadDemo = () => {
-    return (
-        <FileUpload.Root>
-            <FileUpload.DropZone iconType="simple" hideDragAndDropText />
-        </FileUpload.Root>
-    );
-};
-
 const placeholderFiles = [
     {
         id: "file-01",
