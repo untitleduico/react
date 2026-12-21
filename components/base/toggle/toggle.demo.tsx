@@ -23,6 +23,10 @@ export const SlimBaseDemo = () => <Toggle slim size="sm" />;
 
 export const SlimWithLabelAndHintDemo = () => <Toggle slim label="Remember me" hint="Save my login details for next time." size="sm" />;
 
+export const LongBaseDemo = () => <Toggle long size="sm" />;
+
+export const LongWithLabelAndHintDemo = () => <Toggle long label="Remember me" hint="Save my login details for next time." size="sm" />;
+
 export const Toggles = () => (
     <div className="grid grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
@@ -71,6 +75,32 @@ export const ToggleSlimBase = () => (
         <div className="flex flex-col gap-4">
             <Toggle slim size="md" />
             <Toggle slim isDisabled size="md" />
+        </div>
+    </div>
+);
+
+export const TogglesLong = () => (
+    <div className="grid grid-cols-2 gap-8">
+        <div className="flex flex-col gap-4">
+            <Toggle long label="Remember me" hint="Save my login details for next time." size="sm" />
+            <Toggle long isDisabled label="Remember me" hint="Save my login details for next time." size="sm" />
+        </div>
+        <div className="flex flex-col gap-4">
+            <Toggle long label="Remember me" hint="Save my login details for next time." size="md" />
+            <Toggle long isDisabled label="Remember me" hint="Save my login details for next time." size="md" />
+        </div>
+    </div>
+);
+
+export const ToggleLongBase = () => (
+    <div className="grid grid-cols-2 gap-8">
+        <div className="flex flex-col gap-4">
+            <Toggle long size="sm" />
+            <Toggle long isDisabled size="sm" />
+        </div>
+        <div className="flex flex-col gap-4">
+            <Toggle long size="md" />
+            <Toggle long isDisabled size="md" />
         </div>
     </div>
 );

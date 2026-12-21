@@ -21,3 +21,9 @@ TogglesSlim.storyName = "Toggles slim";
 
 export const ToggleSlimBase = () => <ToggleComponents.ToggleSlimBase />;
 ToggleSlimBase.storyName = "Toggle slim base";
+
+export const TogglesLong = () => <ToggleComponents.TogglesLong />;
+TogglesLong.storyName = "Toggles long";
+
+export const ToggleLongBase = () => <ToggleComponents.ToggleLongBase />;
+ToggleLongBase.storyName = "Toggle long base";

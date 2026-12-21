@@ -27,7 +27,10 @@ export const InputPrefix = ({ children, ...props }: InputPrefixProps) => (
             // Small size styles
             "in-data-input-wrapper:in-data-[input-size=sm]:px-3 in-data-input-wrapper:in-data-[input-size=sm]:py-2 in-data-input-wrapper:in-data-[input-size=sm]:text-sm",
             // Large size styles
-            "in-data-input-wrapper:in-data-[input-size=lg]:py-2.5 in-data-input-wrapper:in-data-[input-size=lg]:pr-3 in-data-input-wrapper:in-data-[input-size=lg]:pl-3.5",
+            "in-data-input-wrapper:in-data-[input-size=lg]:py-2.5 in-data-input-wrapper:in-data-[input-size=lg]:pl-3.5",
+            // A leading prefix keeps 8px (sm), 10px (md) and 12px (lg) between its text and the input's border.
+            // Its last 1px sits under the input (`-mr-px`), so each padding is 1px larger.
+            "in-data-leading:in-data-[input-size=lg]:pr-3.25 in-data-leading:in-data-[input-size=md]:pr-2.75 in-data-leading:in-data-[input-size=sm]:pr-2.25",
 
             props.className,
         )}

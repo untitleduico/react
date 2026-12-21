@@ -1,6 +1,7 @@
 "use client";
 
 import { HelpCircle } from "@untitledui/icons";
+import { Button } from "@/components/base/buttons/button";
 import type { TooltipProps } from "@/components/base/tooltip/tooltip";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 
@@ -74,6 +75,44 @@ export const WithSupportingTextDemo = () => {
     );
 };
 
+export const LightDemo = () => {
+    return (
+        <Tooltip
+            theme="light"
+            arrow
+            title="This is a tooltip"
+            description="Tooltips describe or identify an element and help users understand what it does and how it works."
+        >
+            <TooltipTrigger className="group relative flex cursor-pointer flex-col items-center gap-2 text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
+                <HelpCircle className="size-4 stroke-[2.25px]" />
+            </TooltipTrigger>
+        </Tooltip>
+    );
+};
+
+export const WithActionsDemo = () => {
+    return (
+        <Tooltip
+            title="This is a tooltip"
+            description="Tooltips describe or identify an element and help users understand what it does and how it works."
+            actions={
+                <>
+                    <Button size="xs" color="link-gray" className="text-xs">
+                        Dismiss
+                    </Button>
+                    <Button size="xs" color="link-color" className="text-xs">
+                        Learn more
+                    </Button>
+                </>
+            }
+        >
+            <TooltipTrigger className="group relative flex cursor-pointer flex-col items-center gap-2 text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
+                <HelpCircle className="size-4 stroke-[2.25px]" />
+            </TooltipTrigger>
+        </Tooltip>
+    );
+};
+
 export const TooltipDemo = () => (
     <div className="grid grid-cols-3 gap-12">
         {PLACEMENTS.map((side, index) => (
@@ -89,37 +128,50 @@ export const TooltipDemo = () => (
     </div>
 );
 
-export const TooltipWithArrow = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip arrow placement={side.value} title="This is a tooltip">
+const THEMES: { label: string; value: NonNullable<TooltipProps["theme"]> }[] = [
+    {
+        label: "Dark",
+        value: "dark",
+    },
+    {
+        label: "Light",
+        value: "light",
+    },
+];
+
+const ThemedTooltips = (props: Omit<TooltipProps, "theme" | "children">) => (
+    <div className="grid grid-cols-2 gap-12">
+        {THEMES.map((theme) => (
+            <div key={theme.value} className="flex flex-col items-center justify-center gap-1 text-center">
+                <Tooltip {...props} theme={theme.value}>
                     <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
                         <HelpCircle className="size-4 stroke-[2.25px]" />
                     </TooltipTrigger>
                 </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
+                <span className="text-xs whitespace-nowrap text-secondary">{theme.label}</span>
             </div>
         ))}
     </div>
 );
 
-export const TooltipWithArrowSupportingText = () => (
-    <div className="grid grid-cols-3 gap-12">
-        {PLACEMENTS.map((side) => (
-            <div key={side.value} className="flex flex-col items-center justify-center gap-1 text-center">
-                <Tooltip
-                    arrow
-                    placement={side.value}
-                    title="This is a tooltip"
-                    description="Tooltips are used to describe or identify an element. In most scenarios, tooltip help the user understand meaning, function or alt-text."
-                >
-                    <TooltipTrigger className="cursor-pointer text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover">
-                        <HelpCircle className="size-4 stroke-[2.25px]" />
-                    </TooltipTrigger>
-                </Tooltip>
-                <span className="text-xs whitespace-nowrap text-secondary">{side.label}</span>
-            </div>
-        ))}
-    </div>
+export const TooltipThemes = () => <ThemedTooltips title="This is a tooltip" />;
+
+export const TooltipWithArrow = () => <ThemedTooltips arrow title="This is a tooltip" />;
+
+export const TooltipWithActions = () => (
+    <ThemedTooltips
+        arrow
+        title="This is a tooltip"
+        description="Tooltips describe or identify an element and help users understand what it does and how it works."
+        actions={
+            <>
+                <Button size="xs" color="link-gray" className="text-xs">
+                    Dismiss
+                </Button>
+                <Button size="xs" color="link-color" className="text-xs">
+                    Learn more
+                </Button>
+            </>
+        }
+    />
 );

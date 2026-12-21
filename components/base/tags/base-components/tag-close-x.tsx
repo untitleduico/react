@@ -12,8 +12,8 @@ interface TagCloseXProps extends AriaButtonProps, RefAttributes<HTMLButtonElemen
 
 const styles = {
     sm: { root: "p-0.5", icon: "size-2.5 stroke-[3.6px]" },
-    md: { root: "p-0.5", icon: "size-3 stroke-[2.86px]" },
-    lg: { root: "p-0.75", icon: "size-3.5 stroke-3" },
+    md: { root: "p-0.5", icon: "size-3 stroke-3" },
+    lg: { root: "p-0.75", icon: "size-3.5 stroke-[2.857px]" },
 };
 
 export const TagCloseX = ({ size = "md", className, ...otherProps }: TagCloseXProps) => {

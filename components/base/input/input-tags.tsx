@@ -194,7 +194,7 @@ export const InputTags = ({
 
     const sizes = sortCx({
         sm: {
-            root: cx("gap-2 px-3 py-2 text-sm", !isEmpty && "py-1.5 pl-2", hasTrailingIcon && "pr-9"),
+            root: cx("gap-2 px-3 py-2 text-sm", !isEmpty && "py-1.75 pl-2", hasTrailingIcon && "pr-9"),
             iconTrailing: "right-3",
         },
         md: {
