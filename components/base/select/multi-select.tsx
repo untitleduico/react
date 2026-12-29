@@ -10,7 +10,6 @@ import {
     Button as AriaButton,
     Input as AriaInput,
     ListBox as AriaListBox,
-    Popover as AriaPopover,
     SearchField as AriaSearchField,
     Select as AriaSelect,
     SelectStateContext as AriaSelectStateContext,
@@ -22,6 +21,7 @@ import { Label } from "@/components/base/input/label";
 import { FeaturedIcon } from "@/components/foundations/featured-icon/featured-icon";
 import { cx } from "@/utils/cx";
 import { isReactComponent } from "@/utils/is-react-component";
+import { OverlayPopover } from "@/utils/overlay-popover";
 import { SelectFooter, SelectFooterSlot } from "./select-footer";
 import { SelectItem } from "./select-item";
 import { type CommonProps, SelectContext, type SelectFooterContent, type SelectItemType, getSelectableKeys, sizes } from "./select-shared";
@@ -305,7 +305,7 @@ const MultiSelectRoot = ({
                     </span>
                 </AriaButton>
 
-                <AriaPopover
+                <OverlayPopover
                     placement="bottom"
                     offset={4}
                     containerPadding={0}
@@ -346,7 +346,7 @@ const MultiSelectRoot = ({
 
                     {showFooter &&
                         (footer === undefined ? <MultiSelectFooter onReset={onReset} onSelectAll={onSelectAll} /> : <SelectFooterSlot footer={footer} />)}
-                </AriaPopover>
+                </OverlayPopover>
 
                 {hint && (
                     <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
