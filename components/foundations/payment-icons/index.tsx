@@ -30,6 +30,7 @@ export { default as KlarnaIcon } from "./klarna-icon";
 export { default as LightcoinIcon } from "./lightcoin-icon";
 export { default as MaestroIcon } from "./maestro-icon";
 export { default as MastercardIcon } from "./mastercard-icon";
+export { default as NanoIcon } from "./nano-icon";
 export { default as PayoneerIcon } from "./payoneer-icon";
 export { default as PayPalIcon } from "./paypal-icon";
 export { default as PaysafeIcon } from "./paysafe-icon";
