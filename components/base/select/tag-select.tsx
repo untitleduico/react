@@ -1,7 +1,7 @@
 "use client";
 
 import type { FocusEventHandler, KeyboardEvent, PointerEventHandler, RefAttributes, RefObject } from "react";
-import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { SearchLg } from "@untitledui/icons";
 import { FocusScope, useFilter, useFocusManager } from "react-aria";
 import type {
@@ -112,8 +112,6 @@ export const TagSelectBase = ({
     shortcut,
     placeholder = "Search",
     icon,
-    // Omit name to avoid conflicts with the `Select` component
-    name: _name,
     className,
     ...props
 }: TagSelectProps) => {
@@ -205,6 +203,8 @@ export const TagSelectBase = ({
                     onChange={onSelectionChange}
                     className={(state) => cx("flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}
                     {...props}
+                    // Dropped to avoid conflicts with the `Select` component.
+                    name={undefined}
                 >
                     {(state) => (
                         <>
@@ -270,7 +270,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
     };
 
     // Ensure dropdown opens on click even if input is already focused
-    const handleInputMouseDown = (_event: React.MouseEvent<HTMLInputElement>) => {
+    const handleInputMouseDown = () => {
         if (comboBoxStateContext && !comboBoxStateContext.isOpen) {
             comboBoxStateContext.open();
         }
@@ -408,16 +408,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
     );
 };
 
-export const TagSelectTagsValue = ({
-    size = "sm",
-    shortcut,
-    placeholder,
-    shortcutClassName,
-    icon: Icon = SearchLg,
-    // Omit this prop to avoid invalid HTML attribute warning
-    isDisabled: _isDisabled,
-    ...otherProps
-}: TagSelectValueProps) => {
+export const TagSelectTagsValue = ({ size = "sm", shortcut, placeholder, shortcutClassName, icon: Icon = SearchLg, ...otherProps }: TagSelectValueProps) => {
     const tagSelectContext = useContext(TagSelectContext);
 
     const selectedItemsCount = tagSelectContext.selectedKeys.length;
@@ -425,6 +416,8 @@ export const TagSelectTagsValue = ({
     return (
         <AriaGroup
             {...otherProps}
+            // The disabled state comes from the enclosing combo box, not from this prop.
+            isDisabled={undefined}
             className={({ isFocusWithin, isDisabled, isInvalid }) =>
                 cx(
                     "relative flex w-full items-center rounded-lg bg-primary shadow-xs ring-1 ring-primary outline-hidden transition duration-100 ease-linear ring-inset",

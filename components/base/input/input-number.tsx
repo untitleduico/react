@@ -61,14 +61,16 @@ export const InputNumberBase = ({
     wrapperClassName,
     inputClassName,
     orientation = "vertical",
-    // Omit this prop to avoid invalid HTML attribute warning
-    isRequired: _isRequired,
-    ...inputProps
+    ...props
 }: Omit<InputNumberBaseProps, "label" | "hint">) => {
     // If the input is inside a `TextFieldContext`, use its context to simplify applying styles
     const context = useContext(NumberFieldContext);
 
     const inputSize = context?.size || size;
+
+    // `isRequired` is not an HTML attribute, so it must not reach the input element.
+    const inputProps = { ...props };
+    delete inputProps.isRequired;
 
     return (
         <AriaGroup
