@@ -1544,7 +1544,7 @@ export const TableOffline = () => {
                         </Button>
                     </EmptyState.Footer>
 
-                    <p className="mt-5 text-xs text-quaternary">ERR_INTERNET_DISCONNECTED · Last synced 2 minutes ago</p>
+                    <p className="mt-5 text-xs text-quaternary">ERR_INTERNET_DISCONNECTED · Last synced 2m ago</p>
                 </EmptyState>
             </div>
         </TableCard.Root>

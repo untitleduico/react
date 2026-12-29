@@ -123,7 +123,7 @@ export const useFocusedHostLayer = (): HTMLElement | null => {
 };
 
 /**
- * A modal layer that is `position: fixed` and transformed (e.g. centred with
+ * A modal layer that is `position: fixed` and transformed (e.g. centered with
  * `translate(-50%, -50%)`) is the containing block of fixed descendants, so a
  * full-screen overlay rendered inside it would only cover the layer. Offsets
  * that put the overlay back over the viewport; `style` unchanged without a host.
@@ -203,7 +203,7 @@ const safeIsRtl = (locale: string) => {
 
 /**
  * While one of our modals is open, overlays another library opens from inside
- * it (a shadcn/ui DropdownMenu, Select or Popover) are portalled to
+ * it (a shadcn/ui DropdownMenu, Select or Popover) are portaled to
  * `document.body`, outside the modal, where React Aria makes them inert and
  * treats clicks and focus in them as outside the modal. Marking their roots as
  * a top layer (`data-react-aria-top-layer`, React Aria's own escape hatch for
