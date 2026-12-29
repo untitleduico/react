@@ -82,7 +82,11 @@ const Content = (props: ComponentPropsWithRef<"div">) => {
     return (
         <main
             {...props}
-            className={cx("z-10 mb-5 flex w-full max-w-88 flex-col items-center justify-center gap-0.5 last:mb-0", size === "md" && "mb-6 gap-1", props.className)}
+            className={cx(
+                "z-10 mb-5 flex w-full max-w-88 flex-col items-center justify-center gap-0.5 last:mb-0",
+                size === "md" && "mb-6 gap-1",
+                props.className,
+            )}
         />
     );
 };
