@@ -52,7 +52,7 @@ export const sizes = {
 export const SelectContext = createContext<{ size: "sm" | "md" | "lg" }>({ size: "md" });
 
 /** Content for the `footer` prop: a node, or a function that receives the select's React Aria state. */
-export type SelectFooterContent<M extends "single" | "multiple"> = ReactNode | ((state: AriaSelectState<SelectItemType, M>) => ReactNode);
+export type SelectFooterContent<TMode extends "single" | "multiple"> = ReactNode | ((state: AriaSelectState<SelectItemType, TMode>) => ReactNode);
 
 /**
  * Returns the keys of every enabled item in the collection, for "select all" actions.

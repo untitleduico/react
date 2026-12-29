@@ -76,6 +76,9 @@ export interface InputTagsProps {
     hideRequiredIndicator?: boolean;
 }
 
+/** The last tag's element, which takes focus when the user moves left from the input. */
+const getLastTag = (group: HTMLElement | null) => Array.from(group?.querySelectorAll<HTMLElement>('[role="row"]') ?? []).at(-1);
+
 export const InputTags = ({
     size = "md",
     label,
@@ -147,10 +150,7 @@ export const InputTags = ({
     );
 
     const focusLastTag = useCallback(() => {
-        const tagEls = tagGroupRef.current?.querySelectorAll<HTMLElement>('[role="row"]');
-        if (tagEls && tagEls.length > 0) {
-            tagEls[tagEls.length - 1]?.focus();
-        }
+        getLastTag(tagGroupRef.current)?.focus();
     }, []);
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -179,12 +179,8 @@ export const InputTags = ({
 
     const handleTagGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key === "ArrowRight") {
-            const tagEls = tagGroupRef.current?.querySelectorAll<HTMLElement>('[role="row"]');
-            if (tagEls && tagEls.length > 0) {
-                const lastTag = tagEls[tagEls.length - 1];
-                if (lastTag && (document.activeElement === lastTag || lastTag.contains(document.activeElement))) {
-                    inputRef.current?.focus();
-                }
+            if (getLastTag(tagGroupRef.current)?.contains(document.activeElement)) {
+                inputRef.current?.focus();
             }
         }
     };

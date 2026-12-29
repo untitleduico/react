@@ -47,7 +47,7 @@ export const TableRowActionsDropdown = () => (
     </Dropdown.Root>
 );
 
-const TableContext = createContext<{ size: "sm" | "md" }>({ size: "md" });
+const TableContext = createContext<{ size?: "sm" | "md" }>({ size: "md" });
 
 const TableCardRoot = ({
     children,
@@ -120,7 +120,7 @@ const TableRoot = ({ className, size = "md", ...props }: TableRootProps) => {
     const context = useContext(TableContext);
 
     return (
-        <TableContext.Provider value={{ size: context?.size ?? size }}>
+        <TableContext.Provider value={{ size: context.size ?? size }}>
             <div className="overflow-x-auto">
                 <AriaTable className={(state) => cx("w-full overflow-x-hidden", typeof className === "function" ? className(state) : className)} {...props} />
             </div>
