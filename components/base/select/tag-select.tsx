@@ -54,13 +54,14 @@ interface TagSelectValueProps extends AriaGroupProps {
 
 const TagSelectContext = createContext<{
     selectedKeys: Key[];
-    selectedItems: ListData<SelectItemType>;
+    /** Empty outside a `TagSelect`. */
+    selectedItems: Partial<ListData<SelectItemType>>;
     onRemove: (keys: Set<Key>) => void;
     onInputChange: (value: string) => void;
     valueFormatter?: (item: SelectItemType) => string;
 }>({
     selectedKeys: [],
-    selectedItems: {} as ListData<SelectItemType>,
+    selectedItems: {},
     onRemove: () => {},
     onInputChange: () => {},
 });
@@ -153,7 +154,7 @@ export const TagSelectBase = ({
             return;
         }
 
-        if (!selectedKeys.includes(id as string)) {
+        if (!selectedKeys.includes(id)) {
             selectedItems.append(item);
             onItemInserted?.(id);
         }
@@ -171,7 +172,7 @@ export const TagSelectBase = ({
     // Resize observer for popover width
     const onResize = useCallback(() => {
         if (!placeholderRef.current) return;
-        const divRect = placeholderRef.current?.getBoundingClientRect();
+        const divRect = placeholderRef.current.getBoundingClientRect();
         setPopoverWidth(divRect.width + "px");
     }, [placeholderRef, setPopoverWidth]);
 
@@ -203,7 +204,7 @@ export const TagSelectBase = ({
                     onChange={onSelectionChange}
                     className={(state) => cx("flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}
                     {...props}
-                    // Dropped to avoid conflicts with the `Select` component.
+                    // Omit name to avoid conflicts with the `Select` component
                     name={undefined}
                 >
                     {(state) => (
@@ -226,7 +227,7 @@ export const TagSelectBase = ({
                                 onPointerEnter={onResize}
                             />
 
-                            <Popover size={size} triggerRef={placeholderRef} style={{ width: popoverWidth }} className={props?.popoverClassName}>
+                            <Popover size={size} triggerRef={placeholderRef} style={{ width: popoverWidth }} className={props.popoverClassName}>
                                 <AriaListBox selectionMode="multiple" className="size-full outline-hidden">
                                     {children}
                                 </AriaListBox>
@@ -284,7 +285,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
 
         event.preventDefault();
 
-        const isFirstTag = tagSelectContext?.selectedItems?.items?.[0]?.id === value;
+        const isFirstTag = tagSelectContext.selectedItems.items?.[0]?.id === value;
 
         switch (event.key) {
             case " ":
@@ -316,7 +317,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
         // previous one from the last tag, as React Aria's TagGroup does, and to the input once no
         // tags are left. For key presses, handleTagKeyDown has already moved it.
         if (event.pointerType !== "keyboard") {
-            const tags = tagSelectContext.selectedItems.items;
+            const tags = tagSelectContext.selectedItems.items ?? [];
             const isLastTag = tags[tags.length - 1]?.id === value;
 
             if (tags.length === 1) {
@@ -331,12 +332,12 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
         tagSelectContext.onRemove(new Set([value]));
     };
 
-    const isSelectionEmpty = tagSelectContext?.selectedItems?.items?.length === 0;
+    const isSelectionEmpty = tagSelectContext.selectedItems.items?.length === 0;
 
     return (
         <div className="relative flex w-full min-w-0 flex-1 flex-row flex-wrap items-center justify-start gap-1.5">
             {!isSelectionEmpty &&
-                tagSelectContext?.selectedItems?.items?.map((value) => (
+                tagSelectContext.selectedItems.items?.map((value) => (
                     <span
                         key={value.id}
                         className={cx(
@@ -344,7 +345,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                             size === "sm" ? "px-1 py-0.75" : "py-0.5 pr-1 pl-1.25",
                         )}
                     >
-                        <Avatar size="xs" alt={value?.label} src={value?.avatarUrl} className="size-4" />
+                        <Avatar size="xs" alt={value.label} src={value.avatarUrl} className="size-4" />
 
                         <p
                             className={cx(
@@ -352,7 +353,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                                 size === "sm" ? "ml-1 text-xs" : "ml-1.25 text-sm",
                             )}
                         >
-                            {tagSelectContext.valueFormatter ? tagSelectContext.valueFormatter(value) : value?.label}
+                            {tagSelectContext.valueFormatter ? tagSelectContext.valueFormatter(value) : value.label}
                         </p>
 
                         <TagCloseX
@@ -416,7 +417,7 @@ export const TagSelectTagsValue = ({ size = "sm", shortcut, placeholder, shortcu
     return (
         <AriaGroup
             {...otherProps}
-            // The disabled state comes from the enclosing combo box, not from this prop.
+            // The disabled state comes from the combo box
             isDisabled={undefined}
             className={({ isFocusWithin, isDisabled, isInvalid }) =>
                 cx(

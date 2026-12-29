@@ -61,16 +61,12 @@ export const InputNumberBase = ({
     wrapperClassName,
     inputClassName,
     orientation = "vertical",
-    ...props
+    ...inputProps
 }: Omit<InputNumberBaseProps, "label" | "hint">) => {
     // If the input is inside a `TextFieldContext`, use its context to simplify applying styles
     const context = useContext(NumberFieldContext);
 
-    const inputSize = context?.size || size;
-
-    // `isRequired` is not an HTML attribute, so it must not reach the input element.
-    const inputProps = { ...props };
-    delete inputProps.isRequired;
+    const inputSize = context.size || size;
 
     return (
         <AriaGroup
@@ -94,7 +90,7 @@ export const InputNumberBase = ({
                     isInvalid && isFocusWithin && "outline-2 -outline-offset-2 outline-error",
                     isFocusWithin && "group-invalid:outline-2 group-invalid:-outline-offset-2 group-invalid:outline-error",
 
-                    context?.wrapperClassName,
+                    context.wrapperClassName,
                     wrapperClassName,
                 )
             }
@@ -105,14 +101,15 @@ export const InputNumberBase = ({
 
             {/* Input field */}
             <AriaInput
-                {...(inputProps as AriaInputProps)}
+                // Omit isRequired to avoid invalid HTML attribute warning
+                {...({ ...inputProps, isRequired: undefined } as AriaInputProps)}
                 ref={ref}
                 placeholder={placeholder}
                 className={cx(
                     "m-0 w-full bg-transparent text-primary ring-0 outline-hidden placeholder:text-placeholder autofill:rounded-lg autofill:text-primary disabled:cursor-not-allowed",
                     orientation === "horizontal" && "text-center",
                     styles[inputSize],
-                    context?.inputClassName,
+                    context.inputClassName,
                     inputClassName,
                 )}
             />

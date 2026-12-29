@@ -8,8 +8,8 @@ import { cx } from "@/utils/cx";
 import type { SelectFooterContent, SelectItemType } from "./select-shared";
 
 /** Renders `footer` content inside the select popover, passing it the select's React Aria state when it is a function. */
-export const SelectFooterSlot = <M extends "single" | "multiple">({ footer }: { footer: SelectFooterContent<M> }) => {
-    const state = useContext(AriaSelectStateContext) as AriaSelectState<SelectItemType, M> | null;
+export const SelectFooterSlot = <TMode extends "single" | "multiple">({ footer }: { footer: SelectFooterContent<TMode> }) => {
+    const state = useContext(AriaSelectStateContext) as AriaSelectState<SelectItemType, TMode> | null;
 
     if (typeof footer !== "function") return footer;
     if (!state) return null;
