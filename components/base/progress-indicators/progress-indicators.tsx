@@ -105,6 +105,8 @@ export interface ProgressBarProps {
      * It receives the raw value and the calculated percentage.
      */
     valueFormatter?: (value: number, valueInPercentage: number) => string | number;
+    /** Accessible name of the progress bar, for when it has no visible label. */
+    "aria-label"?: string;
 }
 
 interface ProgressBarContextValue {
@@ -313,10 +315,10 @@ const ProgressBarFloatingValue = ({ placement = "top", className }: ProgressBarF
 /**
  * A basic progress bar component: the track and its fill, without any text.
  */
-export const ProgressBarBase = ({ value, min, max, type, ticks, className, progressClassName }: ProgressBarProps) => {
+export const ProgressBarBase = ({ value, min, max, type, ticks, className, progressClassName, "aria-label": ariaLabel }: ProgressBarProps) => {
     return (
         <ProgressBarProvider {...{ value, min, max }}>
-            <ProgressBarTrack {...{ type, ticks, className, progressClassName }} />
+            <ProgressBarTrack {...{ type, ticks, className, progressClassName }} aria-label={ariaLabel} />
         </ProgressBarProvider>
     );
 };
@@ -354,12 +356,13 @@ const ProgressBarComponent = ({
     labelPosition,
     className,
     progressClassName,
+    "aria-label": ariaLabel,
 }: ProgressIndicatorWithTextProps) => {
     const positions = Array.isArray(labelPosition) ? labelPosition : labelPosition ? [labelPosition] : [];
     const hasPosition = (position: ProgressBarLabelPosition) => positions.includes(position);
 
     let content = (
-        <ProgressBarTrack {...{ type, ticks, className, progressClassName }} showValue={hasPosition("inset")}>
+        <ProgressBarTrack {...{ type, ticks, className, progressClassName }} aria-label={ariaLabel} showValue={hasPosition("inset")}>
             {hasPosition("top-floating") && <ProgressBarFloatingValue placement="top" />}
             {hasPosition("bottom-floating") && <ProgressBarFloatingValue placement="bottom" />}
         </ProgressBarTrack>
