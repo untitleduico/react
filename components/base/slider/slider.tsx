@@ -138,12 +138,15 @@ export type SliderLabelPosition = keyof typeof labelStyles;
 /** The type set on `Slider.Root`, for the parts inside it. */
 const SliderTypeContext = createContext<SliderType>("circle");
 
-/** Shows a value of 20 as "20%". The `percent` style would show it as "2,000%", because it expects a fraction. */
-export const defaultFormatOptions: Intl.NumberFormatOptions = {
+const defaultFormatOptions: Intl.NumberFormatOptions = {
     style: "unit",
     unit: "percent",
     maximumFractionDigits: 0,
 };
+
+/** Shows a value of 20 as "20%". The `percent` style expects a fraction and would show "2,000%", so it becomes the percent unit. */
+export const getSliderFormatOptions = (formatOptions: Intl.NumberFormatOptions = defaultFormatOptions): Intl.NumberFormatOptions =>
+    formatOptions.style === "percent" ? { ...formatOptions, style: "unit", unit: "percent" } : formatOptions;
 
 export interface SliderRootProps extends AriaSliderProps {
     /**
@@ -162,7 +165,7 @@ const SliderRoot = ({ type = "circle", minValue = 0, maxValue = 100, formatOptio
             <AriaSlider
                 {...props}
                 {...{ minValue, maxValue }}
-                formatOptions={formatOptions ?? defaultFormatOptions}
+                formatOptions={getSliderFormatOptions(formatOptions)}
                 className={(state) => cx("flex flex-col", types[type].root, typeof className === "function" ? className(state) : className)}
             />
         </SliderTypeContext.Provider>
