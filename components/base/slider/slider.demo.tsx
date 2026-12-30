@@ -5,51 +5,51 @@ import { Slider } from "@/components/base/slider/slider";
 import { SliderWithInputs } from "@/components/base/slider/slider-with-inputs";
 
 export const Default = () => {
-    return <Slider defaultValue={[0, 25]} />;
+    return <Slider aria-label="Percentage" defaultValue={[0, 25]} />;
 };
 
 export const BottomLabel = () => {
-    return <Slider defaultValue={[0, 25]} labelPosition="bottom" />;
+    return <Slider aria-label="Percentage" defaultValue={[0, 25]} labelPosition="bottom" />;
 };
 
 export const TopFloating = () => {
-    return <Slider defaultValue={[0, 25]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" defaultValue={[0, 25]} labelPosition="top-floating" />;
 };
 
 export const SingleThumb = () => {
-    return <Slider defaultValue={50} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" defaultValue={50} labelPosition="top-floating" />;
 };
 
 export const Square = () => {
-    return <Slider type="square" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="square" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const Pill = () => {
-    return <Slider type="pill" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="pill" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const PillHandle = () => {
-    return <Slider type="pill-handle" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="pill-handle" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const ThickCircle = () => {
-    return <Slider type="thick-circle" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="thick-circle" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const ThickSquare = () => {
-    return <Slider type="thick-square" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="thick-square" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const ThickInset = () => {
-    return <Slider type="thick-inset" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="thick-inset" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const ThickSubtle = () => {
-    return <Slider type="thick-subtle" defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="thick-subtle" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const ThickSubtleTicks = () => {
-    return <Slider type="thick-subtle" ticks={9} defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <Slider aria-label="Percentage" type="thick-subtle" ticks={9} defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const WithLabels = () => {
@@ -57,6 +57,7 @@ export const WithLabels = () => {
 
     return (
         <Slider
+            aria-label="Percentage"
             value={value}
             onChange={(value) => setValue(value as number[])}
             labelStart={`${value[0]}%`}
@@ -67,15 +68,15 @@ export const WithLabels = () => {
 };
 
 export const WithScale = () => {
-    return <Slider defaultValue={[20, 80]} labelPosition="top-floating" scale />;
+    return <Slider aria-label="Percentage" defaultValue={[20, 80]} labelPosition="top-floating" scale />;
 };
 
 export const WithInputs = () => {
-    return <SliderWithInputs defaultValue={[20, 80]} labelPosition="top-floating" />;
+    return <SliderWithInputs aria-label="Percentage" defaultValue={[20, 80]} labelPosition="top-floating" />;
 };
 
 export const WithInputsAndScale = () => {
-    return <SliderWithInputs defaultValue={[20, 80]} labelPosition="top-floating" scale />;
+    return <SliderWithInputs aria-label="Percentage" defaultValue={[20, 80]} labelPosition="top-floating" scale />;
 };
 
 export const CustomLayout = () => {

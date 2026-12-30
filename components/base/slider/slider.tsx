@@ -1,9 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "@untitledui/icons";
-import type { LabelProps as AriaLabelProps, SliderOutputProps as AriaSliderOutputProps, SliderProps as AriaSliderProps } from "react-aria-components";
+import type {
+    LabelProps as AriaLabelProps,
+    SliderOutputProps as AriaSliderOutputProps,
+    SliderProps as AriaSliderProps,
+    SliderThumbProps as AriaSliderThumbProps,
+} from "react-aria-components";
 import {
     Label as AriaLabel,
     Slider as AriaSlider,
@@ -133,9 +138,10 @@ export type SliderLabelPosition = keyof typeof labelStyles;
 /** The type set on `Slider.Root`, for the parts inside it. */
 const SliderTypeContext = createContext<SliderType>("circle");
 
-// Format thumb value as percentage by default.
-const defaultFormatOptions: Intl.NumberFormatOptions = {
-    style: "percent",
+/** Shows a value of 20 as "20%". The `percent` style would show it as "2,000%", because it expects a fraction. */
+export const defaultFormatOptions: Intl.NumberFormatOptions = {
+    style: "unit",
+    unit: "percent",
     maximumFractionDigits: 0,
 };
 
@@ -179,7 +185,7 @@ const SliderOutput = ({ className, children, ...props }: AriaSliderOutputProps) 
             {...props}
             className={(state) => cx("text-sm font-medium text-tertiary tabular-nums", typeof className === "function" ? className(state) : className)}
         >
-            {children ?? (({ state }) => state.values.map((value) => state.getFormattedValue(value / 100)).join(" – "))}
+            {children ?? (({ state }) => state.values.map((value) => state.getFormattedValue(value)).join(" – "))}
         </AriaSliderOutput>
     );
 };
@@ -200,6 +206,23 @@ const GrabbingCursor = () => {
     return null;
 };
 
+interface SliderThumbProps extends AriaSliderThumbProps {
+    /** The value as assistive technology reads it. Without it the value is formatted with the `formatOptions` of the slider. */
+    valueText?: string;
+}
+
+const SliderThumb = ({ valueText, ...props }: SliderThumbProps) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // React Aria sets the value text from the slider's `formatOptions` and has no prop to change it. It sets it again
+    // whenever the value changes, which can leave `valueText` the same, so this runs after every render.
+    useLayoutEffect(() => {
+        if (valueText !== undefined) inputRef.current?.setAttribute("aria-valuetext", valueText);
+    });
+
+    return <AriaSliderThumb {...props} inputRef={inputRef} />;
+};
+
 export interface SliderTrackProps {
     /**
      * The visual style of the track and its thumbs. Defaults to the type of the `Slider.Root` it is rendered in.
@@ -211,7 +234,7 @@ export interface SliderTrackProps {
      * @default "default"
      */
     labelPosition?: SliderLabelPosition;
-    /** Formats the value shown in the label. Called with the raw thumb value. Without it the value is formatted as a percentage. */
+    /** Formats the value shown in the label. Called with the raw thumb value. Without it the value is formatted with the `formatOptions` of the slider, a percentage by default. */
     labelFormatter?: (value: number) => string;
     /**
      * The number of tick lines on the track of the `thick-subtle` type. They divide the track into `ticks + 1` equal sections.
@@ -259,9 +282,10 @@ const SliderTrack = ({ type: typeProp, labelPosition = "default", labelFormatter
                         <span className={cx("absolute top-1/2 -translate-y-1/2", styles.fill)} style={{ insetInlineStart: fillStart, width: fillWidth }} />
                         {values.map((_, index) => {
                             return (
-                                <AriaSliderThumb
+                                <SliderThumb
                                     key={index}
                                     index={index}
+                                    valueText={labelFormatter?.(getThumbValue(index))}
                                     className={({ isFocusVisible, isDragging }) =>
                                         cx(
                                             "top-1/2 cursor-grab",
@@ -294,11 +318,11 @@ const SliderTrack = ({ type: typeProp, labelPosition = "default", labelFormatter
                                                     labelPosition === "top-floating" && !(isHovered || isDragging || isFocusVisible) && "opacity-0",
                                                 )}
                                             >
-                                                {labelFormatter ? labelFormatter(getThumbValue(index)) : getFormattedValue(getThumbValue(index) / 100)}
+                                                {labelFormatter ? labelFormatter(getThumbValue(index)) : getFormattedValue(getThumbValue(index))}
                                             </AriaSliderOutput>
                                         </>
                                     )}
-                                </AriaSliderThumb>
+                                </SliderThumb>
                             );
                         })}
                     </>

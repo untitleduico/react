@@ -1,13 +1,13 @@
 "use client";
 
-import { useContext, useId, useMemo } from "react";
+import { useId, useMemo } from "react";
 import { cx, sortCx } from "@/utils/cx";
 import type { CreditCardChipType } from "./credit-card-chip";
 import { CreditCardChip } from "./credit-card-chip";
 import { HolographicFoil, HolographicSheen, WatermarkPattern, inkGlow } from "./credit-card-effects";
 import type { CreditCardLogoColor, CreditCardLogoType } from "./credit-card-logo";
 import { CreditCardLogo } from "./credit-card-logo";
-import { MetalSurface, MetalTuningContext, titaniumTuning, useCardLight } from "./credit-card-metal";
+import { MetalSurface, metalTuning, titaniumTuning, useCardLight } from "./credit-card-metal";
 import type { PaypassIconColor } from "./paypass-icon";
 import { PaypassIcon } from "./paypass-icon";
 
@@ -161,7 +161,7 @@ const styles = sortCx({
     },
     "liquid-glass": {
         root: "",
-        // Figma's glass effect can't be built with CSS. This keeps its frost and the highlights on the top and bottom edges.
+        // CSS can't bend the background like real glass. This keeps the frost and the highlights on the top and bottom edges.
         surface: cx(glass, "inset-shadow-[0_1px_rgb(255_255_255/0.35),0_-1px_rgb(255_255_255/0.25)] backdrop-blur-[4px]"),
         stroke: glassStroke,
         text: "text-white",
@@ -321,14 +321,10 @@ export const CreditCard = ({
     const noiseId = useId();
     const metalId = useId();
     const isMetal = theme === "metal" || theme === "titanium";
-    // The look of the metal: a parent can tune the `metal` theme, `titanium` has its own.
-    const outerTuning = useContext(MetalTuningContext);
-    const metalTuning = theme === "titanium" ? titaniumTuning : outerTuning;
-    // The chip of a metal theme goes with the color of the metal.
-    const chipType = isMetal ? metalTuning.color.chip : finish.chip;
+    const tuning = theme === "titanium" ? titaniumTuning : metalTuning;
     // On these themes the light follows the pointer.
     const hasLight = isMetal || theme === "watermark" || theme === "holographic" || theme === "hologram";
-    const reflection = useCardLight(hasLight, metalTuning);
+    const reflection = useCardLight(hasLight, tuning);
     // Lettering, logo and icons that need a filter of the theme
     const markFilter = isMetal ? "[filter:var(--card-engrave)]" : "";
 
@@ -373,9 +369,7 @@ export const CreditCard = ({
                 )}
 
                 {isMetal && (
-                    <MetalTuningContext.Provider value={metalTuning}>
-                        <MetalSurface id={metalId} scale={Number(scale)} frame={theme === "metal"} rim={theme === "metal"} engraving={engraving} />
-                    </MetalTuningContext.Provider>
+                    <MetalSurface id={metalId} tuning={tuning} scale={Number(scale)} frame={theme === "metal"} rim={theme === "metal"} engraving={engraving} />
                 )}
                 {theme === "watermark" && <WatermarkPattern id={metalId} text={watermark ?? company} />}
                 {theme === "holographic" && <HolographicSheen />}
@@ -398,7 +392,7 @@ export const CreditCard = ({
                         <p className={cx("absolute top-4 left-5 text-sm font-semibold", styles[theme].text)}>{cardHolder}</p>
 
                         {chip && (
-                            <CreditCardChip type={chipType} hideBorder={finish.hideChipBorder} className="absolute top-1/2 right-5 z-1 -translate-y-1/2" />
+                            <CreditCardChip type={finish.chip} hideBorder={finish.hideChipBorder} className="absolute top-1/2 right-5 z-1 -translate-y-1/2" />
                         )}
                     </>
                 ) : (
@@ -433,7 +427,7 @@ export const CreditCard = ({
 
                         <p className={cx("absolute top-4 left-5 text-md font-semibold", styles[theme].text)}>{company}</p>
 
-                        {chip && <CreditCardChip type={chipType} hideBorder={finish.hideChipBorder} className="absolute bottom-20.5 left-5 z-1" />}
+                        {chip && <CreditCardChip type={finish.chip} hideBorder={finish.hideChipBorder} className="absolute bottom-20.5 left-5 z-1" />}
                         {paypassIcon && <PaypassIcon color={finish.paypassIcon} className={cx("absolute right-5 bottom-20.5", styles[theme].paypassIcon)} />}
                     </>
                 )}
