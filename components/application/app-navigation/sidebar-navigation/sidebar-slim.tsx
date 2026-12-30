@@ -34,7 +34,7 @@ interface SidebarNavigationSlimProps {
 
 export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hideBorder, hideRightBorder }: SidebarNavigationSlimProps) => {
     const activeItem = [...items, ...footerItems].find((item) => item.href === activeUrl || item.items?.some((subItem) => subItem.href === activeUrl));
-    const [currentItem, setCurrentItem] = useState(activeItem ?? items[1] ?? items[0]);
+    const [currentItem, setCurrentItem] = useState(activeItem ?? items.at(1) ?? items.at(0));
     const [isHovering, setIsHovering] = useState(false);
 
     const isSecondarySidebarVisible = isHovering && Boolean(currentItem?.items?.length);
@@ -68,7 +68,7 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
                             <NavButton
                                 current={currentItem?.href === item.href}
                                 href={item.href}
-                                label={item.label || ""}
+                                label={item.label}
                                 icon={item.icon}
                                 onClick={() => setCurrentItem(item)}
                             />
@@ -82,7 +82,7 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
                                 <li key={item.label}>
                                     <NavButton
                                         current={currentItem?.href === item.href}
-                                        label={item.label || ""}
+                                        label={item.label}
                                         href={item.href}
                                         icon={item.icon}
                                         onClick={() => setCurrentItem(item)}

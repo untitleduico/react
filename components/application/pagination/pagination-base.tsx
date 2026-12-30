@@ -70,7 +70,7 @@ const PaginationRoot = ({ total, siblingCount = 1, boundaryCount, page, onPageCh
             const sortedPages = [...visiblePages].sort((a, b) => a - b);
 
             sortedPages.forEach((value, index) => {
-                const previous = sortedPages[index - 1];
+                const previous = index > 0 ? sortedPages[index - 1] : undefined;
 
                 if (previous !== undefined && value - previous === 2) {
                     // A single hidden page is shown rather than replaced by an ellipsis of the same width
@@ -252,7 +252,7 @@ const Trigger: FC<TriggerProps> = ({ children, style, className, asChild = false
         if (isDisabled) return;
 
         const newPage = direction === "prev" ? currentPage - 1 : currentPage + 1;
-        onPageChange?.(newPage);
+        onPageChange(newPage);
     };
 
     const computedClassName = typeof className === "function" ? className({ isDisabled }) : className;
@@ -323,7 +323,10 @@ const PaginationItem = ({ value, isCurrent, children, style, className, ariaLabe
     const isSelected = isCurrent;
 
     const handleClick = () => {
-        onPageChange?.(value);
+        // `onPageChange` reports a page change, and clicking the current page is not one
+        if (isCurrent) return;
+
+        onPageChange(value);
     };
 
     const computedClassName = typeof className === "function" ? className({ isSelected }) : className;

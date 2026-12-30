@@ -93,8 +93,8 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, isInvalid, size, placehold
 
                             {selectedItem ? (
                                 <section className={cx("flex w-full truncate", sizes[size].textContainer)}>
-                                    <p className={cx("truncate font-medium text-primary", sizes[size].text)}>{selectedItem?.label}</p>
-                                    {selectedItem?.supportingText && <p className={cx("text-tertiary", sizes[size].text)}>{selectedItem?.supportingText}</p>}
+                                    <p className={cx("truncate font-medium text-primary", sizes[size].text)}>{selectedItem.label}</p>
+                                    {selectedItem.supportingText && <p className={cx("text-tertiary", sizes[size].text)}>{selectedItem.supportingText}</p>}
                                 </section>
                             ) : (
                                 <p className={cx("text-placeholder", sizes[size].text)}>{placeholder}</p>

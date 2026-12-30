@@ -4,7 +4,7 @@ import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import type { PieSectorShapeProps, TooltipProps } from "recharts";
 import { Sector, usePlotArea, useXAxisScale, useYAxisScale } from "recharts";
 import type { Props as LegendContentProps } from "recharts/types/component/DefaultLegendContent";
-import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
+import type { NameType, Payload, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import type { Props as DotProps } from "recharts/types/shape/Dot";
 import { cx } from "@/utils/cx";
 
@@ -15,7 +15,7 @@ import { cx } from "@/utils/cx";
  * @param count - The number of items to select.
  * @returns The selected items.
  */
-export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray: T, count: number): Array<T[number]> => {
+export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray: T | undefined, count: number): Array<T[number]> => {
     if (!dataArray || dataArray.length === 0) {
         return [];
     }
@@ -78,7 +78,7 @@ export const ChartLegendContent = ({
                     <span
                         className={cx(
                             "block size-2 rounded-full bg-current ring-[0.5px] ring-alpha-black/10 ring-inset",
-                            (entry.payload as { className?: string })?.className,
+                            (entry.payload as { className?: string } | undefined)?.className,
                         )}
                     />
                     {entry.value}
@@ -87,6 +87,9 @@ export const ChartLegendContent = ({
         </ul>
     );
 };
+
+/** A data point of the chart, which Recharts leaves untyped (`any`). */
+type ChartDataPoint = Payload<ValueType, NameType>["payload"];
 
 interface ChartTooltipContentProps extends TooltipProps<ValueType, NameType> {
     /**
@@ -103,10 +106,10 @@ interface ChartTooltipContentProps extends TooltipProps<ValueType, NameType> {
     /** The category label Recharts passes for the hovered position. Shown as the tooltip heading. */
     label?: string;
     /** The active data points Recharts passes to the `Tooltip` content. Each entry supplies the series name and value rendered as a row in the tooltip. A series without a `name` shows its value alone. */
-    // We have to use `any` here because the `payload` prop is not typed correctly in the `recharts` library.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
+    payload?: ChartDataPoint;
 }
+
+const isNotEmpty = (text: ReactNode) => text !== undefined && text !== null && text !== "";
 
 export const ChartTooltipContent = ({
     active,
@@ -156,16 +159,15 @@ export const ChartTooltipContent = ({
     }
 
     // Pie and radial charts have no category axis, so there is nothing to show as a heading.
-    const hasHeading = !isRadialChart && !isPieChart && label !== undefined && label !== null && label !== "";
+    const hasHeading = !isRadialChart && !isPieChart && isNotEmpty(label);
     const heading = hasHeading ? (labelFormatter ? labelFormatter(label, payload) : label) : null;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rows = (payload as any[]).map((entry, index) => {
+    const rows = (payload as ChartDataPoint[]).map((entry, index) => {
         let name: ReactNode = isRadialChart ? entry.payload?.name : entry.name;
         let value: ReactNode = entry.value;
         // Recharts fills in the `dataKey` as the name of a series that has no `name`. That is a key of the data,
         // often a single letter, so it is not shown: the row then holds the value alone.
-        let hasName = name !== undefined && name !== null && name !== "" && (isRadialChart || entry.name !== entry.dataKey);
+        let hasName = isNotEmpty(name) && (isRadialChart || entry.name !== entry.dataKey);
 
         if (formatter) {
             const formatted = formatter(entry.value, entry.name, entry, index, payload);
@@ -173,7 +175,7 @@ export const ChartTooltipContent = ({
             // Recharts lets a formatter return `[value, name]` to rename the series as well.
             if (Array.isArray(formatted)) {
                 [value, name] = formatted;
-                hasName = name !== undefined && name !== null && name !== "";
+                hasName = isNotEmpty(name);
             } else {
                 value = formatted;
             }
@@ -225,9 +227,7 @@ interface ChartActiveDotProps extends DotProps {
      */
     type?: "line" | "dash";
     /** The data point Recharts passes to the `activeDot` renderer. Accepted so the dot can be dropped straight into a `Line` or `Area`; the marker itself is drawn from `cx` and `cy` only. */
-    // We have to use `any` here because the `payload` prop is not typed correctly in the `recharts` library.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
+    payload?: ChartDataPoint;
 }
 
 export const ChartActiveDot = ({ cx = 0, cy = 0, type = "line" }: ChartActiveDotProps) => {
@@ -247,9 +247,7 @@ interface ChartMarkerProps {
     /** The top and bottom points of the cursor line. Recharts passes them to the `cursor` element of a `Tooltip`. */
     points?: { x: number; y: number }[];
     /** The active data points. Recharts passes them to the `cursor` element of a `Tooltip`. */
-    // We have to use `any` here because the `payload` prop is not typed correctly in the `recharts` library.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
+    payload?: ChartDataPoint;
 }
 
 /** The cursor of a line chart's `Tooltip`: pass it as `<Tooltip cursor={<ChartMarker />} />`. */
@@ -257,7 +255,8 @@ export const ChartMarker = ({ type = "line", points, payload }: ChartMarkerProps
     const id = useId();
     const yScale = useYAxisScale();
 
-    const [top, bottom] = points ?? [];
+    const top = points?.at(0);
+    const bottom = points?.at(1);
 
     if (!top || !bottom) {
         return null;
@@ -268,8 +267,9 @@ export const ChartMarker = ({ type = "line", points, payload }: ChartMarkerProps
     }
 
     // The line hangs from the highest hovered point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const values: number[] = ((payload ?? []) as any[]).map((entry) => yScale?.(entry.value)).filter((value): value is number => typeof value === "number");
+    const values: number[] = ((payload ?? []) as ChartDataPoint[])
+        .map((entry) => yScale?.(entry.value))
+        .filter((value): value is number => typeof value === "number");
     const start = values.length > 0 ? Math.min(...values) : top.y;
     // The fade spans the whole marker, which starts at the top edge of the dot.
     const fadeStart = start - (type === "dash" ? 3 : 6);
@@ -434,8 +434,8 @@ export const ChartPixelArea = <T,>({
         .filter((point): point is { x: number; y: number } => typeof point.x === "number" && typeof point.y === "number")
         .sort((a, b) => a.x - b.x);
 
-    const first = points[0];
-    const last = points[points.length - 1];
+    const first = points.at(0);
+    const last = points.at(-1);
 
     if (!first || !last) {
         return null;

@@ -40,7 +40,7 @@ const isDirectionalMark = (segment: DateSegmentData) => segment.type === "litera
  * an en dash between the date and the time, a tight colon, and "AM" or "PM" right after the time with no space.
  */
 const getLiteralRole = (segments: DateSegmentData[], index: number) => {
-    const segment = segments[index];
+    const segment = segments.at(index);
     if (!segment || segment.type !== "literal") return undefined;
     if (isDirectionalMark(segment)) return "directional-mark";
 
@@ -146,7 +146,7 @@ export const InputDateBase = ({
     // If the input is inside a `TextFieldContext`, use its context to simplify applying styles
     const context = useContext(DateFieldContext);
 
-    const inputSize = context?.size || size;
+    const inputSize = context.size || size;
 
     const sizes = sortCx({
         sm: {
@@ -191,14 +191,14 @@ export const InputDateBase = ({
                     isInvalid && isFocusWithin && "ring-2 ring-error",
                     isFocusWithin && "group-invalid:ring-2 group-invalid:ring-error",
 
-                    context?.wrapperClassName,
+                    context.wrapperClassName,
                     wrapperClassName,
                 )
             }
         >
             {/* Leading icon and Payment icon */}
             {Icon && (
-                <Icon className={cx("pointer-events-none absolute text-fg-quaternary", sizes[inputSize].iconLeading, context?.iconClassName, iconClassName)} />
+                <Icon className={cx("pointer-events-none absolute text-fg-quaternary", sizes[inputSize].iconLeading, context.iconClassName, iconClassName)} />
             )}
 
             {/* Input field */}
@@ -213,7 +213,7 @@ export const InputDateBase = ({
                         className={cx(
                             "absolute cursor-pointer text-fg-quaternary transition duration-200 group-invalid/input:hidden hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover",
                             sizes[inputSize].iconTrailing,
-                            context?.tooltipClassName,
+                            context.tooltipClassName,
                             tooltipClassName,
                         )}
                     >
@@ -227,7 +227,7 @@ export const InputDateBase = ({
                 className={cx(
                     "pointer-events-none absolute hidden size-4 stroke-[2.25px] text-fg-error-secondary group-invalid/input:block",
                     sizes[inputSize].iconTrailing,
-                    context?.tooltipClassName,
+                    context.tooltipClassName,
                     tooltipClassName,
                 )}
             />

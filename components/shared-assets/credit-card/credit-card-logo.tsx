@@ -144,7 +144,6 @@ const hologramFoilStyle: CSSProperties = { transform: "translateX(calc(var(--car
 const HologramFoil = ({ id }: { id: string }) => (
     <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="168" y2="0" gradientTransform="rotate(20)">
         {HOLOGRAM_STOPS.map((color, index) => (
-            // eslint-disable-next-line react/no-array-index-key -- the colors repeat, so only the position tells the stops apart
             <stop key={index} offset={index / (HOLOGRAM_STOPS.length - 1)} stopColor={color} />
         ))}
     </linearGradient>
