@@ -3,7 +3,7 @@
 import { useContext, useId } from "react";
 import { Minus, Plus } from "@untitledui/icons";
 import type { SliderProps as AriaSliderProps } from "react-aria-components";
-import { Label as AriaLabel, NumberField as AriaNumberField, Slider as AriaSlider, SliderStateContext as AriaSliderStateContext } from "react-aria-components";
+import { NumberField as AriaNumberField, Slider as AriaSlider, SliderStateContext as AriaSliderStateContext } from "react-aria-components";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputBase } from "@/components/base/input/input";
 import type { SliderTrackProps } from "@/components/base/slider/slider";
@@ -112,8 +112,6 @@ export const SliderWithInputs = ({
 
                 return (
                     <>
-                        <AriaLabel className="hidden" />
-
                         {(showButtons || (showInputs && isRange)) && (
                             <div className="flex gap-1.5">
                                 {showButtons && <SliderStepButton direction="decrease" label="Decrease" />}
