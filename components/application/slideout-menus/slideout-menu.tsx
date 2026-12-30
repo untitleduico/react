@@ -1,10 +1,11 @@
 "use client";
 
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent } from "react";
 import type {
     HeadingProps as AriaHeadingProps,
     SheetContentProps as AriaSheetContentProps,
     SheetOverlayProps as AriaSheetOverlayProps,
+    SheetRenderProps as AriaSheetRenderProps,
 } from "react-aria-components";
 import {
     Heading as AriaHeading,
@@ -30,7 +31,7 @@ interface SlideoutMenuProps
         Pick<AriaSheetContentProps, "aria-label" | "aria-labelledby"> {
     /** The content of the menu. Can be a render prop that receives a `close` function. */
     children: AriaSheetContentProps["children"];
-    /** Whether the menu closes when the user swipes it away, presses outside of it or presses Escape. */
+    /** Whether the menu closes when the user swipes it away or presses outside of it. Escape closes the menu either way. */
     isDismissable?: boolean;
     /** The class name applied to the sliding panel. */
     className?: string;
@@ -47,6 +48,7 @@ const Menu = ({
     className,
     dialogClassName,
     isDismissable,
+    render,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     ...props
@@ -56,9 +58,25 @@ const Menu = ({
     // Keeps menus and popovers of other libraries opened from inside the slideout usable.
     useForeignOverlaysOnTop();
 
+    // `preventDismissal` turns off Escape along with swiping and presses outside, so a menu that isn't dismissable handles it here.
+    const onKeyDown = (event: KeyboardEvent<HTMLElement>, state: AriaSheetRenderProps["state"]) => {
+        if (isDismissable || event.key !== "Escape" || event.nativeEvent.isComposing) return;
+        // React also passes on the keys pressed in overlays opened from the menu, which close themselves.
+        if (!event.currentTarget.contains(event.target as Element)) return;
+
+        event.stopPropagation();
+        event.preventDefault();
+        state.close();
+    };
+
     return (
         <AriaSheetOverlay
             {...props}
+            render={(domProps, renderProps) => {
+                const overlayProps = { ...domProps, onKeyDown: (event: KeyboardEvent<HTMLElement>) => onKeyDown(event, renderProps.state) };
+
+                return render ? render(overlayProps, renderProps) : <div {...overlayProps} />;
+            }}
             position="end"
             preventDismissal={!isDismissable}
             {...(host && !props.UNSTABLE_portalContainer
