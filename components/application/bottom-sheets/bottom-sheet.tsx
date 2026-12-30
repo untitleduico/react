@@ -388,7 +388,7 @@ const MenuItem = ({ label, children, icon, avatarUrl, addon, showChevron, select
 
     return (
         <AriaMenuItem
-            textValue={label}
+            textValue={label ?? (typeof children === "string" ? children : undefined)}
             {...props}
             className={(state) =>
                 cx(
