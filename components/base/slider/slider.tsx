@@ -390,7 +390,6 @@ const SliderComponent = ({ labelPosition, labelFormatter, ticks, labelStart, lab
 
     return (
         <SliderRoot {...rest}>
-            <AriaLabel className="hidden" />
             {hasLabels && (
                 <div className="flex gap-3 text-sm font-medium text-tertiary">
                     <span className="flex-1">{labelStart}</span>
