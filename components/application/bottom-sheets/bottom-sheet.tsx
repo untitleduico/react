@@ -42,6 +42,9 @@ const backdropKeyframes = (
     <style href={BACKDROP_ANIMATION} precedence="default">{`@keyframes ${BACKDROP_ANIMATION} { from { opacity: 0; } to { opacity: 1; } }`}</style>
 );
 
+/** Marks the scroll container while a mouse drags the sheet and while the sheet glides to its snap point. */
+const DRAGGED = "data-dragged";
+
 const INTERACTIVE =
     "a, button, input, select, textarea, label, [contenteditable], [role=button], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=slider], [role=switch], [role=tab]";
 
@@ -73,25 +76,53 @@ const useMouseDrag = () =>
         const scroller = sheet?.closest<HTMLElement>("[data-sheet-scroll]");
         if (!sheet || !scroller) return;
 
+        let drag: AbortController | undefined;
+        let isGliding = false;
+
+        // The overlay turns snapping off while the attribute is set, so React Aria's own `scroll-snap-type` stays as it is.
+        const pauseSnapping = () => scroller.setAttribute(DRAGGED, "");
+        const resumeSnapping = () => {
+            isGliding = false;
+            scroller.removeEventListener("scrollend", resumeSnapping);
+            scroller.removeAttribute(DRAGGED);
+        };
+
+        const endDrag = () => {
+            drag?.abort();
+            drag = undefined;
+            document.documentElement.style.userSelect = "";
+        };
+
         const onPointerDown = (event: PointerEvent) => {
             const target = event.target as Element;
             if (event.pointerType !== "mouse" || event.button !== 0 || target.closest(INTERACTIVE)) return;
             // Content that is scrolled down scrolls back up first, as it does with touch.
             for (let el: Element | null = target; el && el !== sheet; el = el.parentElement) if (el.scrollTop > 0) return;
 
+            let isDragging = false;
+            const startDrag = () => {
+                isDragging = true;
+                pauseSnapping();
+                document.documentElement.style.userSelect = "none";
+                document.getSelection()?.removeAllRanges();
+            };
+
+            // Pressing a sheet that is still gliding stops it where it is.
+            if (isGliding) {
+                isGliding = false;
+                scroller.removeEventListener("scrollend", resumeSnapping);
+                scroller.scrollTo({ top: scroller.scrollTop, behavior: "instant" });
+                startDrag();
+            }
+
             const startY = event.clientY;
             const startScroll = scroller.scrollTop;
-            const snapType = scroller.style.scrollSnapType;
-            let isDragging = false;
             let last = { y: startY, time: event.timeStamp, velocity: 0 };
 
             const onPointerMove = (move: PointerEvent) => {
                 if (!isDragging) {
                     if (Math.abs(move.clientY - startY) < 4) return;
-                    isDragging = true;
-                    scroller.style.scrollSnapType = "none";
-                    document.documentElement.style.userSelect = "none";
-                    document.getSelection()?.removeAllRanges();
+                    startDrag();
                 }
                 const elapsed = move.timeStamp - last.time;
                 if (elapsed > 0) last = { y: move.clientY, time: move.timeStamp, velocity: (move.clientY - last.y) / elapsed };
@@ -99,11 +130,8 @@ const useMouseDrag = () =>
             };
 
             const onPointerUp = (up: PointerEvent) => {
-                window.removeEventListener("pointermove", onPointerMove);
-                window.removeEventListener("pointerup", onPointerUp);
-                window.removeEventListener("pointercancel", onPointerUp);
+                endDrag();
                 if (!isDragging) return;
-                document.documentElement.style.userSelect = "";
                 // A drag ends with a click on the element under the pointer, which shouldn't count as a press.
                 const stopClick = (click: MouseEvent) => click.stopPropagation();
                 window.addEventListener("click", stopClick, { capture: true, once: true });
@@ -116,21 +144,26 @@ const useMouseDrag = () =>
                 const ahead = Math.abs(velocity) > 0.3 ? positions.filter((position) => (velocity > 0 ? position < current : position > current)) : [];
                 const [target = current] = (ahead.length ? ahead : positions).sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
 
-                const restoreSnapping = () => {
-                    scroller.style.scrollSnapType = snapType;
-                };
-                if (Math.abs(target - current) < 1) return restoreSnapping();
-                scroller.addEventListener("scrollend", restoreSnapping, { once: true });
+                if (Math.abs(target - current) < 1) return resumeSnapping();
+                isGliding = true;
+                scroller.addEventListener("scrollend", resumeSnapping);
                 scroller.scrollTo({ top: target, behavior: "smooth" });
             };
 
-            window.addEventListener("pointermove", onPointerMove);
-            window.addEventListener("pointerup", onPointerUp);
-            window.addEventListener("pointercancel", onPointerUp);
+            drag?.abort();
+            drag = new AbortController();
+            const { signal } = drag;
+            window.addEventListener("pointermove", onPointerMove, { signal });
+            window.addEventListener("pointerup", onPointerUp, { signal });
+            window.addEventListener("pointercancel", onPointerUp, { signal });
         };
 
         sheet.addEventListener("pointerdown", onPointerDown);
-        return () => sheet.removeEventListener("pointerdown", onPointerDown);
+        return () => {
+            sheet.removeEventListener("pointerdown", onPointerDown);
+            if (drag) endDrag();
+            resumeSnapping();
+        };
     }, []);
 
 interface BottomSheetProps
@@ -182,7 +215,7 @@ const Root = ({
             {...(host && !props.UNSTABLE_portalContainer
                 ? { UNSTABLE_portalContainer: host, style: withHostLayerOffset(host, undefined), [IN_HOST_LAYER]: "" }
                 : {})}
-            className={cx("group/bottom-sheet z-50 outline-hidden", overlayClassName)}
+            className={cx("group/bottom-sheet z-50 outline-hidden **:data-dragged:snap-none!", overlayClassName)}
         >
             {backdropKeyframes}
             {/* With snap points the backdrop stays clear up to the last snap point and fades in from there to the fully open sheet. A sheet opened from another sheet doesn't dim the page twice. */}
