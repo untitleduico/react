@@ -1,43 +1,26 @@
 "use client";
 
 import type { CSSProperties, PointerEvent } from "react";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /** Where the light rests while the card isn't hovered, as a fraction of its width and height. */
 const REST = { x: 0.3, y: 0.15 };
 
 /** How much of the red, green and blue light a metal reflects, each from 0 to 1. */
-export interface MetalTint {
+interface MetalTint {
     red: number;
     green: number;
     blue: number;
 }
 
-/** The color of a metal: the tint of its brushed surface and of the faces of its lettering, and the chip that goes with it. */
-export interface MetalColor {
+/** The color of a metal: the tint of its brushed surface and of the faces of its lettering. */
+interface MetalColor {
     surface: MetalTint;
     face: MetalTint;
-    chip: "silver" | "gold";
 }
 
-export const metalColors = {
-    steel: { surface: { red: 0.8, green: 0.81, blue: 0.84 }, face: { red: 1, green: 1, blue: 1 }, chip: "silver" },
-    gold: { surface: { red: 0.95, green: 0.72, blue: 0.38 }, face: { red: 1, green: 0.9, blue: 0.66 }, chip: "gold" },
-    "rose-gold": {
-        surface: { red: 0.95, green: 0.64, blue: 0.56 },
-        face: { red: 1, green: 0.84, blue: 0.78 },
-        chip: "gold",
-    },
-    // White coated titanium. Its lettering is etched, which leaves it a darker gray than the coating.
-    titanium: {
-        surface: { red: 0.97, green: 0.97, blue: 0.96 },
-        face: { red: 0.62, green: 0.62, blue: 0.63 },
-        chip: "silver",
-    },
-} satisfies Record<string, MetalColor>;
-
-/** The values that shape the look of the metal theme. */
-export interface MetalTuning {
+/** The values that shape the look of a metal theme. */
+interface MetalTuning {
     /** The color of the metal. */
     color: MetalColor;
     /** How dark the shadow is that the lettering casts on the card, from 0 to 1. */
@@ -76,8 +59,9 @@ export interface MetalTuning {
     maxTilt: number;
 }
 
+/** The look of the `metal` theme: brushed steel with raised lettering. */
 export const metalTuning: MetalTuning = {
-    color: metalColors.steel,
+    color: { surface: { red: 0.8, green: 0.81, blue: 0.84 }, face: { red: 1, green: 1, blue: 1 } },
     edgeShadow: 0.3,
     edgeHighlight: 0.5,
     ambient: 0.35,
@@ -100,7 +84,8 @@ export const metalTuning: MetalTuning = {
 /** The look of the `titanium` theme: a white, matte coating with a faint brushing and lettering etched into it. */
 export const titaniumTuning: MetalTuning = {
     ...metalTuning,
-    color: metalColors.titanium,
+    // Etching leaves the lettering a darker gray than the coating.
+    color: { surface: { red: 0.97, green: 0.97, blue: 0.96 }, face: { red: 0.62, green: 0.62, blue: 0.63 } },
     matte: 0.86,
     lettering: "etched",
     grooveDepth: 0.6,
@@ -111,9 +96,6 @@ export const titaniumTuning: MetalTuning = {
     ambient: 0.45,
     shine: 0.5,
 };
-
-/** Lets a parent override the look of the metal theme, for tuning it. */
-export const MetalTuningContext = createContext<MetalTuning>(metalTuning);
 
 /** The size of the card before it is scaled, in pixels. */
 const CARD = { width: 316, height: 190 };
@@ -460,6 +442,7 @@ export const useCardLight = (isEnabled: boolean, tuning: MetalTuning) => {
 
 interface EngraveFilterProps {
     id: string;
+    tuning: MetalTuning;
     /** How far the shape stands out of the surface. */
     depth: number;
     /** How soft its edges are. */
@@ -471,8 +454,7 @@ interface EngraveFilterProps {
  * that face the light shine and the others fall into shade, and the shape casts a small shadow. Etched lettering is sunk
  * into the surface, so the edges on the side of the light are the ones in shade, and it casts no shadow.
  */
-const EngraveFilter = ({ id, depth: baseDepth, softness: baseSoftness }: EngraveFilterProps) => {
-    const tuning = useContext(MetalTuningContext);
+const EngraveFilter = ({ id, tuning, depth: baseDepth, softness: baseSoftness }: EngraveFilterProps) => {
     const depth = baseDepth * tuning.depth;
     const softness = baseSoftness * tuning.softness;
     const isEtched = tuning.lettering === "etched";
@@ -568,6 +550,8 @@ const RING_MASK = "[mask:linear-gradient(black,black)_content-box_exclude,linear
 interface MetalSurfaceProps {
     /** Base for the ids of the engraving filters. The card points `--card-engrave` and `--card-engrave-fine` at them. */
     id: string;
+    /** The look of the metal. */
+    tuning: MetalTuning;
     /**
      * How much larger or smaller than its natural size the card is drawn.
      * @default 1
@@ -591,8 +575,7 @@ interface MetalSurfaceProps {
  * The surface of the metal theme: the reflection of a room in brushed steel with fine vertical grooves, the chamfer of the
  * card's edge, and a frame line with a label set into it. Rendered below the card's content.
  */
-export const MetalSurface = ({ id, scale = 1, frame = true, rim = true, engraving }: MetalSurfaceProps) => {
-    const tuning = useContext(MetalTuningContext);
+export const MetalSurface = ({ id, tuning, scale = 1, frame = true, rim = true, engraving }: MetalSurfaceProps) => {
     const surface = useMemo(() => getSurfaceStyles(tuning), [tuning]);
     const rimStyles = useMemo(() => getRimStyles(tuning), [tuning]);
     const pitch = useGroovePitch(scale);
@@ -602,8 +585,8 @@ export const MetalSurface = ({ id, scale = 1, frame = true, rim = true, engravin
         <>
             <svg aria-hidden="true" className="pointer-events-none absolute size-0">
                 <defs>
-                    <EngraveFilter id={`${id}-engrave`} depth={3} softness={0.45} />
-                    <EngraveFilter id={`${id}-engrave-fine`} depth={1.8} softness={0.28} />
+                    <EngraveFilter id={`${id}-engrave`} tuning={tuning} depth={3} softness={0.45} />
+                    <EngraveFilter id={`${id}-engrave-fine`} tuning={tuning} depth={1.8} softness={0.28} />
                 </defs>
             </svg>
 
