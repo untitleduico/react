@@ -59,7 +59,7 @@ export const useClipboard = (): UseClipboardReturnType => {
     };
 
     const copy = useCallback(async (text: string, id?: string) => {
-        if (navigator.clipboard && window.isSecureContext) {
+        if ("clipboard" in navigator && window.isSecureContext) {
             try {
                 await navigator.clipboard.writeText(text);
 

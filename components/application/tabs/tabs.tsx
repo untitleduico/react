@@ -81,13 +81,13 @@ const getHorizontalStyles = ({ size, fullWidth }: { size?: "sm" | "md"; fullWidt
     line: "gap-2",
 });
 
-interface TabListComponentProps<T extends object, K extends Orientation> extends Omit<AriaTabListProps<T>, "items"> {
+interface TabListComponentProps<T extends object, TOrientation extends Orientation> extends Omit<AriaTabListProps<T>, "items"> {
     /** The size of the tab list. */
     size?: keyof typeof sizes;
     /** The type of the tab list. */
-    type?: TabTypeColors<K>;
+    type?: TabTypeColors<TOrientation>;
     /** The orientation of the tab list. */
-    orientation?: K;
+    orientation?: TOrientation;
     /** The items of the tab list. When provided, tabs are rendered automatically via the render function in children. */
     items?: T[];
     /** Whether the tab list is full width. */

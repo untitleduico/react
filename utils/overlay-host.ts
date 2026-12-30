@@ -78,11 +78,20 @@ const getFocusedHost = () => focusedHost;
 
 const noHost = () => null;
 
+/** Whether `target` is in one of our overlays inside a host layer, or is the input of an open combobox whose list is in one. */
+const isInHostedOverlay = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return false;
+    if (target.closest(`[${IN_HOST_LAYER}]`)) return true;
+    const listId = target.getAttribute("aria-expanded") === "true" && target.getAttribute("aria-controls");
+    return !!listId && !!document.getElementById(listId)?.closest(`[${IN_HOST_LAYER}]`);
+};
+
 /**
  * Escape inside our overlay should close our overlay only. Radix handles
  * Escape in a capture listener on `document`, before React sees the key, and
- * skips it when the event is already `defaultPrevented`. A capture listener
- * on `window` runs first; React Aria does not look at `defaultPrevented`.
+ * skips it when the event is already `defaultPrevented`. So the event reads as
+ * prevented from `window` until it has passed `document`, and as it really is
+ * after that: React Aria's `Autocomplete` ignores an Escape that is prevented.
  */
 let escapeGuard = false;
 const guardEscape = () => {
@@ -91,10 +100,12 @@ const guardEscape = () => {
     window.addEventListener(
         "keydown",
         (event) => {
-            if (event.key === "Escape" && event.target instanceof Element && event.target.closest(`[${IN_HOST_LAYER}]`)) event.preventDefault();
+            if (event.key === "Escape" && isInHostedOverlay(event.target))
+                Object.defineProperty(event, "defaultPrevented", { value: true, configurable: true });
         },
         true,
     );
+    document.documentElement.addEventListener("keydown", (event) => Reflect.deleteProperty(event, "defaultPrevented"), true);
 };
 
 /**

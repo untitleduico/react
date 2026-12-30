@@ -172,7 +172,7 @@ const AvatarRadius = ({ avatars = [], ...props }: AvatarRadiusProps) => {
             ))}
 
             {avatars.slice(0, avatarSlots.length).map((avatar, i) => {
-                const slot = avatarSlots[i];
+                const slot = avatarSlots.at(i);
                 if (!slot) return null;
 
                 const rad = (slot.angle * Math.PI) / 180;

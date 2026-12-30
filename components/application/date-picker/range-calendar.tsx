@@ -57,7 +57,7 @@ interface RangePresetButtonProps extends HTMLAttributes<HTMLButtonElement> {
 export const RangePresetButton = ({ value, className, children, ...props }: RangePresetButtonProps) => {
     const context = useSlottedContext(RangeCalendarContext);
 
-    const isSelected = context?.value?.start?.compare(value.start) === 0 && context?.value?.end?.compare(value.end) === 0;
+    const isSelected = context?.value?.start.compare(value.start) === 0 && context.value.end.compare(value.end) === 0;
 
     return (
         <button
