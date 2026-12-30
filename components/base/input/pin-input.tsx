@@ -27,15 +27,7 @@ const PinInputContext = createContext<PinInputContextType>({
     invalid: false,
 });
 
-export const usePinInputContext = () => {
-    const context = useContext(PinInputContext);
-
-    if (!context) {
-        throw new Error("The 'usePinInputContext' hook must be used within a '<PinInput />'");
-    }
-
-    return context;
-};
+export const usePinInputContext = () => useContext(PinInputContext);
 
 interface RootProps extends ComponentPropsWithRef<"div"> {
     /** Sets the dimensions, corner radius and type scale of every slot, plus the gap between them. Shared with the sub-components through context. */
@@ -104,7 +96,7 @@ const Slot = ({
     const { size, disabled, invalid } = usePinInputContext();
     const { slots, isFocused } = useContext(OTPInputContext);
 
-    const slot = slots[index];
+    const slot = slots.at(index);
 
     return (
         <div

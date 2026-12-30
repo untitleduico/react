@@ -62,13 +62,7 @@ export const ButtonGroupItem = ({
     className,
     ...otherProps
 }: PropsWithChildren<ButtonGroupItemProps>) => {
-    const context = useContext(ButtonGroupContext);
-
-    if (!context) {
-        throw new Error("ButtonGroupItem must be used within a ButtonGroup component");
-    }
-
-    const { size } = context;
+    const { size } = useContext(ButtonGroupContext);
 
     const isIcon = (IconLeading || IconTrailing) && !children;
 
