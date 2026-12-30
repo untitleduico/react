@@ -58,9 +58,7 @@ export function useResizeObserver<T extends Element>(options: useResizeObserverO
             resizeObserverInstance.observe(element, { box });
 
             return () => {
-                if (element) {
-                    resizeObserverInstance.unobserve(element);
-                }
+                resizeObserverInstance.unobserve(element);
             };
         }
     }, [onResize, ref, box]);

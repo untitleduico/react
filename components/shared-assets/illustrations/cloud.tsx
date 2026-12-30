@@ -16,13 +16,7 @@ export const CloudIllustration = ({ size = "lg", ...otherProps }: IllustrationPr
     return <Pattern {...otherProps} />;
 };
 
-export const sm = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <SearchLg className="size-6" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
+const sm = ({ className, svgClassName, childrenClassName, children = <SearchLg className="size-6" />, ...otherProps }: Omit<IllustrationProps, "size">) => {
     return (
         <div {...otherProps} className={cx("relative h-30 w-38", className)}>
             <svg viewBox="0 0 152 120" fill="none" className={cx("size-full stroke-inherit text-inherit", svgClassName)}>
@@ -99,13 +93,7 @@ export const sm = ({
     );
 };
 
-export const md = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <SearchLg className="size-7" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
+const md = ({ className, svgClassName, childrenClassName, children = <SearchLg className="size-7" />, ...otherProps }: Omit<IllustrationProps, "size">) => {
     return (
         <div {...otherProps} className={cx("relative h-32 w-43", className)}>
             <svg viewBox="0 0 182 137" fill="none" className={cx("size-full stroke-inherit text-inherit", svgClassName)}>
@@ -183,13 +171,7 @@ export const md = ({
     );
 };
 
-export const lg = ({
-    className,
-    svgClassName,
-    childrenClassName,
-    children = <SearchLg className="size-7" />,
-    ...otherProps
-}: Omit<IllustrationProps, "size">) => {
+const lg = ({ className, svgClassName, childrenClassName, children = <SearchLg className="size-7" />, ...otherProps }: Omit<IllustrationProps, "size">) => {
     return (
         <div {...otherProps} className={cx("relative h-40 w-55", className)}>
             <svg viewBox="0 0 220 160" fill="none" className={cx("size-full stroke-inherit text-inherit", svgClassName)}>

@@ -55,7 +55,7 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
     const value = state?.selectedItem?.value || null;
     const inputValue = state?.inputValue || null;
 
-    const first = inputValue?.split(value?.supportingText)?.[0] || "";
+    const first = inputValue?.split(value?.supportingText)[0] || "";
     const last = inputValue?.split(first)[1];
 
     // React Aria opens the dropdown on focus only, so a click on an input that already has
@@ -148,7 +148,7 @@ export const ComboBox = ({
     const onResize = useCallback(() => {
         if (!placeholderRef.current) return;
 
-        const divRect = placeholderRef.current?.getBoundingClientRect();
+        const divRect = placeholderRef.current.getBoundingClientRect();
 
         setPopoverWidth(divRect.width + "px");
     }, [placeholderRef, setPopoverWidth]);

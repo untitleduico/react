@@ -70,7 +70,7 @@ export const InputBase = ({
     // If the input is inside a `TextFieldContext`, use its context to simplify applying styles
     const context = useContext(TextFieldContext);
 
-    const inputSize = context?.size || size;
+    const inputSize = context.size || size;
 
     const sizes = sortCx({
         sm: {
@@ -115,19 +115,19 @@ export const InputBase = ({
                     isInvalid && isFocusWithin && "ring-2 ring-error",
                     isFocusWithin && "group-invalid:ring-2 group-invalid:ring-error",
 
-                    context?.wrapperClassName,
+                    context.wrapperClassName,
                     wrapperClassName,
                 )
             }
         >
             {/* Leading icon and Payment icon */}
             {Icon && (
-                <Icon className={cx("pointer-events-none absolute text-fg-quaternary", sizes[inputSize].iconLeading, context?.iconClassName, iconClassName)} />
+                <Icon className={cx("pointer-events-none absolute text-fg-quaternary", sizes[inputSize].iconLeading, context.iconClassName, iconClassName)} />
             )}
 
             {/* Input field */}
             <AriaInput
-                {...(inputProps as AriaInputProps)}
+                {...inputProps}
                 ref={ref}
                 required={isRequired}
                 type={type === "password" && isPasswordVisible ? "text" : type}
@@ -135,7 +135,7 @@ export const InputBase = ({
                 className={cx(
                     "m-0 w-full bg-transparent text-primary ring-0 outline-hidden placeholder:text-placeholder autofill:rounded-lg autofill:text-primary disabled:cursor-not-allowed",
                     sizes[inputSize].root,
-                    context?.inputClassName,
+                    context.inputClassName,
                     inputClassName,
                 )}
             />
@@ -147,7 +147,7 @@ export const InputBase = ({
                         className={cx(
                             "absolute cursor-pointer text-fg-quaternary transition duration-100 ease-linear group-invalid/input:hidden hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover",
                             sizes[inputSize].iconTrailing,
-                            context?.tooltipClassName,
+                            context.tooltipClassName,
                             tooltipClassName,
                         )}
                     >
@@ -162,7 +162,7 @@ export const InputBase = ({
                     className={cx(
                         "pointer-events-none absolute hidden size-4 stroke-[2.25px] text-fg-error-secondary group-invalid/input:block",
                         sizes[inputSize].iconTrailing,
-                        context?.tooltipClassName,
+                        context.tooltipClassName,
                         tooltipClassName,
                     )}
                 />
