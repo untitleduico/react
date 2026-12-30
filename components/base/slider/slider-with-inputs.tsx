@@ -7,7 +7,7 @@ import { NumberField as AriaNumberField, Slider as AriaSlider, SliderStateContex
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputBase } from "@/components/base/input/input";
 import type { SliderTrackProps } from "@/components/base/slider/slider";
-import { Slider, defaultFormatOptions } from "@/components/base/slider/slider";
+import { Slider, getSliderFormatOptions } from "@/components/base/slider/slider";
 import { cx } from "@/utils/cx";
 
 interface SliderInputProps {
@@ -104,7 +104,7 @@ export const SliderWithInputs = ({
         <AriaSlider
             {...rest}
             {...{ minValue, maxValue }}
-            formatOptions={formatOptions ?? defaultFormatOptions}
+            formatOptions={getSliderFormatOptions(formatOptions)}
             className={(state) => cx("flex gap-3", typeof className === "function" ? className(state) : className)}
         >
             {({ state }) => {
