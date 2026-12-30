@@ -137,7 +137,7 @@ const CarouselRoot = ({ orientation = "horizontal", opts, setApi, plugins, class
                 carouselRef,
                 api: api,
                 opts,
-                orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
+                orientation,
                 scrollPrev,
                 scrollNext,
                 canScrollPrev,
@@ -202,7 +202,8 @@ const Trigger = ({ className, children, asChild, direction, style, ...props }: T
     const handleClick = () => {
         if (isDisabled) return;
 
-        direction === "prev" ? scrollPrev() : scrollNext();
+        if (direction === "prev") scrollPrev();
+        else scrollNext();
     };
 
     const computedClassName = typeof className === "function" ? className({ isDisabled }) : className;

@@ -2,7 +2,7 @@
 
 import type { TooltipProps } from "recharts";
 import type { Props as LegendContentProps } from "recharts/types/component/DefaultLegendContent";
-import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
+import type { NameType, Payload, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import type { Props as DotProps } from "recharts/types/shape/Dot";
 import { cx } from "@/utils/cx";
 
@@ -13,7 +13,7 @@ import { cx } from "@/utils/cx";
  * @param count - The number of items to select.
  * @returns The selected items.
  */
-export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray: T, count: number): Array<T[number]> => {
+export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray: T | undefined, count: number): Array<T[number]> => {
     if (!dataArray || dataArray.length === 0) {
         return [];
     }
@@ -74,7 +74,7 @@ export const ChartLegendContent = ({
                     <span
                         className={cx(
                             "block size-2 rounded-full bg-current ring-[0.5px] ring-black/10 ring-inset",
-                            (entry.payload as { className?: string })?.className,
+                            (entry.payload as { className?: string } | undefined)?.className,
                         )}
                     />
                     {entry.value}
@@ -84,6 +84,9 @@ export const ChartLegendContent = ({
     );
 };
 
+/** A data point of the chart, which Recharts leaves untyped (`any`). */
+type ChartDataPoint = Payload<ValueType, NameType>["payload"];
+
 interface ChartTooltipContentProps extends TooltipProps<ValueType, NameType> {
     /** Whether the tooltip belongs to a Recharts `RadialBarChart`. When a single point is hovered, the supporting line is read from `payload[0].payload.name` instead of the axis label. */
     isRadialChart?: boolean;
@@ -92,9 +95,7 @@ interface ChartTooltipContentProps extends TooltipProps<ValueType, NameType> {
     /** The category label Recharts passes for the hovered position. Used as the tooltip heading when several series are active, and as the supporting line otherwise. */
     label?: string;
     /** The active data points Recharts passes to the `Tooltip` content. Each entry supplies the series name and value rendered as a row in the tooltip. */
-    // We have to use `any` here because the `payload` prop is not typed correctly in the `recharts` library.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
+    payload?: ChartDataPoint;
 }
 
 export const ChartTooltipContent = ({ active, payload, label, isRadialChart, isPieChart, formatter, labelFormatter }: ChartTooltipContentProps) => {
@@ -140,9 +141,7 @@ export const ChartTooltipContent = ({ active, payload, label, isRadialChart, isP
 
 interface ChartActiveDotProps extends DotProps {
     /** The data point Recharts passes to the `activeDot` renderer. Accepted so the dot can be dropped straight into a `Line` or `Area`; the marker itself is drawn from `cx` and `cy` only. */
-    // We have to use `any` here because the `payload` prop is not typed correctly in the `recharts` library.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
+    payload?: ChartDataPoint;
 }
 
 export const ChartActiveDot = ({ cx = 0, cy = 0 }: ChartActiveDotProps) => {
