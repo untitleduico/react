@@ -79,6 +79,7 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
 
     return (
         <AriaMenuItem
+            textValue={label ?? (typeof children === "string" ? children : undefined)}
             {...props}
             className={(state) =>
                 cx(

@@ -110,11 +110,20 @@ interface RangeCalendarProps extends AriaRangeCalendarProps<DateValue> {
     showPresetsOnDesktop?: boolean;
 }
 
-export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = false, showPresetsOnDesktop = false, ...props }: RangeCalendarProps) => {
+export const RangeCalendar = ({
+    highlightedDates,
+    presets,
+    visibleDuration,
+    showOutOfRangeDates = false,
+    showPresetsOnDesktop = false,
+    ...props
+}: RangeCalendarProps) => {
     const isDesktop = useBreakpoint("md");
     const context = useSlottedContext(RangeCalendarContext);
 
     const ContextWrapper = context ? Fragment : RangeCalendarContextProvider;
+
+    const isHighlighted = (date: CalendarDate) => highlightedDates?.some((highlightedDate) => date.compare(highlightedDate) === 0);
 
     const visibleDurationMonths = visibleDuration?.months || (isDesktop ? 2 : 1);
 
@@ -165,7 +174,7 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                             )}
                         </AriaCalendarGridHeader>
                         <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
-                            {(date) => <CalendarCell date={date} showOutOfRangeDates={showOutOfRangeDates} />}
+                            {(date) => <CalendarCell date={date} isHighlighted={isHighlighted(date)} showOutOfRangeDates={showOutOfRangeDates} />}
                         </AriaCalendarGridBody>
                     </AriaCalendarGrid>
                 </div>
@@ -189,7 +198,7 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                                 )}
                             </AriaCalendarGridHeader>
                             <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
-                                {(date) => <CalendarCell date={date} />}
+                                {(date) => <CalendarCell date={date} isHighlighted={isHighlighted(date)} />}
                             </AriaCalendarGridBody>
                         </AriaCalendarGrid>
                     </div>

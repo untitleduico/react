@@ -161,7 +161,7 @@ const styles = sortCx({
     },
     "liquid-glass": {
         root: "",
-        // Figma's glass effect can't be built with CSS. This keeps its frost and the highlights on the top and bottom edges.
+        // CSS can't bend the background like real glass. This keeps the frost and the highlights on the top and bottom edges.
         surface: cx(glass, "inset-shadow-[0_1px_rgb(255_255_255/0.35),0_-1px_rgb(255_255_255/0.25)] backdrop-blur-[4px]"),
         stroke: glassStroke,
         text: "text-white",

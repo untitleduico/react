@@ -43,7 +43,7 @@ const GOLD_SHAPE =
 
 const GoldTick = ({ className }: { className?: string }) => {
     // Gradient and mask ids must be unique per instance so several ticks on one page don't clash.
-    // The stops take the yellow palette colors from Figma (300, 400, 500 and 600) through currentColor.
+    // The stops take the yellow palette colors (300, 400, 500 and 600) through currentColor.
     const id = useId().replace(/:/g, "");
 
     return (
