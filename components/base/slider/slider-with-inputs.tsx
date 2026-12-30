@@ -7,7 +7,7 @@ import { Label as AriaLabel, NumberField as AriaNumberField, Slider as AriaSlide
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputBase } from "@/components/base/input/input";
 import type { SliderTrackProps } from "@/components/base/slider/slider";
-import { Slider } from "@/components/base/slider/slider";
+import { Slider, defaultFormatOptions } from "@/components/base/slider/slider";
 import { cx } from "@/utils/cx";
 
 interface SliderInputProps {
@@ -104,12 +104,6 @@ export const SliderWithInputs = ({
     className,
     ...rest
 }: SliderWithInputsProps) => {
-    // Format thumb value as percentage by default.
-    const defaultFormatOptions: Intl.NumberFormatOptions = {
-        style: "percent",
-        maximumFractionDigits: 0,
-    };
-
     return (
         <AriaSlider
             {...rest}
