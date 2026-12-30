@@ -28,10 +28,6 @@ export const useFormFieldContext = () => {
     const { getFieldState, formState } = useFormContext();
     const fieldState = getFieldState(context.name, formState);
 
-    if (!context) {
-        throw new Error("The 'useFormContext' hook must be used within a '<FormField />'");
-    }
-
     return { ...context, ...fieldState };
 };
 

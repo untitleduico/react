@@ -47,7 +47,7 @@ export const TableRowActionsDropdown = () => (
     </Dropdown.Root>
 );
 
-const TableContext = createContext<{ size: "sm" | "md" }>({ size: "md" });
+const TableContext = createContext<{ size?: "sm" | "md" }>({ size: "md" });
 
 const TableCardRoot = ({
     children,
@@ -120,7 +120,7 @@ const TableRoot = ({ className, size = "md", ...props }: TableRootProps) => {
     const context = useContext(TableContext);
 
     return (
-        <TableContext.Provider value={{ size: context?.size ?? size }}>
+        <TableContext.Provider value={{ size: context.size ?? size }}>
             <div className="overflow-x-auto">
                 <AriaTable className={(state) => cx("w-full overflow-x-hidden", typeof className === "function" ? className(state) : className)} {...props} />
             </div>
@@ -227,8 +227,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
 };
 TableHead.displayName = "TableHead";
 
-interface TableRowProps<T extends object>
-    extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, "children" | "className" | "onClick" | "slot" | "style" | "id"> {
+interface TableRowProps<T extends object> extends AriaRowProps<T>, Omit<ComponentPropsWithRef<"tr">, keyof AriaRowProps<T> | "slot"> {
     /** Whether the row keeps a secondary background while it is selected. */
     highlightSelectedRow?: boolean;
     /** Controls the height of the row. Falls back to the size inherited from the table. */
