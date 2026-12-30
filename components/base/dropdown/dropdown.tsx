@@ -162,11 +162,11 @@ const DropdownSeparator = (props: AriaSeparatorProps) => {
     return <AriaSeparator {...props} className={cx("my-[3.5px] h-px w-full bg-border-secondary", props.className)} />;
 };
 
-const DropdownDotsButton = (props: AriaButtonProps & RefAttributes<HTMLButtonElement>) => {
+const DropdownDotsButton = ({ "aria-label": ariaLabel, ...props }: AriaButtonProps & RefAttributes<HTMLButtonElement>) => {
     return (
         <AriaButton
             {...props}
-            aria-label="Open menu"
+            aria-label={ariaLabel?.trim() || "Open menu"}
             className={(state) =>
                 cx(
                     "cursor-pointer rounded-md text-fg-quaternary outline-focus-ring transition duration-100 ease-linear",

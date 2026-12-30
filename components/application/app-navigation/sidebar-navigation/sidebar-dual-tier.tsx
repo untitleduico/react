@@ -40,7 +40,7 @@ export const SidebarNavigationDualTier = ({
     accountItems,
 }: SidebarNavigationDualTierProps) => {
     const activeItem = [...items, ...footerItems].find((item) => item.href === activeUrl || item.items?.some((subItem) => subItem.href === activeUrl));
-    const [currentItem, setCurrentItem] = useState(activeItem ?? items[1] ?? items[0]);
+    const [currentItem, setCurrentItem] = useState(activeItem ?? items.at(1) ?? items.at(0));
     const [isHovering, setIsHovering] = useState(false);
 
     const isSecondarySidebarVisible = isHovering && Boolean(currentItem?.items?.length);

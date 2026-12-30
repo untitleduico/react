@@ -81,7 +81,6 @@ export const WatermarkPattern = ({ id, text }: WatermarkPatternProps) => {
                     </mask>
                     <linearGradient id={`${id}-foil`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={3 * CARD.width} y2="0" gradientTransform="rotate(25)">
                         {stops.map((color, index) => (
-                            // eslint-disable-next-line react/no-array-index-key -- the colors repeat, so only the position tells the stops apart
                             <stop key={index} offset={index / (stops.length - 1)} stopColor={color} />
                         ))}
                     </linearGradient>

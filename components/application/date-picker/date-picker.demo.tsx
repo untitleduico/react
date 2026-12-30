@@ -10,7 +10,6 @@ import {
     DateRangePicker as AriaDateRangePicker,
     Dialog as AriaDialog,
     Group as AriaGroup,
-    Popover as AriaPopover,
     DateField,
     useLocale,
 } from "react-aria-components";
@@ -18,6 +17,7 @@ import { Button } from "@/components/base/buttons/button";
 import { InputDateBase } from "@/components/base/input/input-date";
 import { Select } from "@/components/base/select/select";
 import { cx } from "@/utils/cx";
+import { OverlayPopover } from "@/utils/overlay-popover";
 import { Calendar } from "./calendar";
 import { DatePicker } from "./date-picker";
 import { DateRangePicker } from "./date-range-picker";
@@ -102,9 +102,9 @@ export const DateTimePickerDemo = () => {
                     )}
                 </Button>
             </AriaGroup>
-            <AriaPopover
+            <OverlayPopover
                 offset={8}
-                placement="bottom right"
+                placement="bottom end"
                 className={({ isEntering, isExiting }) =>
                     cx(
                         "origin-(--trigger-anchor-point) will-change-transform",
@@ -191,7 +191,7 @@ export const DateTimePickerDemo = () => {
                         </>
                     )}
                 </AriaDialog>
-            </AriaPopover>
+            </OverlayPopover>
         </AriaDatePicker>
     );
 };

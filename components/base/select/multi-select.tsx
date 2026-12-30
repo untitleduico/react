@@ -206,8 +206,7 @@ const MultiSelectRoot = ({
 
     const value = useMemo(() => toKeyArray(selectedKeys, items), [selectedKeys, items]);
     // Uncontrolled default is only read on mount, so it doesn't need to track `items`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const defaultValue = useMemo(() => toKeyArray(defaultSelectedKeys, items), []);
+    const [defaultValue] = useState(() => toKeyArray(defaultSelectedKeys, items));
 
     // Capitalized alias so a function-component icon can be rendered as JSX (mirrors Select).
     const Icon = icon;
