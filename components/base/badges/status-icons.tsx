@@ -77,7 +77,7 @@ type AnimatedStatusIconName = keyof typeof animatedStatusIcons;
 
 export type StatusIconName = StaticStatusIconName | AnimatedStatusIconName;
 
-/** All status icon names in the order of the Figma "Status icon" frame. */
+/** All status icon names: the static ones first, then the animated ones. */
 export const statusIconNames = [...Object.keys(staticStatusIcons), ...Object.keys(animatedStatusIcons)] as StatusIconName[];
 
 const isAnimated = (name: StatusIconName): name is AnimatedStatusIconName => name in animatedStatusIcons;

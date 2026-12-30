@@ -12,7 +12,7 @@ export const metals = {
                 [1, "#EBD89C"],
             ] as GradientStop[],
             stroke: "#4A3508",
-            // The top left inner shadow of the gold chip has no opacity in Figma.
+            // The gold chip has no highlight in its top left corner.
             highlightOpacity: 0,
             shade: "#332105",
             shadeOpacity: 0.36,
@@ -128,7 +128,7 @@ export const glassFills = {
 };
 
 /**
- * Figma's glass effect lights the edges that face its light, which comes from the top left at 29.4° from vertical.
+ * Glass is brightest on the edges that face the light, which comes from the top left at 29.4° from vertical.
  * The liquid glass finish approximates that with a white inside stroke that fades along the same axis.
  */
 export const liquidRim: GradientStop[] = [
