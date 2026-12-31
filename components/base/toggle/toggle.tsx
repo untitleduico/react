@@ -10,6 +10,8 @@ interface ToggleBaseProps {
     size?: "sm" | "md";
     /** Renders the compact variant: an unpadded track with a bordered knob that overlaps its edges instead of sitting inside them. */
     slim?: boolean;
+    /** Renders the iOS style variant: a wider track with a pill-shaped knob, no track border and no knob shadow. Ignored when `slim` is set. */
+    long?: boolean;
     /** Additional classes merged onto the track element. */
     className?: string;
     /** Whether to darken the track while selected, for the hover appearance. Normally passed down by `Toggle` from React Aria's render state rather than set by hand. */
@@ -22,7 +24,7 @@ interface ToggleBaseProps {
     isDisabled?: boolean;
 }
 
-export const ToggleBase = ({ className, isHovered, isDisabled, isFocusVisible, isSelected, slim, size = "sm" }: ToggleBaseProps) => {
+export const ToggleBase = ({ className, isHovered, isDisabled, isFocusVisible, isSelected, slim, long, size = "sm" }: ToggleBaseProps) => {
     const styles = {
         default: {
             sm: {
@@ -44,21 +46,32 @@ export const ToggleBase = ({ className, isHovered, isDisabled, isFocusVisible, i
                 switch: cx("size-5", isSelected && "translate-x-5"),
             },
         },
+        long: {
+            sm: {
+                root: "h-5 w-11 p-0.5",
+                switch: cx("h-4 w-6.5", isSelected && "translate-x-3.5"),
+            },
+            md: {
+                root: "h-6 w-13 p-0.5",
+                switch: cx("h-5 w-8", isSelected && "translate-x-4"),
+            },
+        },
     };
 
-    const classes = slim ? styles.slim[size] : styles.default[size];
+    const type = slim ? "slim" : long ? "long" : "default";
+    const classes = styles[type][size];
 
     return (
         <div
             className={cx(
                 "shrink-0 cursor-pointer rounded-full bg-tertiary ring-[0.5px] ring-secondary outline-focus-ring transition duration-150 ease-linear ring-inset",
-                isSelected && "bg-brand-solid",
+                type === "slim" && "ring-1",
+                type === "long" && "bg-quaternary ring-0",
+                // Only the off track has an inner border. On the brand fill it reads as a fuzzy edge.
+                isSelected && "bg-brand-solid ring-transparent",
                 isSelected && isHovered && "bg-brand-solid_hover",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isFocusVisible && "outline-2 outline-offset-2",
-
-                slim && "ring-1",
-                slim && isSelected && "ring-transparent",
                 classes.root,
                 className,
             )}
@@ -70,10 +83,10 @@ export const ToggleBase = ({ className, isHovered, isDisabled, isFocusVisible, i
                 className={cx(
                     "rounded-full bg-fg-white shadow-sm",
 
-                    slim && "shadow-xs",
-                    slim && "border border-toggle-slim-border",
-                    slim && isSelected && "border-brand-solid",
-                    slim && isSelected && isHovered && "border-brand-solid_hover",
+                    type === "slim" && "border border-toggle-slim-border shadow-xs",
+                    type === "slim" && isSelected && "border-brand-solid",
+                    type === "slim" && isSelected && isHovered && "border-brand-solid_hover",
+                    type === "long" && "shadow-none",
 
                     classes.switch,
                 )}
@@ -106,9 +119,11 @@ interface ToggleProps extends AriaSwitchProps {
     hint?: ReactNode;
     /** Renders the compact toggle variant, with a shorter track and a bordered knob that overlaps its edges. */
     slim?: boolean;
+    /** Renders the iOS style toggle variant, with a wider track and a pill-shaped knob. Ignored when `slim` is set. */
+    long?: boolean;
 }
 
-export const Toggle = ({ label, hint, className, size = "sm", slim, ...ariaSwitchProps }: ToggleProps) => {
+export const Toggle = ({ label, hint, className, size = "sm", slim, long, ...ariaSwitchProps }: ToggleProps) => {
     return (
         <AriaSwitch
             {...ariaSwitchProps}
@@ -125,6 +140,7 @@ export const Toggle = ({ label, hint, className, size = "sm", slim, ...ariaSwitc
                 <>
                     <ToggleBase
                         slim={slim}
+                        long={long}
                         size={size}
                         isHovered={isHovered}
                         isDisabled={isDisabled}

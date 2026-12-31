@@ -32,12 +32,6 @@ const searchSizes = {
     lg: { wrapper: "py-0.5", root: "px-3.5 py-2.5 gap-2 *:data-icon:size-5", text: "text-md" },
 };
 
-const footerButtonSize = {
-    sm: "xs" as const,
-    md: "sm" as const,
-    lg: "sm" as const,
-};
-
 const popoverMaxHeights = {
     sm: "max-h-68",
     md: "max-h-76",
@@ -45,11 +39,6 @@ const popoverMaxHeights = {
 };
 
 interface MultiSelectFooterProps {
-    /**
-     * The size of the default footer buttons. Defaults to the size of the parent `MultiSelect`.
-     * @default "md"
-     */
-    size?: "sm" | "md" | "lg";
     /** Handler that is called when the reset button is clicked. When omitted, the button clears the selection. */
     onReset?: () => void;
     /** Handler that is called when the select all button is clicked. When omitted, the button selects every enabled item. */
@@ -60,20 +49,17 @@ interface MultiSelectFooterProps {
     className?: string;
 }
 
-const MultiSelectFooter = ({ size, onReset, onSelectAll, children, className }: MultiSelectFooterProps) => {
-    const context = useContext(SelectContext);
+const MultiSelectFooter = ({ onReset, onSelectAll, children, className }: MultiSelectFooterProps) => {
     const state = useContext(AriaSelectStateContext) as AriaSelectState<SelectItemType, "multiple"> | null;
 
     if (children) return <SelectFooter className={className}>{children}</SelectFooter>;
 
-    const btnSize = footerButtonSize[size ?? context.size];
-
     return (
         <SelectFooter className={className}>
-            <Button size={btnSize} color="secondary" onClick={onReset ?? (() => state?.setValue([]))}>
+            <Button size="xs" color="secondary" onClick={onReset ?? (() => state?.setValue([]))}>
                 Reset
             </Button>
-            <Button size={btnSize} color="secondary" onClick={onSelectAll ?? (() => state && state.setValue(getSelectableKeys(state)))}>
+            <Button size="xs" color="secondary" onClick={onSelectAll ?? (() => state && state.setValue(getSelectableKeys(state)))}>
                 Select all
             </Button>
         </SelectFooter>
@@ -112,7 +98,7 @@ const MultiSelectEmptyState = ({
             </div>
         </div>
         {onClearSearch && (
-            <Button size="sm" color="link-color" onClick={onClearSearch}>
+            <Button size="xs" color="link-color" onClick={onClearSearch}>
                 Clear search
             </Button>
         )}

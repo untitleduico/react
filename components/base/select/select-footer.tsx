@@ -26,5 +26,5 @@ interface SelectFooterProps {
 
 /** A bordered action row pinned to the bottom of the select popover. */
 export const SelectFooter = ({ children, className }: SelectFooterProps) => (
-    <div className={cx("flex items-center justify-between gap-3 border-t border-secondary p-3", className)}>{children}</div>
+    <div className={cx("flex items-center justify-between gap-3 border-t border-secondary px-3 pt-2.75 pb-3", className)}>{children}</div>
 );

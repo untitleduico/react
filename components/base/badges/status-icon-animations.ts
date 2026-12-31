@@ -1,5 +1,5 @@
 /**
- * Animated status icons, translated from the Figma motion keyframes (Badges page, "Status icon" frame).
+ * Animated status icons: their shapes and the keyframes that move them.
  *
  * Shapes are circles, rings and pill-shaped bars drawn in `currentColor` on a 12px grid. Keyframes
  * animate the individual transform properties (`translate`, `scale`, `rotate`) together with
@@ -8,7 +8,7 @@
  *
  * Icons are drawn as SVG. Shapes with layer blur (the lens icons) sit in their own full-size SVG layer
  * and the blur is applied to that layer, because Safari does not apply CSS filters to SVG child
- * elements. Blur radii are half the Figma radius, which is how Figma maps layer blur to CSS.
+ * elements. Blur radii are CSS radii, the standard deviation of the blur.
  */
 
 export interface StatusIconShape {
@@ -18,7 +18,7 @@ export interface StatusIconShape {
     bar?: boolean;
     /** Resting opacity, matching the first keyframe. */
     opacity?: number;
-    /** Stroke width of a ring (a Figma inside stroke). Shapes without it are filled. */
+    /** Stroke width of a ring, drawn inside its box. Shapes without it are filled. */
     ring?: number;
     /** Resting CSS blur radius in px of the shape's layer. */
     blur?: number;

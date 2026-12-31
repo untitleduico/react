@@ -40,7 +40,7 @@ export const Default = () => {
     );
 };
 
-/** The label and icon each color shows in the Figma variants. */
+/** The example label and icon of each color. */
 const variants: Record<StatusBadgeType, { color: BadgeColors; label: string; icon: StatusIconName }[]> = {
     "pill-color": [
         { color: "gray", label: "Thinking", icon: "pending" },

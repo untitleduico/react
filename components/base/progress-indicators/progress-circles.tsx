@@ -23,7 +23,7 @@ const sizes = sortCx({
         radius: 29,
         valueClass: "text-sm font-semibold text-primary",
         labelClass: "text-xs font-medium text-tertiary",
-        halfCircleTextPosition: "absolute bottom-0.5 text-center",
+        halfCircleTextPosition: "absolute bottom-0 text-center",
     },
     xs: {
         strokeWidth: 16,
@@ -37,7 +37,7 @@ const sizes = sortCx({
         radius: 90,
         valueClass: "text-display-sm font-semibold text-primary",
         labelClass: "text-xs font-medium text-tertiary",
-        halfCircleTextPosition: "absolute bottom-2 text-center",
+        halfCircleTextPosition: "absolute bottom-1 text-center",
     },
     md: {
         strokeWidth: 24,
@@ -51,7 +51,7 @@ const sizes = sortCx({
         radius: 126,
         valueClass: "text-display-lg font-semibold text-primary",
         labelClass: "text-sm font-medium text-tertiary",
-        halfCircleTextPosition: "absolute bottom-0 text-center",
+        halfCircleTextPosition: "absolute bottom-1 text-center",
     },
 });
 
@@ -73,7 +73,7 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
     const strokeDashoffset = 100 - percentage;
 
     return (
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="flex flex-col items-center gap-1">
             <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
                 <svg className="-rotate-90" width={width} height={height} viewBox={viewBox}>
                     {/* Background circle */}
@@ -134,7 +134,7 @@ export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, 
     const strokeDashoffset = -50 - (100 - percentage) / 2;
 
     return (
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="flex flex-col items-center">
             <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
                 <svg width={width} height={height} viewBox={viewBox}>
                     {/* Background half-circle */}

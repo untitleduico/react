@@ -93,38 +93,38 @@ export const TagList = AriaTagList;
 const styles = {
     sm: {
         root: {
-            base: "px-2 py-0.75 text-xs font-medium",
-            withCheckbox: "pl-1.25",
-            withAvatar: "pl-1",
-            withDot: "pl-1.5",
-            withCount: "pr-1",
-            withClose: "pr-1",
-        },
-        content: "gap-1",
-        count: "px-1 text-xs font-medium",
-    },
-    md: {
-        root: {
-            base: "px-2.25 py-0.5 text-sm font-medium",
+            base: "px-1.5 py-0.5 text-xs font-medium",
             withCheckbox: "pl-1",
-            withAvatar: "pl-1.25",
-            withDot: "pl-1.75",
+            withAvatar: "pl-1",
             withCount: "pr-0.75",
             withClose: "pr-1",
         },
-        content: "gap-1.25",
+        content: "gap-1",
+        avatar: "size-3.5",
+        count: "h-4 px-1 text-xs font-medium",
+    },
+    md: {
+        root: {
+            base: "px-2 py-0.5 text-sm font-medium",
+            withCheckbox: "pl-1",
+            withAvatar: "pl-1.5",
+            withCount: "pr-0.75",
+            withClose: "pr-1",
+        },
+        content: "gap-1.5",
+        avatar: "size-4",
         count: "px-1.25 text-xs font-medium",
     },
     lg: {
         root: {
             base: "px-2.5 py-1 text-sm font-medium",
             withCheckbox: "pl-1.25",
-            withAvatar: "pl-1.75",
-            withDot: "pl-2.25",
+            withAvatar: "pl-2",
             withCount: "pr-1",
             withClose: "pr-1",
         },
         content: "gap-1.5",
+        avatar: "size-4",
         count: "px-1.5 text-sm font-medium",
     },
 };
@@ -146,7 +146,7 @@ export const Tag = ({
     const context = useContext(TagGroupContext);
 
     const leadingContent = avatarSrc ? (
-        <TagAvatar src={avatarSrc} alt="Avatar" contrastBorder={avatarContrastBorder} />
+        <TagAvatar src={avatarSrc} alt="Avatar" contrastBorder={avatarContrastBorder} className={styles[context.size].avatar} />
     ) : dot ? (
         <Dot className={cx("text-fg-success-secondary", dotClassName)} size="sm" />
     ) : null;
@@ -158,15 +158,13 @@ export const Tag = ({
             textValue={typeof children === "string" ? children : undefined}
             className={(state) =>
                 cx(
-                    "flex cursor-default items-center gap-0.75 rounded-md bg-primary text-secondary ring-1 ring-primary outline-focus-ring transition duration-50 ease-linear ring-inset focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "flex cursor-default items-center gap-0.5 rounded-md bg-primary text-secondary ring-1 ring-primary outline-focus-ring transition duration-50 ease-linear ring-inset focus-visible:outline-2 focus-visible:outline-offset-2",
                     styles[context.size].root.base,
 
                     // With avatar
                     avatarSrc && styles[context.size].root.withAvatar,
                     // With X button
                     (onClose || state.allowsRemoving) && styles[context.size].root.withClose,
-                    // With dot
-                    dot && styles[context.size].root.withDot,
                     // With count
                     typeof count === "number" && styles[context.size].root.withCount,
                     // With checkbox

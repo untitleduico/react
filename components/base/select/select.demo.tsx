@@ -1470,10 +1470,10 @@ export const MultiSelectCustomFooterDemo = () => (
         defaultSelectedKeys={new Set(["design", "product"])}
         footer={(state) => (
             <MultiSelect.Footer>
-                <Button size="sm" color="secondary" onClick={() => state.setValue([])}>
+                <Button size="xs" color="secondary" onClick={() => state.setValue([])}>
                     Reset
                 </Button>
-                <Button size="sm" color="secondary" onClick={() => state.close()}>
+                <Button size="xs" color="secondary" onClick={() => state.close()}>
                     Done
                 </Button>
             </MultiSelect.Footer>
