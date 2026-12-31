@@ -25,20 +25,22 @@ export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items }:
                     "--width": `${MAIN_SIDEBAR_WIDTH}px`,
                 } as React.CSSProperties
             }
-            className="flex h-full w-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4 shadow-xs ring-secondary ring-inset lg:w-(--width) lg:rounded-xl lg:ring-1"
+            className="flex h-full w-full max-w-full flex-col justify-between overflow-auto bg-primary shadow-xs ring-secondary ring-inset lg:w-(--width) lg:rounded-xl lg:ring-1"
         >
-            <div className="flex items-center justify-between gap-5 px-4 lg:pl-5">
+            <div className="relative flex px-4 pt-4 pb-6 lg:p-5">
                 <UntitledLogo className="h-6" />
-                <ButtonUtility size="xs" color="tertiary" tooltip="Search" icon={SearchLg} />
+                <div className="absolute top-4 right-4">
+                    <ButtonUtility size="xs" color="tertiary" tooltip="Search" icon={SearchLg} />
+                </div>
             </div>
 
-            <ul className="mt-6 md:mt-5">
+            <ul>
                 {items.map((group) => (
                     <li key={group.label}>
-                        <div className="px-5 pb-1">
+                        <div className="px-4 pb-1 lg:px-5">
                             <p className="text-xs font-bold text-quaternary uppercase">{group.label}</p>
                         </div>
-                        <ul className="px-4 pb-5">
+                        <ul className="px-4 pb-3 lg:pb-5">
                             {group.items.map((item) => (
                                 <li key={item.label} className="py-0.25">
                                     <NavItemBase icon={item.icon} href={item.href} badge={item.badge} type="link" current={item.href === activeUrl}>
@@ -51,7 +53,7 @@ export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items }:
                 ))}
             </ul>
 
-            <div className="mt-auto flex flex-col gap-5 px-2 py-4 lg:gap-6 lg:px-4 lg:py-4">
+            <div className="mt-auto flex flex-col gap-3 p-4">
                 <NavAccountCard />
             </div>
         </aside>

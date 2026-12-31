@@ -31,15 +31,15 @@ export const SidebarNavigationSectionDividers = ({ activeUrl, items }: SidebarNa
                 <UntitledLogo className="h-6" />
 
                 {/* Mobile search input */}
-                <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="md:hidden" />
+                <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="lg:hidden" />
 
                 {/* Desktop search input */}
-                <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-md:hidden" />
+                <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-lg:hidden" />
             </div>
 
             <NavList activeUrl={activeUrl} items={items} />
 
-            <div className="mt-auto flex flex-col gap-5 px-2 py-4 lg:gap-6 lg:px-4 lg:py-4">
+            <div className="mt-auto flex flex-col gap-3 p-4">
                 <NavAccountCard />
             </div>
         </aside>

@@ -2,11 +2,12 @@
 
 import type { FC } from "react";
 import { useState } from "react";
-import { DotsVertical, LifeBuoy01, Settings01 } from "@untitledui/icons";
+import { DotsVertical, LifeBuoy01, SearchLg, Settings01 } from "@untitledui/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { Button as AriaButton, DialogTrigger as AriaDialogTrigger } from "react-aria-components";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
+import { Input } from "@/components/base/input/input";
 import { UntitledLogo } from "@/components/foundations/logo/untitledui-logo";
 import { UntitledLogoMinimal } from "@/components/foundations/logo/untitledui-logo-minimal";
 import { cx } from "@/utils/cx";
@@ -53,8 +54,8 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
         >
             <div
                 className={cx(
-                    "flex w-auto flex-col justify-between rounded-xl bg-primary pt-5 ring-1 ring-secondary transition duration-300 ring-inset",
-                    hideBorder && !isSecondarySidebarVisible && "ring-transparent",
+                    "flex w-auto flex-col justify-between rounded-xl bg-primary pt-5 shadow-xs ring-1 ring-secondary transition duration-300 ring-inset",
+                    hideBorder && !isSecondarySidebarVisible && "shadow-none ring-transparent",
                 )}
             >
                 <div className="flex justify-center px-3">
@@ -131,13 +132,13 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
         <AnimatePresence initial={false}>
             {isSecondarySidebarVisible && (
                 <motion.div
-                    initial={{ width: 0, borderColor: "var(--color-border-secondary)" }}
-                    animate={{ width: SECONDARY_SIDEBAR_WIDTH, borderColor: "var(--color-border-secondary)" }}
-                    exit={{ width: 0, borderColor: "rgba(0,0,0,0)", transition: { borderColor: { type: "tween", delay: 0.05 } } }}
+                    initial={{ width: 0 }}
+                    animate={{ width: SECONDARY_SIDEBAR_WIDTH }}
+                    exit={{ width: 0 }}
                     transition={{ type: "spring", damping: 26, stiffness: 220, bounce: 0 }}
                     className={cx(
                         "relative h-full overflow-x-hidden overflow-y-auto bg-primary",
-                        !(hideBorder || hideRightBorder) && "box-content border-r-[1.5px]",
+                        !(hideBorder || hideRightBorder) && "shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                     )}
                 >
                     <div style={{ width: SECONDARY_SIDEBAR_WIDTH }} className="flex h-full flex-col px-4 pt-6">
@@ -189,21 +190,27 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
             {/* Mobile header navigation */}
             <MobileNavigationHeader>
                 <aside className="group flex h-full max-h-full w-full max-w-full flex-col justify-between overflow-y-auto bg-primary pt-4">
-                    <div className="px-4">
+                    <div className="flex flex-col gap-5 px-4">
                         <UntitledLogo className="h-6" />
+
+                        <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} />
                     </div>
 
                     <NavList items={items} />
 
                     <div className="mt-auto flex flex-col gap-3 p-4">
-                        <div className="flex flex-col">
-                            <NavItemBase current={activeUrl === "/support"} type="link" href="/support" icon={LifeBuoy01}>
-                                Support
-                            </NavItemBase>
-                            <NavItemBase current={activeUrl === "/settings"} type="link" href="/settings" icon={Settings01}>
-                                Settings
-                            </NavItemBase>
-                        </div>
+                        <ul className="flex flex-col">
+                            <li className="py-px">
+                                <NavItemBase current={activeUrl === "/support"} type="link" href="/support" icon={LifeBuoy01}>
+                                    Support
+                                </NavItemBase>
+                            </li>
+                            <li className="py-px">
+                                <NavItemBase current={activeUrl === "/settings"} type="link" href="/settings" icon={Settings01}>
+                                    Settings
+                                </NavItemBase>
+                            </li>
+                        </ul>
 
                         <NavAccountCard />
                     </div>

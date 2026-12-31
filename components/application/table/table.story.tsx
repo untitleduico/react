@@ -7,7 +7,7 @@ export default {
     title: "Application/Tables",
     decorators: [
         withOverlayAware((Story) => (
-            <div className="min-h-screen bg-primary p-5">
+            <div className="min-h-screen bg-primary max-md:*:rounded-none md:p-5">
                 <Story />
             </div>
         )),

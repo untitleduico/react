@@ -53,7 +53,6 @@ export const CalendarCell = ({ date, isHighlighted, showOutOfRangeDates = false,
                     isSelected && isRangeCalendar && "bg-secondary",
                     isDisabled ? "pointer-events-none" : "cursor-pointer",
                     isFocusVisible ? "z-10" : "z-0",
-                    isOutsideMonth && "opacity-50",
                     isRangeCalendar && isOutsideMonth && !showOutOfRangeDates && "hidden",
 
                     // Show gradient on last day of month if it's within the selected range.

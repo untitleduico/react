@@ -50,7 +50,7 @@ export const SidebarNavigationSimple = ({
             }
             className={cx(
                 "flex h-full w-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4 lg:w-(--width) lg:pt-5",
-                !hideBorder && "border-secondary md:border-r",
+                !hideBorder && "lg:shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
                 className,
             )}
         >
@@ -58,10 +58,10 @@ export const SidebarNavigationSimple = ({
                 <UntitledLogo className="h-6" />
 
                 {/* Mobile search input */}
-                <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="md:hidden" />
+                <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="lg:hidden" />
 
                 {/* Desktop search input */}
-                <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-md:hidden" />
+                <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-lg:hidden" />
             </div>
 
             <NavList activeUrl={activeUrl} items={items} />

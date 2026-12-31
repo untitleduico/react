@@ -16,6 +16,7 @@ import {
     useSlottedContext,
 } from "react-aria-components";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { InputDateBase } from "@/components/base/input/input-date";
 import { cx } from "@/utils/cx";
 import { CalendarCell } from "./cell";
@@ -55,9 +56,9 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                 {({ state }) => (
                     <>
                         <header className="flex items-center justify-between">
-                            <Button slot="previous" iconLeading={ChevronLeft} size="sm" color="tertiary" className="size-8" />
-                            <AriaHeading className="text-sm font-semibold text-fg-secondary" />
-                            <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />
+                            <ButtonUtility slot="previous" icon={ChevronLeft} size="sm" color="tertiary" />
+                            <AriaHeading className="text-sm font-semibold text-secondary" />
+                            <ButtonUtility slot="next" icon={ChevronRight} size="sm" color="tertiary" />
                         </header>
 
                         {children || (
@@ -78,14 +79,14 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                         )}
 
                         <AriaCalendarGrid weekdayStyle="short" className="w-max">
-                            <AriaCalendarGridHeader className="border-b-4 border-transparent">
+                            <AriaCalendarGridHeader className="border-b-2 border-transparent">
                                 {(day) => (
                                     <AriaCalendarHeaderCell className="p-0">
                                         <div className="flex size-10 items-center justify-center text-sm font-medium text-secondary">{day.slice(0, 2)}</div>
                                     </AriaCalendarHeaderCell>
                                 )}
                             </AriaCalendarGridHeader>
-                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-4 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
+                            <AriaCalendarGridBody className="[&_td]:p-0 [&_tr]:border-b-2 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
                                 {(date) => (
                                     <CalendarCell
                                         date={date}

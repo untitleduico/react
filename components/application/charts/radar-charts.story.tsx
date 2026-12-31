@@ -16,3 +16,9 @@ export default {
 
 export const RadarChart = () => <Charts.RadarChart />;
 RadarChart.storyName = "Radar chart";
+
+export const RadarChartLegendRight = () => <Charts.RadarChartLegendRight />;
+RadarChartLegendRight.storyName = "Radar chart legend right";
+
+export const RadarChartNoLegend = () => <Charts.RadarChartNoLegend />;
+RadarChartNoLegend.storyName = "Radar chart no legend";

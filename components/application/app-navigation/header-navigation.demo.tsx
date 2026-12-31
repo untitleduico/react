@@ -1,8 +1,23 @@
 "use client";
 
-import { Bell01, SearchLg, Settings01, Zap } from "@untitledui/icons";
+import {
+    BarChartSquare02,
+    Bell01,
+    Calendar,
+    CheckDone01,
+    ChevronRight,
+    File05,
+    PieChart03,
+    Rows01,
+    SearchLg,
+    Settings01,
+    Users01,
+    Zap,
+} from "@untitledui/icons";
 import { NavButton } from "@/components/application/app-navigation/base-components/nav-button";
 import { HeaderNavigationBase } from "@/components/application/app-navigation/header-navigation";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { DropdownAccountCardSM } from "@/components/base/dropdown/dropdown-account-card-sm";
 import { DropdownAvatar } from "@/components/base/dropdown/dropdown-avatar";
@@ -32,6 +47,53 @@ const simpleItems = [
     { label: "Tasks", href: "/tasks" },
     { label: "Reporting", href: "/reporting" },
     { label: "Users", href: "/users" },
+];
+
+const teamItem = (label: string, shortcut: string) => ({
+    label,
+    href: "#",
+    icon: () => <Avatar src={`https://www.untitledui.com/logos/images/${label}.jpg`} className="mr-2 size-5" />,
+    badge: (
+        <div className="flex items-center gap-3">
+            <Badge size="sm" type="modern">
+                {shortcut}
+            </Badge>
+            <ChevronRight size={16} className="text-fg-quaternary" />
+        </div>
+    ),
+});
+
+const mobileSections = [
+    {
+        label: "General",
+        items: [
+            { label: "Dashboard", href: "/dashboard", icon: BarChartSquare02 },
+            { label: "Projects", href: "/projects", icon: Rows01 },
+            { label: "Documents", href: "/documents", icon: File05 },
+            { label: "Calendar", href: "/calendar", icon: Calendar },
+        ],
+    },
+    {
+        label: "Untitled UI",
+        items: [
+            { label: "Reporting", href: "/reporting", icon: PieChart03 },
+            {
+                label: "Tasks",
+                href: "/tasks",
+                icon: CheckDone01,
+                badge: (
+                    <Badge size="sm" type="modern">
+                        8
+                    </Badge>
+                ),
+            },
+            { label: "Users", href: "/users", icon: Users01 },
+        ],
+    },
+    {
+        label: "Your teams",
+        items: [teamItem("Catalog", "⌘1"), teamItem("Warpspeed", "⌘2"), teamItem("Boltshift", "⌘3"), teamItem("Sisyphus", "⌘4")],
+    },
 ];
 
 export const HeaderNavigationSimpleDemo = () => <HeaderNavigationBase activeUrl="/dashboard" items={simpleItems} />;
@@ -65,6 +127,7 @@ export const HeaderNavigationTabsDemo = () => (
         activeUrl="/dashboard"
         items={items}
         secondaryType="tabs"
+        mobileSections={mobileSections}
         actions={
             <>
                 <div className="flex gap-0.5">

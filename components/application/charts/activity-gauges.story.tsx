@@ -25,3 +25,6 @@ ActivityGaugeMd.storyName = "Activity gauge md";
 
 export const ActivityGaugeLg = () => <Charts.ActivityGaugeLg />;
 ActivityGaugeLg.storyName = "Activity gauge lg";
+
+export const ActivityGaugeLegendRight = () => <Charts.ActivityGaugeLegendRight />;
+ActivityGaugeLegendRight.storyName = "Activity gauge legend right";

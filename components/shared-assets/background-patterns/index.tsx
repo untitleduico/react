@@ -6,12 +6,14 @@ import { Circle } from "./circle";
 import { Grid } from "./grid";
 import { GridCheck } from "./grid-check";
 import { Square } from "./square";
+import { TechGrid } from "./tech-grid";
 
 const patterns = {
     circle: Circle,
     square: Square,
     grid: Grid,
     "grid-check": GridCheck,
+    "tech-grid": TechGrid,
 };
 
 export interface BackgroundPatternProps extends Omit<SVGProps<SVGSVGElement>, "size"> {

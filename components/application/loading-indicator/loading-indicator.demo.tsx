@@ -37,6 +37,7 @@ export const DotCircleWithLabelDemo = () => {
 export const SizesDemo = () => {
     return (
         <div className="flex flex-col items-start gap-8 md:flex-row">
+            <LoadingIndicator type="line-simple" size="xs" label="Loading..." />
             <LoadingIndicator type="line-simple" size="sm" label="Loading..." />
             <LoadingIndicator type="line-simple" size="md" label="Loading..." />
             <LoadingIndicator type="line-simple" size="lg" label="Loading..." />
@@ -47,6 +48,7 @@ export const SizesDemo = () => {
 
 export const LoadingIndicatorLineSimple = () => (
     <div className="flex flex-col items-start gap-8 md:flex-row">
+        <LoadingIndicator type="line-simple" size="xs" label="Loading..." />
         <LoadingIndicator type="line-simple" size="sm" label="Loading..." />
         <LoadingIndicator type="line-simple" size="md" label="Loading..." />
         <LoadingIndicator type="line-simple" size="lg" label="Loading..." />
@@ -56,6 +58,7 @@ export const LoadingIndicatorLineSimple = () => (
 
 export const LoadingIndicatorLineSpinner = () => (
     <div className="flex flex-col items-start gap-8 md:flex-row">
+        <LoadingIndicator type="line-spinner" size="xs" label="Loading..." />
         <LoadingIndicator type="line-spinner" size="sm" label="Loading..." />
         <LoadingIndicator type="line-spinner" size="md" label="Loading..." />
         <LoadingIndicator type="line-spinner" size="lg" label="Loading..." />
@@ -65,6 +68,7 @@ export const LoadingIndicatorLineSpinner = () => (
 
 export const LoadingIndicatorDotCircle = () => (
     <div className="flex flex-col items-start gap-8 md:flex-row">
+        <LoadingIndicator type="dot-circle" size="xs" label="Loading..." />
         <LoadingIndicator type="dot-circle" size="sm" label="Loading..." />
         <LoadingIndicator type="dot-circle" size="md" label="Loading..." />
         <LoadingIndicator type="dot-circle" size="lg" label="Loading..." />

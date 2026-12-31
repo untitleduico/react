@@ -24,19 +24,20 @@ const getTabStyles = ({ isFocusVisible, isSelected, isHovered }: AriaTabRenderPr
     ),
     "button-gray": cx(
         "outline-focus-ring *:data-icon:text-fg-quaternary",
-        isHovered && "bg-primary_hover text-secondary *:data-icon:text-fg-secondary_hover",
+        isHovered && "bg-primary_hover text-secondary *:data-icon:text-fg-quaternary_hover",
         isFocusVisible && "outline-2 -outline-offset-2",
-        isSelected && "bg-primary_hover text-secondary *:data-icon:text-fg-secondary_hover",
+        isSelected && "bg-primary_hover text-secondary *:data-icon:text-fg-quaternary_hover",
     ),
     "button-border": cx(
         "outline-focus-ring *:data-icon:text-fg-quaternary",
         isFocusVisible && "outline-2 -outline-offset-2",
-        (isSelected || isHovered) && "bg-primary_alt text-secondary shadow-sm *:data-icon:text-fg-secondary_hover",
+        (isSelected || isHovered) && "bg-primary_alt text-secondary shadow-sm *:data-icon:text-fg-quaternary_hover",
     ),
     "button-minimal": cx(
         "rounded-lg outline-focus-ring *:data-icon:text-fg-quaternary",
         isFocusVisible && "outline-2 -outline-offset-2",
-        (isSelected || isHovered) && "bg-primary_alt text-secondary shadow-xs ring-1 ring-primary ring-inset *:data-icon:text-fg-secondary_hover",
+        (isSelected || isHovered) && "text-secondary *:data-icon:text-fg-quaternary_hover",
+        isSelected && "bg-primary_alt shadow-xs ring-1 ring-primary ring-inset",
     ),
     underline: cx(
         "rounded-none border-b-2 border-transparent outline-focus-ring *:data-icon:text-fg-quaternary",
@@ -52,13 +53,13 @@ const getTabStyles = ({ isFocusVisible, isSelected, isHovered }: AriaTabRenderPr
 
 const sizes = {
     sm: {
-        base: "text-sm font-semibold gap-1 *:data-icon:size-4",
+        base: "text-sm font-semibold gap-1 *:data-icon:size-4 *:data-icon:stroke-[2.25px]",
         "button-brand": "py-2 px-2.5",
         "button-gray": "py-2 px-2.5",
         "button-border": "py-2 px-2.5",
         "button-minimal": "py-2 px-2.5",
-        underline: "px-0.5 pb-2.5 pt-0",
-        line: "pl-2.5 pr-3 py-0.5",
+        underline: "px-0.5 pb-1.5 pt-0",
+        line: "gap-1.5 pl-2.5 pr-3 py-0.5",
     },
     md: {
         base: "text-md font-semibold gap-1.5 *:data-icon:size-5",
@@ -66,7 +67,7 @@ const sizes = {
         "button-gray": "py-2.5 px-2.5",
         "button-border": "py-2.5 px-2.5",
         "button-minimal": "py-2.5 px-2.5",
-        underline: "px-0.5 pb-2.5 pt-0",
+        underline: "px-0.5 pb-1.5 pt-0",
         line: "pr-3.5 pl-3 py-1",
     },
 };
@@ -77,7 +78,7 @@ const getHorizontalStyles = ({ size, fullWidth }: { size?: "sm" | "md"; fullWidt
     "button-gray": "gap-1",
     "button-border": cx("gap-1 rounded-[10px] bg-secondary_alt p-1 ring-1 ring-secondary ring-inset", size === "md" && "rounded-xl p-1.5"),
     "button-minimal": "gap-0.5 rounded-lg bg-secondary_alt ring-1 ring-inset ring-secondary",
-    underline: cx("gap-3", fullWidth && "w-full gap-4"),
+    underline: cx("gap-3", fullWidth && "w-full", fullWidth && size === "md" && "gap-4"),
     line: "gap-2",
 });
 

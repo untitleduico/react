@@ -57,18 +57,18 @@ export const SidebarNavigationDualTier = ({
                     } as React.CSSProperties
                 }
                 className={cx(
-                    "relative flex w-full flex-col border-r border-secondary pt-4 transition duration-300 lg:w-(--width) lg:pt-5",
-                    hideBorder && !isSecondarySidebarVisible && "border-transparent",
+                    "relative flex w-full flex-col pt-4 transition duration-300 lg:w-(--width) lg:pt-5 lg:shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
+                    hideBorder && !isSecondarySidebarVisible && "lg:shadow-none",
                 )}
             >
                 <div className="flex flex-col gap-5 px-4 lg:px-5">
                     <UntitledLogo className="h-6" />
 
                     {/* Mobile search input */}
-                    <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="md:hidden" />
+                    <Input size="md" aria-label="Search" placeholder="Search" icon={SearchLg} className="lg:hidden" />
 
                     {/* Desktop search input */}
-                    <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-md:hidden" />
+                    <Input shortcut size="sm" aria-label="Search" placeholder="Search" icon={SearchLg} className="max-lg:hidden" />
                 </div>
 
                 <NavList activeUrl={activeUrl} items={items} className="lg:hidden" />
@@ -89,7 +89,7 @@ export const SidebarNavigationDualTier = ({
                         </li>
                     ))}
                 </ul>
-                <div className="mt-auto flex flex-col gap-3 px-2 py-4 lg:px-4 lg:py-6">
+                <div className="mt-auto flex flex-col gap-3 p-4 lg:pb-5">
                     {footerItems.length > 0 && (
                         <ul className="flex flex-col">
                             {footerItems.map((item) => (
@@ -121,11 +121,14 @@ export const SidebarNavigationDualTier = ({
         <AnimatePresence initial={false}>
             {isSecondarySidebarVisible && currentItem?.items && (
                 <motion.div
-                    initial={{ width: 0, borderColor: "var(--color-border-secondary)" }}
-                    animate={{ width: SECONDARY_SIDEBAR_WIDTH, borderColor: "var(--color-border-secondary)" }}
-                    exit={{ width: 0, borderColor: "rgba(0,0,0,0)", transition: { borderColor: { type: "tween", delay: 0.05 } } }}
+                    initial={{ width: 0 }}
+                    animate={{ width: SECONDARY_SIDEBAR_WIDTH }}
+                    exit={{ width: 0 }}
                     transition={{ type: "spring", damping: 26, stiffness: 220, bounce: 0 }}
-                    className={cx("relative h-full overflow-x-hidden overflow-y-auto bg-primary", !hideBorder && "box-content border-r-[1.5px]")}
+                    className={cx(
+                        "relative h-full overflow-x-hidden overflow-y-auto bg-primary",
+                        !hideBorder && "shadow-[inset_-1px_0_0_0_var(--color-border-secondary)]",
+                    )}
                 >
                     <ul style={{ width: SECONDARY_SIDEBAR_WIDTH }} className="flex h-full flex-col p-4 pt-5">
                         {currentItem.items.map((item) => (

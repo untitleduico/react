@@ -15,6 +15,8 @@ interface ProgressBarProps {
     label?: string;
     /** Formats the text shown in the middle of the circle. Receives the raw `value` and the percentage it works out to. Without it the percentage is shown with a `%` suffix. */
     valueFormatter?: (value: number, valueInPercentage: number) => string | number;
+    /** Accessible name of the progress circle, for when there is no `label`. */
+    "aria-label"?: string;
 }
 
 const sizes = sortCx({
@@ -55,7 +57,7 @@ const sizes = sortCx({
     },
 });
 
-export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valueFormatter }: ProgressBarProps) => {
+export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valueFormatter, "aria-label": ariaLabel }: ProgressBarProps) => {
     const percentage = Math.round(((value - min) * 100) / (max - min));
 
     const sizeConfig = sizes[size];
@@ -74,7 +76,14 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
 
     return (
         <div className="flex flex-col items-center gap-1">
-            <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
+            <div
+                role="progressbar"
+                aria-label={ariaLabel ?? label}
+                aria-valuenow={value}
+                aria-valuemin={min}
+                aria-valuemax={max}
+                className="relative flex w-max items-center justify-center"
+            >
                 <svg className="-rotate-90" width={width} height={height} viewBox={viewBox}>
                     {/* Background circle */}
                     <circle
@@ -118,7 +127,7 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
     );
 };
 
-export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, valueFormatter }: ProgressBarProps) => {
+export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, valueFormatter, "aria-label": ariaLabel }: ProgressBarProps) => {
     const percentage = Math.round(((value - min) * 100) / (max - min));
 
     const sizeConfig = sizes[size];
@@ -135,7 +144,14 @@ export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, 
 
     return (
         <div className="flex flex-col items-center">
-            <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
+            <div
+                role="progressbar"
+                aria-label={ariaLabel ?? label}
+                aria-valuenow={value}
+                aria-valuemin={min}
+                aria-valuemax={max}
+                className="relative flex w-max items-center justify-center"
+            >
                 <svg width={width} height={height} viewBox={viewBox}>
                     {/* Background half-circle */}
                     <circle

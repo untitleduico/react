@@ -8,7 +8,7 @@ const DarkBackdrop = ({ children }: { children: ReactNode }) => (
 
 export const CreditCardExample = () => (
     <div className="flex items-center justify-center">
-        <CreditCard type="credit-card" theme="default" company="Untitled UI" cardNumber="8106 5064 2240 8248" cardHolder="Olivia Rhye" cardExpiration="06/28" />
+        <CreditCard type="credit-card" theme="metal" company="Untitled UI" cardNumber="8106 5064 2240 8248" cardHolder="Olivia Rhye" cardExpiration="06/28" />
     </div>
 );
 
@@ -79,6 +79,52 @@ export const CreditCardSilver = () => (
 export const CreditCardMetal = () => (
     <div className="flex items-center justify-center">
         <CreditCard theme="metal" />
+    </div>
+);
+
+export const CreditCardTitanium = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="titanium" />
+    </div>
+);
+
+export const CreditCardWatermark = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="watermark" />
+    </div>
+);
+
+export const CreditCardHolographic = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="holographic" />
+    </div>
+);
+
+export const CreditCardHologram = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="hologram" />
+    </div>
+);
+
+export const CreditCardGlow = () => (
+    <div className="flex items-center justify-center">
+        <CreditCard theme="glow" />
+    </div>
+);
+
+/** The themes with a light that follows the pointer, next to each other at a larger size. */
+export const CreditCardLightEffects = () => (
+    <div className="grid grid-cols-1 gap-10 p-4 md:grid-cols-2">
+        <CreditCard theme="titanium" width={400} />
+        <CreditCard theme="watermark" width={400} />
+        <CreditCard theme="holographic" width={400} />
+        <CreditCard theme="hologram" width={400} />
+        <CreditCard theme="glow" width={400} />
+        <CreditCard theme="hologram" logo="visa" width={400} />
+        <CreditCard type="balance-card" theme="titanium" width={400} />
+        <CreditCard type="balance-card" theme="watermark" width={400} />
+        <CreditCard type="balance-card" theme="holographic" width={400} />
+        <CreditCard type="balance-card" theme="glow" width={400} />
     </div>
 );
 
