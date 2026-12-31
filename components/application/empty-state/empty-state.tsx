@@ -57,7 +57,7 @@ const FileTypeIcon = ({ type = "folder", theme = "solid", ...props }: FileTypeIc
 };
 
 interface HeaderProps extends ComponentPropsWithRef<"div"> {
-    /** Decorative background pattern drawn behind the header's icon or illustration and centred on it. Pass `"none"` to render the header without a pattern. */
+    /** Decorative background pattern drawn behind the header's icon or illustration and centered on it. Pass `"none"` to render the header without a pattern. */
     pattern?: "none" | BackgroundPatternProps["pattern"];
     /** How far the decorative background pattern extends behind the header content. */
     patternSize?: "sm" | "md" | "lg";
@@ -82,7 +82,11 @@ const Content = (props: ComponentPropsWithRef<"div">) => {
     return (
         <main
             {...props}
-            className={cx("z-10 mb-5 flex w-full max-w-88 flex-col items-center justify-center gap-0.5", size === "md" && "mb-6 gap-1", props.className)}
+            className={cx(
+                "z-10 mb-5 flex w-full max-w-88 flex-col items-center justify-center gap-0.5 last:mb-0",
+                size === "md" && "mb-6 gap-1",
+                props.className,
+            )}
         />
     );
 };
@@ -108,7 +112,7 @@ interface AvatarRadiusProps extends ComponentPropsWithRef<"div"> {
 
 /**
  * Predefined avatar slots along the concentric rings.
- * Each slot defines the avatar's centre as an offset in pixels from the centre of the rings, and its size class.
+ * Each slot defines the avatar's center as an offset in pixels from the center of the rings, and its size class.
  */
 const avatarSlots = [
     { x: -39, y: -68, size: "size-8" },
@@ -165,7 +169,7 @@ const AvatarRadius = ({ avatars = [], ...props }: AvatarRadiusProps) => {
 };
 
 interface AvatarRowProps extends ComponentPropsWithRef<"div"> {
-    /** Avatars fanned out either side of the children, growing towards the centre. The first four fill the left group and the next four the right, and any extras are ignored. */
+    /** Avatars fanned out either side of the children, growing towards the center. The first four fill the left group and the next four the right, and any extras are ignored. */
     avatars?: Array<{ src: string; alt?: string }>;
     /** Content placed between the two avatar groups, typically the empty state's featured icon or illustration. */
     children?: ReactNode;

@@ -111,8 +111,8 @@ export const HeaderNavigationDualTierDemo = () => (
                     <NavButton icon={Settings01} label="Settings" href="/settings-01" tooltipPlacement="bottom" />
                     <div className="relative">
                         <NavButton icon={Bell01} label="Notifications" href="/notifications-01" tooltipPlacement="bottom" />
-                        <div className="absolute -top-0.25 -right-0.25 flex size-3.5 items-center justify-center rounded-full bg-fg-error-primary text-[10px] font-bold text-white">
-                            2
+                        <div className="absolute -top-0.25 -right-0.25 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-fg-error-primary px-0.5 text-[10px] font-bold text-white">
+                            8
                         </div>
                     </div>
                 </div>
@@ -134,8 +134,8 @@ export const HeaderNavigationTabsDemo = () => (
                     <NavButton icon={SearchLg} label="Search" href="/search" tooltipPlacement="bottom" />
                     <div className="relative">
                         <NavButton icon={Bell01} label="Notifications" href="/notifications-01" tooltipPlacement="bottom" />
-                        <div className="absolute -top-0.25 -right-0.25 flex size-3.5 items-center justify-center rounded-full bg-fg-error-primary text-[10px] font-bold text-white">
-                            2
+                        <div className="absolute -top-0.25 -right-0.25 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-fg-error-primary px-0.5 text-[10px] font-bold text-white">
+                            8
                         </div>
                     </div>
                 </div>

@@ -16,7 +16,7 @@ export const styles = sortCx({
             "group/button-group inline-flex h-max cursor-pointer items-center bg-primary font-semibold whitespace-nowrap text-secondary shadow-skeuomorphic ring-1 ring-primary outline-brand transition duration-100 ease-linear ring-inset",
             // Hover and focus styles
             // The hover tint is translucent, so it's layered over the opaque bg-primary as an image. Replacing the background
-            // would let the neighbouring item's ring show through the 1px overlap and darken the divider.
+            // would let the neighboring item's ring show through the 1px overlap and darken the divider.
             "hover:bg-[linear-gradient(var(--color-bg-primary_hover),var(--color-bg-primary_hover))] hover:text-secondary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
             // Disabled styles
             "disabled:cursor-not-allowed disabled:text-secondary/50 disabled:*:opacity-50",
